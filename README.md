@@ -127,22 +127,40 @@ GNOKEY_PASS="$GNOKEY_PASS" ./idox-agent -verbose
 
 ---
 
-## v2 Roadmap: DeFi Lending, Yield & Capital Protection
+## v2 Roadmap: DeFi Lending, Change Orders & Scalable Yield
 
-v1 proves the core **AI-guarded RWA escrow + verifiable trade credential** engine using single-sponsor funding. **v2** extends `ProjectVault` into an open, milestone-gated real-world credit market where lenders earn yield funding vetted builders.
+v1 proves the core **AI-guarded RWA escrow + verifiable trade credential** engine using single-sponsor funding. **v2** extends `ProjectVault` into a scalable real-world construction credit market that aligns lenders, borrowers, and contractors without relying on volatile DeFi yield farming.
 
-### How Lenders Make Money (DeFi Yield Layer)
-| Mechanism | How It Works in v2 |
-| :--- | :--- |
-| **Pooled Draw Vaults (`FundVault`)** | Multiple lenders co-fund a `ProjectVault` up to its target allocation, with pro-rata lender shares tracked in a persistent `avl.Tree`. |
-| **Milestone-Gated Yield (`RepayVault` / `ClaimYield`)** | Borrowers/sponsors agree to fixed project points (e.g., 4–6%) or draw-based APR. Interest accrues as tranches are verified and released, and principal + yield are distributed pro-rata upon refinance or sale. |
-| **Reputation-Based Pricing** | Verified `BuilderProfile` history (active trade licenses, completed vaults, zero defaults) lowers borrowing costs—turning voluntary on-chain doxxing into a concrete financial advantage. |
-| **Protocol & Auditor Fee** | A small fee (0.5%–1%) taken on approved draws compensates off-chain AI auditor nodes for inference/gas and funds a protocol reserve. |
+### Unit Economics: Splitting the Real-World Spread
+Traditional hard money loans cost borrowers **13%–17% all-in** (9%–13% interest + 2–3 origination points + manual draw inspection fees and 7–14 day delays). By automating draw verification and eliminating broker overhead, Idox splits those savings across all three participants:
+
+| Participant | Traditional Hard Money | Idox v2 Pool |
+| :--- | :--- | :--- |
+| **Lender (LP)** | Locked out unless institutional, or earns ~3.5% in T-bills | **8%–11% APY** backed by milestone-verified RWA collateral |
+| **Borrower (Sponsor)** | Pays 13%–17% all-in + 7–14 day draw delays | Pays **10%–12% all-in** with near-instant AI draw releases and automated contractor oversight |
+| **Contractor** | Chases Net-30 invoices and waits on bank inspectors | **Same-day payout** + **1%–2% first-pass completion bonus** + lower retainage as `ReputationScore` grows |
+
+### Change-Order Discipline (Contingency Sleeve)
+Real-world rehabs always encounter surprises. Rather than stalling the project or letting contractors silently erode lender LTV, every v2 vault enforces a structured change-order flow:
+
+1. **Mandatory 10%–15% Contingency Reserve:** Underwritten and locked alongside the base milestone schedule at vault creation.
+2. **Dual-Sign Change Orders (`RequestChangeOrder` -> `ApproveChangeOrder`):** The contractor submits scope deltas and IPFS invoice/photo proof; the AI auditor sanity-checks pricing and evidence, and the **Borrower must co-sign** before a new tranche is appended from the contingency reserve.
+3. **Hard LTV Ceiling:** Any overage beyond the contingency reserve must be funded out-of-pocket by the borrower (or an explicit top-up tranche), protecting lender loan-to-value ratios.
+4. **Unused Contingency Rebate:** Unspent contingency credits directly back to the borrower's payoff balance, incentivizing tight cost control.
+
+### Sustainable Capital Efficiency & Risk Tranching
+Escrowed construction draws are hard payment obligations—deploying undrawn funds into volatile crypto LP positions risks insolvency when a contractor finishes a milestone. Idox scales yields safely through three institutional mechanisms:
+
+* **Cash-Equivalent Idle Float:** Undrawn milestone reserves sit in ultra-liquid, cash-equivalent yield (e.g., tokenized U.S. Treasuries) so draws are always 100% liquid, while float yield subsidizes contractor bonuses and a protocol default reserve.
+* **Staggered Master Credit Pools:** Pooling lender capital across 20–50 staggered rehabs keeps **80%–90% of capital actively deployed** earning real-world draw interest as completed projects pay off and fund new tranches.
+* **Opt-In Senior / Junior ("Accelerator") Tranches:**
+  * **Senior Tranche (80%–85% of pool):** Targets **8%–9% APY**, shielded by borrower first-loss equity and the Junior Tranche.
+  * **Junior Tranche (15%–20% of pool):** Explicitly absorbs first-loss and bridge/contingency risk in exchange for **14%–18% APY** plus a share of origination points.
 
 ### v2 Credit & Governance Security Upgrades
-Before opening vaults to third-party lender capital, v2 adds four credit-protection layers on top of v1's execution guardrails:
+Before opening vaults to third-party lender capital, v2 layers four credit protections on top of v1's execution guardrails:
 
-1. **Immutable Per-Vault Terms:** Guardrail limits and required badges are snapshotted onto each `ProjectVault` at creation so global admin policy changes cannot weaken an active loan.
-2. **First-Loss Sponsor Equity & Contractor Retainage:** Sponsors lock a first-loss equity buffer (e.g., 15–20%) that absorbs project shortfalls before lenders take a loss, paired with a 10% contractor retainage released only upon final sign-off.
-3. **Challenge / Dispute Timelock:** Replacing instant same-block disbursement with a short timelock window (e.g., 24 hours) allows sponsors or a lender quorum to freeze a disputed AI approval before funds move.
-4. **Decentralized Credential Governance & Legal Anchoring:** Migrating `adminAddr` (`IssueBadge` and policy updates) to a multi-sig or trade-guild DAO, while anchoring hashes of off-chain legal collateral (recorded liens/promissory notes) alongside doxxed contractor credentials so defaults remain legally enforceable off-chain.
+1. **Immutable Per-Vault Terms:** Guardrail caps and required badges are snapshotted onto each `ProjectVault` at creation so global admin policy updates cannot weaken an active loan.
+2. **First-Loss Sponsor Equity & Reputation-Tiered Retainage:** Sponsors lock a 15%–20% first-loss equity buffer, paired with contractor retainage (10% baseline, dropping to 5% for high-reputation builders) released only upon final sign-off.
+3. **Challenge / Dispute Timelock:** A short dispute window (e.g., 24 hours) allows sponsors or a lender quorum to freeze a contested AI approval before funds move.
+4. **Decentralized Governance & Legal Anchoring:** Migrating `adminAddr` (`IssueBadge` and policy updates) to a multi-sig or trade-guild DAO, while anchoring hashes of recorded off-chain liens and promissory notes alongside doxxed contractor credentials for enforceable legal recourse.
