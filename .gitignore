@@ -1,0 +1,5 @@
+agent/idox-agent
+*.exe
+*.log
+.env
+.DS_Store
