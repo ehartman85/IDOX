@@ -6,6 +6,14 @@ The name is literal: in real-world contracting and asset development, anonymity 
 
 ---
 
+## Live Testnet Deployment (Onyx `onyx-1`)
+* **Realm Path:** `gno.land/r/g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne/idox`
+* **Live Dashboard:** https://onyx.testnets.gno.land/r/g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne/idox
+* **Seeded Vault #1:** https://onyx.testnets.gno.land/r/g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne/idox:vault/1
+* **Agent Feed:** https://onyx.testnets.gno.land/r/g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne/idox:agent/pending
+
+---
+
 ## The Problem
 
 Managing real-world project draws (property rehabs, construction tranches, or technical deliverables) requires verifying two things:
