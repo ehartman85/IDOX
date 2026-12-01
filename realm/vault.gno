@@ -52,14 +52,17 @@ func CreateVault(cur realm, title string, contractor address, milestoneTitles []
 	v := &ProjectVault{
 		ID:            uint64(id),
 		Title:         title,
+		LoanKind:      LoanKindEscrow,
 		Sponsor:       caller,
 		Contractor:    contractor,
 		TotalEscrowed: chain.NewCoin("ugnot", totalNeeded),
+		PolicySnap:    snapshotCurrentPolicy(),
 		Milestones:    milestones,
 		CreatedBlock:  runtime.ChainHeight(),
 	}
 
 	vaults.Set(id.String(), v)
+	emitVaultCreated(v.ID, v.LoanKind, v.LocationID, totalNeeded)
 	return uint64(id)
 }
 
@@ -132,11 +135,9 @@ func AIAuditAndRelease(cur realm, projectID uint64, milestoneID int, auditNote s
 		panic("guardrail blocked: contractor has no verified profile")
 	}
 	profile := rawProf.(*BuilderProfile)
-	if policy.RequireBadgeMatch && m.RequiredBadge != "" {
-		if !profile.Badges.Has(m.RequiredBadge) {
-			recordViolation(now, projectID, milestoneID, "Missing required badge: "+m.RequiredBadge)
-			panic("guardrail blocked: contractor lacks required credential badge")
-		}
+	if policy.RequireBadgeMatch && !hasValidCredential(v.Contractor, m.RequiredBadge) {
+		recordViolation(now, projectID, milestoneID, "Missing required badge: "+m.RequiredBadge)
+		panic("guardrail blocked: contractor lacks required credential badge")
 	}
 
 	m.Status = StatusApproved
@@ -158,6 +159,7 @@ func AIAuditAndRelease(cur realm, projectID uint64, milestoneID int, auditNote s
 		Action:      "APPROVED",
 		Reason:      auditNote,
 	})
+	emitMilestoneReleased(projectID, milestoneID, v.Contractor, m.Allocation)
 }
 
 func recordViolation(height int64, projectID uint64, milestoneID int, reason string) {
@@ -168,4 +170,5 @@ func recordViolation(height int64, projectID uint64, milestoneID int, reason str
 		Action:      "BLOCKED_GUARDRAIL",
 		Reason:      reason,
 	})
+	emitGuardrailBlocked(projectID, milestoneID, reason)
 }
