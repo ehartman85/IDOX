@@ -102,6 +102,21 @@ func TestContractPoolSeedingChangeOrdersAndWaterfall(cur realm, t *testing.T) {
 		t.Fatalf("expected junior payout 3450, got %d", out)
 	}
 
+	// 6. Publish a Gnosh.ai advisory risk memo & verify Job Board, Deal Sheet, and Feed
+	analyst := testutils.TestAddress("gnosh_analyst")
+	testing.SetOriginCaller(analyst)
+	testing.SetRealm(testing.NewUserRealm(analyst))
+	PublishRiskMemo(cross(cur), poolID, "gnosh.ai/underwriter-v1", "A", 92, "GC verified; 10% contingency aligns with Alachua comps.", "ipfs://QmRiskMemoV1")
+
+	detail := Render("pool/1")
+	if !strings.Contains(detail, "gnosh.ai/underwriter-v1") || !strings.Contains(detail, "92/100") {
+		t.Fatalf("unexpected pool detail output:\n%s", detail)
+	}
+	feed := Render("board/feed")
+	if !strings.Contains(feed, "POOL|1|CLOSED|deck_minor|US-FL-ALACHUA-01234") {
+		t.Fatalf("unexpected board/feed output:\n%s", feed)
+	}
+
 	rendered := Render("")
 	if !strings.Contains(rendered, "Cedar Deck Repair") || !strings.Contains(rendered, "CLOSED") {
 		t.Fatalf("unexpected Render output:\n%s", rendered)

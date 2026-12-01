@@ -7,7 +7,6 @@ import (
 	"strconv"
 
 	"gno.land/p/nt/avl/v0"
-	"gno.land/p/nt/ufmt/v0"
 )
 
 func CreateContractPool(
@@ -336,28 +335,3 @@ func ClaimLenderReturn(cur realm, poolID uint64) int64 {
 	return payout
 }
 
-func Render(path string) string {
-	out := "# Idox v2 — Contract-Driven Lending Pools\n\n"
-	if pools.Size() == 0 {
-		return out + "_No contract pools created yet._\n"
-	}
-	out += "| Pool | Class | Location | Status | Senior / Junior Seeded | Contingency Used | Change Orders |\n"
-	out += "| :--- | :--- | :--- | :--- | :--- | :--- | :--- |\n"
-	pools.Iterate("", "", func(_ string, val any) bool {
-		p := val.(*Pool)
-		st := "SEEDING"
-		switch p.Status {
-		case StatusActive:
-			st = "ACTIVE"
-		case StatusClosed:
-			st = "CLOSED"
-		case StatusCancelled:
-			st = "CANCELLED"
-		}
-		out += ufmt.Sprintf("| #%d %s | `%s` | `%s` | **%s** | %d / %d ugnot | %d / %d | %d |\n",
-			p.ID, p.Terms.Title, p.Terms.LoanClass, p.Terms.LocationID, st,
-			p.SeniorSeeded, p.JuniorSeeded, p.ContingencyUsed, p.Terms.ContingencyCap, len(p.ChangeOrders))
-		return false
-	})
-	return out
-}

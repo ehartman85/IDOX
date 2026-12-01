@@ -75,6 +75,17 @@ type Pool struct {
 	ReleasedTotal   int64
 	RepaidTotal     int64
 	CreatedBlock    int64
+	RiskMemos       []*RiskMemo
+}
+
+type RiskMemo struct {
+	Analyst        address
+	AgentID        string
+	Grade          string
+	Score          int
+	Summary        string
+	ReportHash     string
+	PublishedBlock int64
 }
 
 var (
