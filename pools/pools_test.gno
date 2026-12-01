@@ -2,6 +2,7 @@ package idox_pools
 
 import (
 	"chain"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -108,12 +109,13 @@ func TestContractPoolSeedingChangeOrdersAndWaterfall(cur realm, t *testing.T) {
 	testing.SetRealm(testing.NewUserRealm(analyst))
 	PublishRiskMemo(cross(cur), poolID, "gnosh.ai/underwriter-v1", "A", 92, "GC verified; 10% contingency aligns with Alachua comps.", "ipfs://QmRiskMemoV1")
 
-	detail := Render("pool/1")
+	idStr := strconv.FormatUint(poolID, 10)
+	detail := Render("pool/" + idStr)
 	if !strings.Contains(detail, "gnosh.ai/underwriter-v1") || !strings.Contains(detail, "92/100") {
 		t.Fatalf("unexpected pool detail output:\n%s", detail)
 	}
 	feed := Render("board/feed")
-	if !strings.Contains(feed, "POOL|1|CLOSED|deck_minor|US-FL-ALACHUA-01234") {
+	if !strings.Contains(feed, "POOL|" + idStr + "|CLOSED|deck_minor|US-FL-ALACHUA-01234") {
 		t.Fatalf("unexpected board/feed output:\n%s", feed)
 	}
 
