@@ -64,6 +64,33 @@ Contract Lending Pools, Job Board & PCV (~/projects/idox-pools / idox_pools): Im
 Property Appraisal Registry (~/projects/idox-appraisal / idox_appraisal): Location-bound (LocationID) property histories tracking milestones, change orders, inspections, verified spend, and ownership transfers at closing or refinance, with optional X402Slug hooks.
 
 Token & Burn-to-Mint Primitives (~/projects/idox-token, ~/projects/cov-token): Fixed 7,000,000 $IDOX supply with a 33% (2,310,000) governance voter allocation bucket, plus $COV minting split 66.667% (2/3) to $IDOX holders and 33.333% (1/3) to the burn initiator, wired with GovDAO (gno.land/r/gov/dao) execution hooks.
+
+## Repository Layout & Product-Tier Roadmap
+
+### Monorepo Structure (`ehartman85/IDOX`)
+All Gno realms and Go services live in modular directories inside this repository so cross-realm types, tests, and deployments stay unified:
+* `realm/` — Core `idox` milestone escrow & deterministic AI guardrail realm (`v1` live on Onyx)
+* `agent/` — Off-chain Go multimodal auditor daemon (`idox-agent`)
+* `creds/` — Soulbound GRC721 trade & municipal inspector credentials (`idox_creds`)
+* `pools/` — Contract-driven lending pools, Senior/Junior tranches, change orders & PCV (`idox_pools`)
+* `appraisal/` — Location-bound property history & Property Passport (`idox_appraisal`)
+* `tokens/` — `$IDOX` and `$COV` tokenomics & snapshot/claim tooling (`cov-snapshot`)
+* `mcp/` — Zero-trust MCP server (`idox-mcp`) & deferred `x402-gateway`
+
+### Product-Tier Roadmap
+
+| Phase | Core Deliverables | Use Cases Unlocked | Key Guardrails & Architecture |
+| :--- | :--- | :--- | :--- |
+| **v1: Execution & Guardrail Engine** *(Shipped on Onyx)* | `idox` realm + `idox-agent` daemon + native `Render()` UI & `:agent/pending` feed | Single-sponsor construction & rehab milestone escrows; basic trade badge verification (`gc_license`, `electrical_master`) | `MaxSinglePayout`, rolling 24h `DailySpendLimit`, `CooldownBlocks`, `BankerTypeOriginSend` / `RealmSend` isolation, `Paused` circuit breaker, 5 MB IPFS cap |
+| **v2: Credit, Credentials & Property Records** *(Active Build / Grant Track)* | `idox_creds` (Soulbound GRC721), `idox_pools`, `idox_appraisal`, `RejectMilestone` & dispute timelock | Pooled RWA rehab lending; Senior/Junior risk tranching; append-only change orders; subcontractor/lien releases; warranty bonds; "Property Carfax" location history; municipal permit oracles | Immutable per-contract `CoreTerms` snapshots, 10%–15% contingency sleeve, 15%–20% first-loss sponsor equity, 24-hour dispute timelock, reputation-tiered retainage |
+| **v3: Ecosystem Primitives, AI Guardrails & Token Flywheel** | `idox-mcp`, `idox_agent_vault`, `idox_bounties` / `idox_lp_guard`, `x402-gateway`, `$IDOX` & `$COV` | Autonomous AI agent treasury firewalls; Gno DAO/bug bounties & GnoSwap LP incentive vesting; parametric disaster relief & eco bounties; `x402` USDC dossier lookups; `$ATONE` burn / `$COV` fee-offset flywheel | Zero-key MCP staging for Gnosh.ai / Claude / Cursor; read-only Arc USDC `x402` dossier gating; deterministic VM spending caps for third-party AI agents |
+
+### Deferred Implementation Note: PayGate x402 Gateway (`x402-gateway`)
+Both `idox_creds` (`X402Slug` + `DossierHash`) and `idox_appraisal` (`X402Slug` + `ParcelHash`) expose on-chain hooks for selective disclosure of off-chain PII (trade licenses, COIs, deeds, and appraisal packets). The companion HTTP gateway (`x402-gateway`) is intentionally deferred to post-v2 rollout and follows **Option A (Read-Only Dossier Gating)**:
+* **Cross-Chain Settlement Without USDC on Gno.land:** PayGate x402 settles USDC micropayments on Circle's Arc chain (chain ID `5042`) via EIP-3009 and Circle Facilitator Service, then proxies verified requests with an `X-Payment-Receipt` hash to the read-only Go upstream.
+* **Zero Write/Mint Keys on Gateway:** The gateway only reads on-chain state from Gno.land (`idox_creds`, `idox_appraisal`, `idox_pools`), deduplicates `X-Payment-Receipt` hashes to block replays, and serves hash-verified off-chain dossiers.
+* **Testing Path:** Verify locally first using Go `httptest` mocks (`402` challenge, receipt replay rejection, and live `gnodev` realm reads) before exposing behind PayGate `/api/x402/<slug>` on Arc.
+
 ---
 
 ## Build Note
