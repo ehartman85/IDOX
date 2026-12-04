@@ -2,7 +2,7 @@
 
 **AI-Guarded Real-World Asset (RWA) Milestone Escrow, Verifiable Trade Credential & Lending Protocol on Gno.land**
 
-**ELi5:** Imagine you hire a contractor to fix up a house and put the money in a smart lockbox. Instead of handing over all the cash up front or trusting a robot to do whatever it wants with the money, Idox checks the builder's real-world license, lets an AI look at proof that the work actually got done, and only unlocks each chunk of money if it passes strict safety rules written in code.
+**ELi5:** On the internet, people usually hide behind fake names—but in the real world, nobody lends you money or hires you for a big job unless you prove who you are. With Idox ("I dox"), you voluntarily verify your real licenses and track record on-chain, and a rule-locked smart vault pays you out step-by-step as an AI checks your work—without giving the AI or any middleman power to break the rules.
 
 ---
 
