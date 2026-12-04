@@ -9,9 +9,58 @@ import (
 	"gno.land/p/nt/ufmt/v0"
 )
 
+func isAllowedRole(role string) bool {
+	switch role {
+	case RoleContractor, RoleOperator, RoleInspector, RoleAuditor,
+		RoleUnderwriter, RoleSupplier, RoleCarrier, RoleBorrower:
+		return true
+	default:
+		return false
+	}
+}
+
+// MintCredential preserves the v2 signature (defaults Domain to DomainConstruction for contractor/inspector, or DomainUniversal otherwise).
 func MintCredential(
 	cur realm,
 	owner address,
+	role string,
+	credType string,
+	jurisdiction string,
+	validBlocks int64,
+	dossierHash string,
+	x402Slug string,
+	bioAttestationHash string,
+) uint64 {
+	domain := DomainUniversal
+	if role == RoleContractor || role == RoleInspector {
+		domain = DomainConstruction
+	}
+	return mintInternal(cur, owner, domain, role, credType, jurisdiction, validBlocks, dossierHash, x402Slug, bioAttestationHash)
+}
+
+// MintDomainCredential issues a Soulbound credential scoped to any loan/credit vertical.
+func MintDomainCredential(
+	cur realm,
+	owner address,
+	domain string,
+	role string,
+	credType string,
+	jurisdiction string,
+	validBlocks int64,
+	dossierHash string,
+	x402Slug string,
+	bioAttestationHash string,
+) uint64 {
+	if domain == "" {
+		domain = DomainUniversal
+	}
+	return mintInternal(cur, owner, domain, role, credType, jurisdiction, validBlocks, dossierHash, x402Slug, bioAttestationHash)
+}
+
+func mintInternal(
+	cur realm,
+	owner address,
+	domain string,
 	role string,
 	credType string,
 	jurisdiction string,
@@ -24,8 +73,8 @@ func MintCredential(
 	if caller != adminAddr {
 		panic("unauthorized: only admin can mint credentials")
 	}
-	if role != RoleContractor && role != RoleInspector {
-		panic("invalid role: must be contractor or inspector")
+	if !isAllowedRole(role) {
+		panic("invalid role: must be contractor, operator, inspector, auditor, underwriter, supplier, carrier, or borrower")
 	}
 	if credType == "" {
 		panic("credType cannot be empty")
@@ -41,6 +90,7 @@ func MintCredential(
 	c := &Credential{
 		TokenID:            uint64(id),
 		Owner:              owner,
+		Domain:             domain,
 		Role:               role,
 		CredType:           credType,
 		Jurisdiction:       jurisdiction,
@@ -69,6 +119,7 @@ func MintCredential(
 		"credential_minted",
 		"token_id", strconv.FormatUint(c.TokenID, 10),
 		"owner", ownerKey,
+		"domain", domain,
 		"role", role,
 		"cred_type", credType,
 		"jurisdiction", jurisdiction,
@@ -132,14 +183,25 @@ func OwnerOf(tokenID uint64) address {
 }
 
 func HasActiveCredential(owner address, credType string, jurisdiction string) bool {
-	return hasActiveRoleCredential(owner, "", credType, jurisdiction)
+	return hasActiveRoleCredential(owner, "", "", credType, jurisdiction)
+}
+
+func HasActiveDomainCredential(owner address, domain string, credType string, jurisdiction string) bool {
+	return hasActiveRoleCredential(owner, domain, "", credType, jurisdiction)
 }
 
 func IsActiveInspector(owner address, credType string, jurisdiction string) bool {
-	return hasActiveRoleCredential(owner, RoleInspector, credType, jurisdiction)
+	return hasActiveRoleCredential(owner, "", RoleInspector, credType, jurisdiction)
 }
 
-func hasActiveRoleCredential(owner address, requiredRole string, credType string, jurisdiction string) bool {
+func IsActiveVerifier(owner address, credType string, jurisdiction string) bool {
+	if hasActiveRoleCredential(owner, "", RoleInspector, credType, jurisdiction) {
+		return true
+	}
+	return hasActiveRoleCredential(owner, "", RoleAuditor, credType, jurisdiction)
+}
+
+func hasActiveRoleCredential(owner address, requiredDomain string, requiredRole string, credType string, jurisdiction string) bool {
 	rawSet := byOwner.Get(owner.String())
 	if rawSet == nil {
 		return false
@@ -152,6 +214,9 @@ func hasActiveRoleCredential(owner address, requiredRole string, credType string
 			return false
 		}
 		c := rawCred.(*Credential)
+		if requiredDomain != "" && c.Domain != requiredDomain && c.Domain != DomainUniversal {
+			return false
+		}
 		if requiredRole != "" && c.Role != requiredRole {
 			return false
 		}
@@ -171,12 +236,12 @@ func hasActiveRoleCredential(owner address, requiredRole string, credType string
 }
 
 func Render(path string) string {
-	out := "# Idox Soulbound Credential Registry\n\n"
+	out := "# Idox Soulbound Credential Registry (Multi-Vertical)\n\n"
 	if credentials.Size() == 0 {
 		return out + "_No credentials minted yet._\n"
 	}
-	out += "| Token | Owner | Role | Type | Jurisdiction | Status | Expires |\n"
-	out += "| :--- | :--- | :--- | :--- | :--- | :--- | :--- |\n"
+	out += "| Token | Owner | Domain | Role | Type | Jurisdiction | Status | Expires |\n"
+	out += "| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |\n"
 	credentials.Iterate("", "", func(key string, value any) bool {
 		c := value.(*Credential)
 		status := "ACTIVE"
@@ -185,8 +250,8 @@ func Render(path string) string {
 		} else if !isActive(c) {
 			status = "EXPIRED"
 		}
-		out += ufmt.Sprintf("| #%d | `%s` | %s | `%s` | `%s` | **%s** | %d |\n",
-			c.TokenID, c.Owner.String(), c.Role, c.CredType, c.Jurisdiction, status, c.ExpiresBlock)
+		out += ufmt.Sprintf("| #%d | `%s` | `%s` | %s | `%s` | `%s` | **%s** | %d |\n",
+			c.TokenID, c.Owner.String(), c.Domain, c.Role, c.CredType, c.Jurisdiction, status, c.ExpiresBlock)
 		return false
 	})
 	return out

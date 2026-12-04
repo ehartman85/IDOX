@@ -23,11 +23,12 @@ const (
 
 type CoreTerms struct {
 	Title             string
-	LocationID        string
+	AssetID           string // Universal collateral/asset anchor: parcel APN, VIN/serial, PO hash, or project ID
+	LocationID        string // Backwards-compatible alias for AssetID
 	DocRef            string
-	LoanClass         string // e.g. "deck_minor", "rehab_res", "commercial_multi"
+	LoanClass         string // e.g. "construction_rehab", "equipment_fleet", "solar_energy", "trade_po", "working_capital"
 	Sponsor           address
-	Contractor        address
+	Contractor        address // Primary operator / contractor / borrower-executor
 	BaseBudget        int64
 	ContingencyCap    int64
 	SeniorTarget      int64
@@ -61,21 +62,25 @@ type ChangeOrder struct {
 }
 
 type Pool struct {
-	ID              uint64
-	Status          PoolStatus
-	Terms           CoreTerms // Immutable after creation
-	SeniorSeeded    int64
-	JuniorSeeded    int64
-	SeniorShares    *avl.Tree // lenderAddr -> int64
-	JuniorShares    *avl.Tree // lenderAddr -> int64
-	Claimed         *avl.Tree // lenderAddr -> bool
-	Milestones      []*Milestone
-	ChangeOrders    []*ChangeOrder
-	ContingencyUsed int64
-	ReleasedTotal   int64
-	RepaidTotal     int64
-	CreatedBlock    int64
-	RiskMemos       []*RiskMemo
+	ID                 uint64
+	Status             PoolStatus
+	Terms              CoreTerms // Immutable after creation
+	SeniorSeeded       int64
+	JuniorSeeded       int64
+	SeniorShares       *avl.Tree // lenderAddr -> int64
+	JuniorShares       *avl.Tree // lenderAddr -> int64
+	Claimed            *avl.Tree // lenderAddr -> bool
+	Milestones         []*Milestone
+	ChangeOrders       []*ChangeOrder
+	ContingencyUsed    int64
+	ReleasedTotal      int64
+	RepaidTotal        int64
+	CreatedBlock       int64
+	RiskMemos          []*RiskMemo
+	RetainageBps       int64 // Default 1000 (10%), reducible to 200 (2%) via $IDOX operator bond
+	FeeRebateBps       int64 // Up to 50 bps fee discount via $IDOX fee burn
+	IdoxBondedUidox    int64
+	IdoxFeeBurnedUidox int64
 }
 
 type RiskMemo struct {

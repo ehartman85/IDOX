@@ -105,6 +105,7 @@ func CreateSelfFundedPool(
 		JuniorShares: avl.NewTree(),
 		Claimed:      avl.NewTree(),
 		Milestones:   milestones,
+		RetainageBps:    1000,
 		CreatedBlock: runtime.ChainHeight(),
 	}
 

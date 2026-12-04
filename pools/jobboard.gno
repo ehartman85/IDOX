@@ -80,13 +80,13 @@ func statusLabel(s PoolStatus) string {
 }
 
 func renderJobBoard() string {
-	out := "# Idox v2 — Construction Credit Job Board\n\n"
-	out += "_Open & active RWA pools. All terms enforced on-chain; AI risk memos are advisory._\n\n"
+	out := "# Idox v2 — Multi-Vertical Credit & RWA Facility Board\n\n"
+	out += "_Universal milestone-gated credit facilities (construction, equipment, clean energy, trade finance & commercial credit)._\n\n"
 	if pools.Size() == 0 {
-		return out + "_No pools posted yet._\n"
+		return out + "_No credit facilities posted yet._\n"
 	}
 
-	out += "| Pool | Job Class | Location | Status | Builder | Senior / Junior APR | Seeded / Target | Risk Memo |\n"
+	out += "| Facility | Class | Asset / Location ID | Status | Operator | Senior / Junior APR | Seeded / Target | Risk Memo |\n"
 	out += "| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |\n"
 	pools.Iterate("", "", func(_ string, val any) bool {
 		p := val.(*Pool)
@@ -95,10 +95,14 @@ func renderJobBoard() string {
 			m := p.RiskMemos[len(p.RiskMemos)-1]
 			risk = ufmt.Sprintf("**%s** (%d/100)", m.Grade, m.Score)
 		}
+		asset := p.Terms.AssetID
+		if asset == "" {
+			asset = p.Terms.LocationID
+		}
 		seeded := p.SeniorSeeded + p.JuniorSeeded
 		target := p.Terms.SeniorTarget + p.Terms.JuniorTarget
 		out += ufmt.Sprintf("| [#%d %s](:pool/%d) | `%s` | `%s` | **%s** | `%s` | %.1f%% / %.1f%% | %d / %d ugnot | %s |\n",
-			p.ID, p.Terms.Title, p.ID, p.Terms.LoanClass, p.Terms.LocationID, statusLabel(p.Status),
+			p.ID, p.Terms.Title, p.ID, p.Terms.LoanClass, asset, statusLabel(p.Status),
 			p.Terms.Contractor.String(),
 			float64(p.Terms.SeniorYieldBps)/100.0, float64(p.Terms.JuniorYieldBps)/100.0,
 			seeded, target, risk)
@@ -108,13 +112,19 @@ func renderJobBoard() string {
 }
 
 func renderPoolDetail(p *Pool) string {
-	out := ufmt.Sprintf("# Pool #%d — %s\n\n", p.ID, p.Terms.Title)
-	out += ufmt.Sprintf("- **Status:** %s | **Job Class:** `%s` | **Location:** `%s`\n", statusLabel(p.Status), p.Terms.LoanClass, p.Terms.LocationID)
-	out += ufmt.Sprintf("- **Sponsor:** `%s` | **Contractor:** `%s`\n", p.Terms.Sponsor.String(), p.Terms.Contractor.String())
-	out += ufmt.Sprintf("- **Budget:** %d ugnot + %d ugnot contingency (%d used)\n", p.Terms.BaseBudget, p.Terms.ContingencyCap, p.ContingencyUsed)
-	out += ufmt.Sprintf("- **Tranches:** Senior %d/%d (%.1f%%) | Junior %d/%d (%.1f%%)\n\n",
+	asset := p.Terms.AssetID
+	if asset == "" {
+		asset = p.Terms.LocationID
+	}
+	out := ufmt.Sprintf("# Credit Facility #%d — %s\n\n", p.ID, p.Terms.Title)
+	out += ufmt.Sprintf("- **Status:** %s | **Facility Class:** `%s` | **Asset / Location ID:** `%s`\n", statusLabel(p.Status), p.Terms.LoanClass, asset)
+	out += ufmt.Sprintf("- **Sponsor / Borrower:** `%s` | **Operator / Contractor:** `%s`\n", p.Terms.Sponsor.String(), p.Terms.Contractor.String())
+	out += ufmt.Sprintf("- **Principal:** %d ugnot + %d ugnot contingency sleeve (%d used)\n", p.Terms.BaseBudget, p.Terms.ContingencyCap, p.ContingencyUsed)
+	out += ufmt.Sprintf("- **Tranches:** Senior %d/%d (%.1f%%) | Junior %d/%d (%.1f%%)\n",
 		p.SeniorSeeded, p.Terms.SeniorTarget, float64(p.Terms.SeniorYieldBps)/100.0,
 		p.JuniorSeeded, p.Terms.JuniorTarget, float64(p.Terms.JuniorYieldBps)/100.0)
+	out += ufmt.Sprintf("- **$IDOX Perks:** Retainage %.2f%% (%d uidox bonded) | Fee Rebate %.2f%% (%d uidox burned)\n\n",
+		float64(p.RetainageBps)/100.0, p.IdoxBondedUidox, float64(p.FeeRebateBps)/100.0, p.IdoxFeeBurnedUidox)
 
 	out += "## Advisory Risk Memos (Gnosh.ai / Analysts)\n\n"
 	if len(p.RiskMemos) == 0 {
@@ -132,8 +142,12 @@ func renderBoardFeed() string {
 	out := ""
 	pools.Iterate("", "", func(_ string, val any) bool {
 		p := val.(*Pool)
+		asset := p.Terms.AssetID
+		if asset == "" {
+			asset = p.Terms.LocationID
+		}
 		out += ufmt.Sprintf("POOL|%d|%s|%s|%s|%s|%d|%d|%d|%d|%d\n",
-			p.ID, statusLabel(p.Status), p.Terms.LoanClass, p.Terms.LocationID,
+			p.ID, statusLabel(p.Status), p.Terms.LoanClass, asset,
 			p.Terms.Contractor.String(), p.Terms.BaseBudget, p.Terms.ContingencyCap,
 			p.Terms.SeniorYieldBps, p.Terms.JuniorYieldBps, len(p.RiskMemos))
 		return false

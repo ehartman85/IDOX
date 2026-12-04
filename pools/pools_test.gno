@@ -124,3 +124,38 @@ func TestContractPoolSeedingChangeOrdersAndWaterfall(cur realm, t *testing.T) {
 		t.Fatalf("unexpected Render output:\n%s", rendered)
 	}
 }
+
+func TestMultiVerticalEquipmentCreditAndIdoxPerks(cur realm, t *testing.T) {
+	borrower := testutils.TestAddress("fleet_borrower")
+	operator := testutils.TestAddress("dot_carrier")
+
+	testing.SetOriginCaller(borrower)
+	testing.SetRealm(testing.NewUserRealm(borrower))
+	facilityID := CreateCreditFacility(
+		cross(cur),
+		"Refrigerated Fleet Expansion (3 Units)",
+		"VIN-1HTMMAAM74H654321",
+		"ipfs://QmFleetFacilityTerms",
+		"equipment_fleet",
+		operator,
+		60000, 1000, 50000, 16000, 750, 1400, 66000, 100, 30000, 5,
+		[]string{"Chassis Delivery & VIN Inspection", "Reefer Upfit & DOT Certification"},
+		[]string{"dot_carrier", "epa_certified"},
+		[]int64{30000, 30000},
+	)
+
+	// Operator bonds 500 IDOX (500_000_000 uidox) -> drops cash retainage from 10% (1000 bps) to 2% (200 bps)
+	testing.SetOriginCaller(operator)
+	testing.SetRealm(testing.NewUserRealm(operator))
+	ApplyIdoxOperatorBond(cross(cur), facilityID, 500_000_000, 200)
+
+	// Borrower burns 100 IDOX (100_000_000 uidox) -> unlocks 35 bps origination/draw fee rebate
+	testing.SetOriginCaller(borrower)
+	testing.SetRealm(testing.NewUserRealm(borrower))
+	ApplyIdoxFeeRebate(cross(cur), facilityID, 100_000_000, 35)
+
+	detail := Render("pool/" + strconv.FormatUint(facilityID, 10))
+	if !strings.Contains(detail, "equipment_fleet") || !strings.Contains(detail, "VIN-1HTMMAAM74H654321") || !strings.Contains(detail, "Retainage 2.00%") {
+		t.Fatalf("unexpected multi-vertical facility detail:\n%s", detail)
+	}
+}

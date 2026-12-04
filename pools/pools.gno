@@ -74,7 +74,8 @@ func CreateContractPool(
 		Status: StatusSeeding,
 		Terms: CoreTerms{
 			Title:             title,
-			LocationID:        locationID,
+			AssetID:           locationID,
+		LocationID:        locationID,
 			DocRef:            docRef,
 			LoanClass:         loanClass,
 			Sponsor:           cur.Previous().Address(),
@@ -94,6 +95,7 @@ func CreateContractPool(
 		JuniorShares: avl.NewTree(),
 		Claimed:      avl.NewTree(),
 		Milestones:   milestones,
+		RetainageBps:    1000,
 		CreatedBlock: now,
 	}
 
@@ -335,3 +337,97 @@ func ClaimLenderReturn(cur realm, poolID uint64) int64 {
 	return payout
 }
 
+// CreateCreditFacility originates a universal milestone-gated credit facility across any industry
+// (e.g. "equipment_fleet", "solar_energy", "trade_po", "working_capital", "service_retainer", or "construction").
+func CreateCreditFacility(
+	cur realm,
+	title string,
+	assetID string,
+	docRef string,
+	facilityClass string,
+	operator address,
+	baseBudget int64,
+	contingencyBps int64,
+	seniorTarget int64,
+	juniorTarget int64,
+	seniorYieldBps int64,
+	juniorYieldBps int64,
+	minSeedTotal int64,
+	seedWindowBlocks int64,
+	maxSinglePayout int64,
+	cooldownBlocks int64,
+	milestoneTitles []string,
+	requiredBadges []string,
+	allocations []int64,
+) uint64 {
+	return CreateContractPool(
+		cur,
+		title,
+		assetID,
+		docRef,
+		facilityClass,
+		operator,
+		baseBudget,
+		contingencyBps,
+		seniorTarget,
+		juniorTarget,
+		seniorYieldBps,
+		juniorYieldBps,
+		minSeedTotal,
+		seedWindowBlocks,
+		maxSinglePayout,
+		cooldownBlocks,
+		milestoneTitles,
+		requiredBadges,
+		allocations,
+	)
+}
+
+// ApplyIdoxOperatorBond records an operator/contractor $IDOX bond commitment to lower cash retainage
+// holdbacks from 10% (1000 bps) down to as low as 2% (200 bps) across any credit vertical.
+func ApplyIdoxOperatorBond(cur realm, poolID uint64, idoxBondedUidox int64, newRetainageBps int64) {
+	p := getPool(poolID)
+	caller := cur.Previous().Address()
+	if caller != p.Terms.Contractor && caller != p.Terms.Sponsor {
+		panic("unauthorized: only facility operator or sponsor can record $IDOX bond")
+	}
+	if idoxBondedUidox <= 0 {
+		panic("idoxBondedUidox must be positive")
+	}
+	if newRetainageBps < 200 || newRetainageBps > p.RetainageBps {
+		panic("newRetainageBps must be between 200 (2%) and current retainage")
+	}
+	p.IdoxBondedUidox += idoxBondedUidox
+	p.RetainageBps = newRetainageBps
+
+	chain.Emit(
+		"idox_operator_bond_applied",
+		"pool_id", strconv.FormatUint(poolID, 10),
+		"operator", p.Terms.Contractor.String(),
+		"idox_bonded_uidox", strconv.FormatInt(p.IdoxBondedUidox, 10),
+		"retainage_bps", strconv.FormatInt(p.RetainageBps, 10),
+	)
+}
+
+// ApplyIdoxFeeRebate records burned $IDOX fee credits to discount origination/draw fees (up to 50 bps).
+func ApplyIdoxFeeRebate(cur realm, poolID uint64, idoxBurnedUidox int64, rebateBps int64) {
+	p := getPool(poolID)
+	caller := cur.Previous().Address()
+	if caller != p.Terms.Sponsor && caller != p.Terms.Contractor {
+		panic("unauthorized: only sponsor or operator can apply $IDOX fee rebate")
+	}
+	if idoxBurnedUidox <= 0 || rebateBps <= 0 || rebateBps > 50 {
+		panic("invalid $IDOX fee rebate parameters (max 50 bps)")
+	}
+	p.IdoxFeeBurnedUidox += idoxBurnedUidox
+	if rebateBps > p.FeeRebateBps {
+		p.FeeRebateBps = rebateBps
+	}
+
+	chain.Emit(
+		"idox_fee_rebate_applied",
+		"pool_id", strconv.FormatUint(poolID, 10),
+		"idox_burned_uidox", strconv.FormatInt(p.IdoxFeeBurnedUidox, 10),
+		"fee_rebate_bps", strconv.FormatInt(p.FeeRebateBps, 10),
+	)
+}

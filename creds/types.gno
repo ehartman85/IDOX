@@ -8,13 +8,27 @@ import (
 )
 
 const (
-	RoleContractor = "contractor"
-	RoleInspector  = "inspector"
+	RoleContractor  = "contractor"
+	RoleOperator    = "operator"
+	RoleInspector   = "inspector"
+	RoleAuditor     = "auditor"
+	RoleUnderwriter = "underwriter"
+	RoleSupplier    = "supplier"
+	RoleCarrier     = "carrier"
+	RoleBorrower    = "borrower"
+
+	DomainUniversal    = "universal"
+	DomainConstruction = "construction"
+	DomainEquipment    = "equipment_fleet"
+	DomainCleanEnergy  = "clean_energy"
+	DomainTradeFinance = "trade_finance"
+	DomainCommercial   = "commercial_credit"
 )
 
 type Credential struct {
 	TokenID            uint64
 	Owner              address
+	Domain             string
 	Role               string
 	CredType           string
 	Jurisdiction       string
