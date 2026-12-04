@@ -67,27 +67,42 @@ Token & Burn-to-Mint Primitives (~/projects/idox-token, ~/projects/cov-token): F
 
 ---
 
+---
+
 ## Repository Layout & Product-Tier Roadmap
 
 ### Monorepo Structure (`ehartman85/IDOX`)
 
 All Gno realms and Go services live inside this single repository so cross-realm types, integration tests, and deployments stay unified:
 
-- `realm/` — Core `idox` milestone escrow and deterministic AI guardrail realm (`v1` live on Onyx)
-- `agent/` — Off-chain Go multimodal auditor daemon (`idox-agent`)
-- `creds/` — Soulbound GRC721 trade and municipal inspector credentials (`idox_creds`)
-- `pools/` — Contract-driven lending pools, Senior/Junior tranches, change orders, and PCV (`idox_pools`)
-- `appraisal/` — Location-bound property history and Property Passport (`idox_appraisal`)
-- `tokens/` — `$IDOX` and `$COV` tokenomics and snapshot/claim tooling (`cov-snapshot`)
-- `mcp/` — Zero-trust MCP server (`idox-mcp`) and deferred `x402-gateway`
+- **`realm/`** — Core `idox` milestone escrow and deterministic AI guardrail realm (`v1` live on Onyx)
+- **`agent/`** — Off-chain Go multimodal auditor daemon (`idox-agent`)
+- **`creds/`** — Soulbound GRC721 trade and municipal inspector credentials (`idox_creds`)
+- **`pools/`** — Contract-driven lending pools, Senior/Junior tranches, change orders, and PCV (`idox_pools`)
+- **`appraisal/`** — Location-bound property history and Property Passport (`idox_appraisal`)
+- **`tokens/`** — `$IDOX` and `$COV` tokenomics and snapshot/claim tooling (`cov-snapshot`)
+- **`mcp/`** — Zero-trust MCP server (`idox-mcp`) and deferred `x402-gateway`
+
+---
 
 ### Product-Tier Roadmap
 
-| Phase | Core Deliverables | Use Cases Unlocked | Key Guardrails & Architecture |
-| :--- | :--- | :--- | :--- |
-| **v1: Execution & Guardrail Engine**<br>*(Shipped on Onyx)* | • `idox` realm<br>• `idox-agent` daemon<br>• Native `Render()` UI & `:agent/pending` feed | • Single-sponsor construction & rehab escrows<br>• Trade badge verification (`gc_license`, `electrical_master`) | • `MaxSinglePayout` & rolling 24h `DailySpendLimit`<br>• `CooldownBlocks` & `Paused` circuit breaker<br>• `BankerTypeOriginSend` / `RealmSend` isolation<br>• 5 MB bounded IPFS fetch |
-| **v2: Credit, Credentials & Property Records**<br>*(Active Build / Grant Track)* | • `idox_creds` (Soulbound GRC721)<br>• `idox_pools` & `idox_appraisal`<br>• `RejectMilestone` & dispute timelock | • Pooled RWA rehab lending & Senior/Junior tranches<br>• Append-only change orders & lien releases<br>• Warranty bonds & municipal permit oracles<br>• Location-bound property history (`idox_appraisal`) | • Immutable per-contract `CoreTerms` snapshots<br>• 10%–15% contingency sleeve<br>• 15%–20% first-loss sponsor equity<br>• 24-hour dispute timelock & tiered retainage |
-| **v3: Ecosystem Primitives, AI Guardrails & Token Flywheel** | • `idox-mcp` & `x402-gateway`<br>• `idox_agent_vault` & `idox_bounties`<br>• `idox_lp_guard`<br>• `$IDOX` & `$COV` token loop | • Autonomous AI agent treasury firewalls<br>• Gno DAO/bug bounties & GnoSwap LP vesting<br>• Parametric disaster relief & eco bounties<br>• `x402` USDC dossier lookups & `$ATONE` burn loop | • Zero-key MCP staging (Gnosh.ai / Claude / Cursor)<br>• Read-only Arc USDC `x402` dossier gating<br>• Deterministic VM spending caps for AI agents |
+#### v1: Execution & Guardrail Engine *(Shipped on Onyx)*
+- **Core Deliverables:** `idox` realm, `idox-agent` multimodal auditor daemon, native `Render()` UI, and `:agent/pending` feed.
+- **Use Cases Unlocked:** Single-sponsor construction and rehab milestone escrows with on-chain trade badge verification (`gc_license`, `electrical_master`).
+- **Key Guardrails:** `MaxSinglePayout`, rolling 24-hour `DailySpendLimit`, `CooldownBlocks`, `Paused` circuit breaker, `BankerTypeOriginSend` / `RealmSend` isolation, and a 5 MB bounded IPFS fetch.
+
+#### v2: Credit, Credentials & Property Records *(Active Build / Grant Track)*
+- **Core Deliverables:** `idox_creds` (Soulbound GRC721), `idox_pools`, `idox_appraisal`, `RejectMilestone`, and a 24-hour dispute timelock.
+- **Use Cases Unlocked:** Pooled RWA rehab lending with Senior/Junior tranches, append-only change orders, subcontractor/lien releases, defect warranty bonds, municipal permit oracles, and location-bound property history (`idox_appraisal`).
+- **Key Guardrails:** Immutable per-contract `CoreTerms` snapshots, 10%–15% contingency sleeve, 15%–20% first-loss sponsor equity, and reputation-tiered retainage.
+
+#### v3: Ecosystem Primitives, AI Guardrails & Token Flywheel
+- **Core Deliverables:** `idox-mcp`, `idox_agent_vault`, `idox_bounties`, `idox_lp_guard`, `x402-gateway`, and the `$IDOX` / `$COV` token loop.
+- **Use Cases Unlocked:** Autonomous AI agent treasury firewalls, Gno DAO/bug bounties, GnoSwap LP incentive vesting, parametric disaster relief, ecological restoration bounties, `x402` USDC dossier lookups, and the `$ATONE` burn / `$COV` fee-offset flywheel.
+- **Key Guardrails:** Zero-key MCP staging (Gnosh.ai, Claude, Cursor), read-only Arc USDC `x402` dossier gating, and deterministic VM spending caps for third-party AI agents.
+
+---
 
 ### Deferred Implementation Note: PayGate x402 Gateway (`x402-gateway`)
 
