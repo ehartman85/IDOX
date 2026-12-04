@@ -60,20 +60,21 @@ Idox splits execution cleanly between **deterministic Gno smart contracts (realm
 |  4. Evaluates proof via Multimodal LLM (Gemini / OpenAI / Ollama)       |
 |  5. Fail-closed confidence check -> signs tx with 160-char audit note   |
 +-------------------------------------------------------------------------+
-Dual-Token Architecture ($COV & $IDOX)
-$COV (Covenant — 7,000,000 Hard Cap, BTC / 3):
+```
 
-Scarce governance and underwriting asset minted from verified AtomOne $ATONE -> $PHOTON burns plus a 1 / 1 / 3 COV genesis drop and 15-day >=100 PHOTON half-claim bonus.
+---
 
-Uses an asymptotic BTC/Photon-style decaying issuance curve (QuoteBurnCov) that reduces mint output smoothly as remaining headroom approaches 7,000,000 COV.
+## Dual-Token Architecture (`$COV` & `$IDOX`)
 
-Streams 66.667% (2/3) of ongoing burn mints pro-rata to $IDOX holders via an O(1) accumulator and 33.333% (1/3) directly to the burn initiator.
+- **`$COV` (Covenant — 7,000,000 Hard Cap, `BTC / 3`):**
+  - Scarce governance and underwriting asset minted from verified AtomOne `$ATONE -> $PHOTON` burns plus a `1 / 1 / 3 COV` genesis drop and 15-day `>=100 PHOTON` half-claim bonus.
+  - Uses an asymptotic BTC/Photon-style decaying issuance curve (`QuoteBurnCov`) that reduces mint output smoothly as remaining headroom approaches `7,000,000 COV`.
+  - Streams `66.667% (2/3)` of ongoing burn mints pro-rata to `$IDOX` holders via an O(1) accumulator and `33.333% (1/3)` directly to the burn initiator.
+- **`$IDOX` (100,000,000 Fixed Cap, Deflationary via `Burn`):**
+  - High-velocity multi-vertical credit and protocol fuel: operators bond `$IDOX` (`ApplyIdoxOperatorBond`) to drop cash retainage holdbacks from **10% down to 2%**, and borrowers burn `$IDOX` (`ApplyIdoxFeeRebate`) for origination/draw fee discounts and `x402` dossier lookups.
+  - **Allocation:** `25%` Builder & Operator Milestone Rewards · `20%` GnoSwap Liquidity & LP Incentives · `20%` GovDAO Treasury & Protocol Ops · `15%` Development Team Issuance (`10%` cliff + linear stream, `5%` shipping milestone bonuses) · `10%` LP-Gated Community Airdrop · `10%` Multi-Vertical Growth, Credit & Security Reserve.
 
-$IDOX (100,000,000 Fixed Cap, Deflationary via Burn):
-
-High-velocity multi-vertical credit and protocol fuel: operators bond $IDOX (ApplyIdoxOperatorBond) to drop cash retainage holdbacks from 10% down to 2%, and borrowers burn $IDOX (ApplyIdoxFeeRebate) for origination/draw fee discounts and x402 dossier lookups.
-
-Allocation: 25% Builder & Operator Milestone Rewards · 20% GnoSwap Liquidity & LP Incentives · 20% GovDAO Treasury & Protocol Ops · 15% Development Team Issuance (10% cliff + linear stream, 5% shipping milestone bonuses) · 10% LP-Gated Community Airdrop · 10% Multi-Vertical Growth, Credit & Security Reserve.
+---
 
 ## Agent & Harness Compatibility (Gnosh.ai & `gno-mcp`)
 
@@ -95,9 +96,8 @@ Idox's on-chain realms have **zero external AI dependencies** and are **harness-
 
 ---
 
-## Repository Layout & Product-Tier Roadmap
+## Repository Layout (`ehartman85/IDOX`)
 
-### Monorepo Structure (`ehartman85/IDOX`)
 - **`realm/`** — Core `idox` milestone escrow and deterministic AI guardrail realm (`v1` live on Onyx)
 - **`agent/`** — Off-chain Go multimodal auditor daemon (`idox-agent`)
 - **`creds/`** — Multi-domain Soulbound GRC721 credentials (`idox_creds` — construction, equipment, clean energy, trade finance, commercial credit)
@@ -106,19 +106,21 @@ Idox's on-chain realms have **zero external AI dependencies** and are **harness-
 - **`tokens/`** — `100M IDOX` and `7M COV` decaying-curve realms (`tokens/idox_token`, `tokens/cov_token`)
 - **`mcp/`** — Zero-trust MCP server (`idox-mcp`) & deferred `x402-gateway`
 
-### Product-Tier Roadmap
+---
 
-#### v1: Execution & Guardrail Engine *(Shipped on Onyx)*
+## Product-Tier Roadmap
+
+### v1: Execution & Guardrail Engine *(Shipped on Onyx)*
 - **Core Deliverables:** `idox` realm, `idox-agent` multimodal auditor daemon, native `Render()` UI, and `:agent/pending` feed.
 - **Use Cases Unlocked:** Single-sponsor construction & rehab milestone escrows with on-chain trade badge verification (`gc_license`, `electrical_master`).
 - **Key Guardrails:** `MaxSinglePayout`, rolling 24-hour `DailySpendLimit`, `CooldownBlocks`, `Paused` circuit breaker, `BankerTypeOriginSend` / `RealmSend` isolation, and a 5 MB bounded IPFS fetch.
 
-#### v2: Multi-Vertical Credit, Credentials & Asset Records *(Active Build)*
+### v2: Multi-Vertical Credit, Credentials & Asset Records *(Active Build)*
 - **Core Deliverables:** Multi-domain `idox_creds` (Soulbound GRC721), universal `idox_pools` (`CreateCreditFacility`, `ApplyIdoxOperatorBond`, `ApplyIdoxFeeRebate`), `idox_appraisal`, `RejectMilestone`, and a 24-hour dispute timelock.
 - **Use Cases Unlocked:** Pooled RWA and commercial credit across construction rehabs, equipment/fleet financing, solar/clean-energy installs, purchase-order trade finance, and service retainers—with Senior/Junior tranches, append-only change orders, warranty bonds, and asset/location histories.
 - **Key Guardrails:** Immutable per-facility `CoreTerms` snapshots, 10%–15% contingency sleeve, 15%–20% first-loss sponsor equity, and `$IDOX`-backed retainage reduction (10% -> 2%).
 
-#### v3: Ecosystem Primitives, AI Guardrails & Token Flywheel
+### v3: Ecosystem Primitives, AI Guardrails & Token Flywheel
 - **Core Deliverables:** `idox-mcp`, `idox_agent_vault`, `idox_bounties`, `idox_lp_guard`, `x402-gateway`, and the `100M IDOX` / `7M COV` token loop.
 - **Use Cases Unlocked:** Autonomous AI agent treasury firewalls, Gno DAO/bug bounties, GnoSwap LP incentive vesting, parametric disaster relief, ecological restoration bounties, `x402` USDC dossier lookups, and the `$ATONE` decaying burn-to-mint loop.
 - **Key Guardrails:** Zero-key MCP staging (Gnosh.ai, Claude, Cursor), read-only Arc USDC `x402` dossier gating, and deterministic VM spending caps for third-party AI agents.
@@ -136,20 +138,29 @@ Both `idox_creds` (`X402Slug` + `DossierHash`) and `idox_appraisal` (`X402Slug` 
 ```bash
 cd ~/projects/idox
 gnodev
-2. Run All Realm & Go Test Suites
-Bash
+```
+
+### 2. Run All Realm & Go Test Suites
+```bash
 for dir in ~/projects/idox ~/projects/idox-token ~/projects/cov-token ~/projects/idox-creds ~/projects/idox-pools ~/projects/idox-appraisal; do
   echo "=== GNO TEST: $dir ==="
   (cd "$dir" && gno test -v .)
 done
 
 (cd ~/projects/idox-agent && go test -v ./...)
-3. Build & Run the Off-Chain AI Auditor Daemon
-Bash
+```
+
+### 3. Build & Run the Off-Chain AI Auditor Daemon
+```bash
 cd ~/projects/idox-agent
 go build -o idox-agent .
 
 read -r -s -p "Enter devadmin password: " GNOKEY_PASS && echo ""
 GNOKEY_PASS="$GNOKEY_PASS" ./idox-agent -verbose
-Build Note
+```
+
+---
+
+## Build Note
+
 Portions of the code, test scaffolding, and documentation in this project were drafted and iterated with AI assistance (Gemini Neon) and reviewed, tested, and verified by the author. All on-chain guardrail logic, realm state design, and final submission checks were verified directly before release.
