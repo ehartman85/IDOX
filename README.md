@@ -59,80 +59,21 @@ Idox splits execution cleanly between **deterministic Gno smart contracts (realm
 |  3. Fetches IPFS inspection JSON & photos (5 MB bounded fetch)          |
 |  4. Evaluates proof via Multimodal LLM (Gemini / OpenAI / Ollama)       |
 |  5. Fail-closed confidence check -> signs tx with 160-char audit note   |
-+-------------------------------------------------------------------------+cat << 'EOF' > ~/projects/idox/README.md
-# Idox
-
-**AI-Guarded Multi-Vertical Credit, Verifiable Credential & Real-World Asset (RWA) Lending Protocol on Gno.land**
-
-**ELi5:** On the internet, people usually hide behind fake names—but in the real world, nobody lends you money or hires you for a big job unless you prove who you are. With Idox ("I dox"), you voluntarily verify your real licenses and track record on-chain, and a rule-locked smart vault pays you out step-by-step as an AI checks your work—without giving the AI or any middleman power to break the rules.
-
----
-
-## Why It's Called "Idox"
-
-In real-world commerce and credit, anonymity breaks trust—you have to put your identity, licenses, and track record on the line to get paid. **Idox** turns voluntary, verifiable on-chain credentials into the key that unlocks automated, AI-audited milestone payouts, while keeping sensitive personal documents gated off-chain rather than dumped in plaintext on a public ledger.
-
----
-
-## The Problem
-
-Managing staged real-world credit draws (construction rehabs, equipment/fleet financing, clean-energy installs, purchase-order trade finance, or commercial service retainers) requires verifying two things:
-1. **Proof of Work:** The milestone deliverable was actually completed.
-2. **Proof of Qualification:** The operator or contractor performing the work holds the required credentials.
-
-Giving an autonomous AI agent a wallet to audit submissions and release funds solves the manual bottleneck, but introduces a critical risk: an LLM can hallucinate, get prompt-injected, or drain a treasury. More broadly, legacy loan and credit systems rely on backroom discretion, gatekeeping, and uneven access. Idox replaces discretionary gatekeeping with deterministic on-chain rules, verifiable credentials, and transparent parameters—starting with construction and expanding across all forms of loan and credit.
-
----
-
-## Live Testnet Deployment (Onyx `onyx-1`)
-
-- **Core Escrow Realm (`idox`):** `gno.land/r/g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne/idox` ([Explorer](https://onyx.testnets.gno.land/r/g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne/idox))
-- **Token Realms (`idox_token_v2` / `cov_token_v3`):** Deployed & verified on `onyx-1` (`tokens/` holds the updated `100M IDOX` & `7M COV` decaying-curve realms ready for next deployment)
-
----
-
-## Architecture
-
-Idox splits execution cleanly between **deterministic Gno smart contracts (realms)** and **off-chain verification/audit services**, generalizing milestone-gated credit across any asset class (`AssetID` — parcel APN, equipment VIN/serial, PO hash, or project ID):
-
-```text
 +-------------------------------------------------------------------------+
-|                  Gno.land Realms (Gno 0.9 / gnowork)                    |
-|                                                                         |
-|  [idox]                    [idox_creds]               [idox_pools]      |
-|  - ProjectVault & draws    - Multi-domain Soulbound   - CoreTerms       |
-|  - GuardrailPolicy         - Expiration/revocation    - Senior/Junior   |
-|  - :agent/pending feed     - Cross-realm checks       - Change orders   |
-|                                                       - $IDOX perks     |
-|                                                                         |
-|  [idox_appraisal]          [idox_token & cov_token]   [Render() UI]     |
-|  - Asset/Location history  - 100M $IDOX (vest + burn) - Markdown views  |
-|  - Transfer at closing     - 7M $COV (decaying curve) - Machine feeds   |
-+-----------------------------------+-------------------------------------+
-                                    ^
-                     abci_query     |     gnokey maketx call
-                   (:agent/pending) |     (AIAuditAndRelease / pool calls)
-                                    v
-+-------------------------------------------------------------------------+
-|                   Off-Chain Go Auditor (idox-agent)                     |
-|                                                                         |
-|  1. Polls /status & :agent/pending                                      |
-|  2. Mirrors on-chain guardrails locally before spending gas             |
-|  3. Fetches IPFS inspection JSON & photos (5 MB bounded fetch)          |
-|  4. Evaluates proof via Multimodal LLM (Gemini / OpenAI / Ollama)       |
-|  5. Fail-closed confidence check -> signs tx with 160-char audit note   |
-+-------------------------------------------------------------------------+
-## Dual-Token Architecture (`$COV` & `$IDOX`)
+Dual-Token Architecture ($COV & $IDOX)
+$COV (Covenant — 7,000,000 Hard Cap, BTC / 3):
 
-- **`$COV` (Covenant — 7,000,000 Hard Cap, `BTC / 3`):**
-  - Scarce governance and underwriting asset minted from verified AtomOne `$ATONE -> $PHOTON` burns plus a `1 / 1 / 3 COV` genesis drop and 15-day `>=100 PHOTON` half-claim bonus.
-  - Uses an asymptotic BTC/Photon-style decaying issuance curve (`QuoteBurnCov`) that reduces mint output smoothly as remaining headroom approaches `7,000,000 COV`.
-  - Streams `66.667% (2/3)` of ongoing burn mints pro-rata to `$IDOX` holders via an O(1) accumulator and `33.333% (1/3)` directly to the burn initiator.
-- **`$IDOX` (100,000,000 Fixed Cap, Deflationary via `Burn`):**
-  - High-velocity multi-vertical credit and protocol fuel: operators bond `$IDOX` (`ApplyIdoxOperatorBond`) to drop cash retainage holdbacks from **10% down to 2%**, and borrowers burn `$IDOX` (`ApplyIdoxFeeRebate`) for origination/draw fee discounts and `x402` dossier lookups.
-  - **Allocation:** `25%` Builder & Operator Milestone Rewards · `20%` GnoSwap Liquidity & LP Incentives · `20%` GovDAO Treasury & Protocol Ops · `15%` Development Team Issuance (`10%` cliff + linear stream, `5%` shipping milestone bonuses) · `10%` LP-Gated Community Airdrop · `10%` Multi-Vertical Growth, Credit & Security Reserve.
+Scarce governance and underwriting asset minted from verified AtomOne $ATONE -> $PHOTON burns plus a 1 / 1 / 3 COV genesis drop and 15-day >=100 PHOTON half-claim bonus.
 
----
+Uses an asymptotic BTC/Photon-style decaying issuance curve (QuoteBurnCov) that reduces mint output smoothly as remaining headroom approaches 7,000,000 COV.
+
+Streams 66.667% (2/3) of ongoing burn mints pro-rata to $IDOX holders via an O(1) accumulator and 33.333% (1/3) directly to the burn initiator.
+
+$IDOX (100,000,000 Fixed Cap, Deflationary via Burn):
+
+High-velocity multi-vertical credit and protocol fuel: operators bond $IDOX (ApplyIdoxOperatorBond) to drop cash retainage holdbacks from 10% down to 2%, and borrowers burn $IDOX (ApplyIdoxFeeRebate) for origination/draw fee discounts and x402 dossier lookups.
+
+Allocation: 25% Builder & Operator Milestone Rewards · 20% GnoSwap Liquidity & LP Incentives · 20% GovDAO Treasury & Protocol Ops · 15% Development Team Issuance (10% cliff + linear stream, 5% shipping milestone bonuses) · 10% LP-Gated Community Airdrop · 10% Multi-Vertical Growth, Credit & Security Reserve.
 
 ## Agent & Harness Compatibility (Gnosh.ai & `gno-mcp`)
 
@@ -153,6 +94,7 @@ Idox's on-chain realms have **zero external AI dependencies** and are **harness-
 3. **Yield, Liquidity & Regulatory Reality:** Promising spreads, idle-float rebates, Senior/Junior tranches, or PCV fee routing only works with real origination volume, low defaults, and careful draw-liquidity matching; commingled debt offerings also carry real-world legal/compliance constraints that code alone does not solve.
 
 ---
+
 ## Repository Layout & Product-Tier Roadmap
 
 ### Monorepo Structure (`ehartman85/IDOX`)
@@ -187,18 +129,23 @@ Both `idox_creds` (`X402Slug` + `DossierHash`) and `idox_appraisal` (`X402Slug` 
 - **Zero Write/Mint Keys on Gateway:** The gateway only reads on-chain state from Gno.land (`idox_creds`, `idox_appraisal`, `idox_pools`), deduplicates `X-Payment-Receipt` hashes to block replays, and serves hash-verified off-chain dossiers.
 
 ---
+
 ## Quick Start (Local `gnodev`)
 
 ### 1. Start the Local Gno Chain & Web UI
 ```bash
 cd ~/projects/idox
 gnodev
+2. Run All Realm & Go Test Suites
+Bash
 for dir in ~/projects/idox ~/projects/idox-token ~/projects/cov-token ~/projects/idox-creds ~/projects/idox-pools ~/projects/idox-appraisal; do
   echo "=== GNO TEST: $dir ==="
   (cd "$dir" && gno test -v .)
 done
 
 (cd ~/projects/idox-agent && go test -v ./...)
+3. Build & Run the Off-Chain AI Auditor Daemon
+Bash
 cd ~/projects/idox-agent
 go build -o idox-agent .
 
