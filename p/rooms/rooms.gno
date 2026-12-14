@@ -2,11 +2,8 @@ package rooms
 
 import (
 	"chain/runtime"
-	"strconv"
-	"strings"
 
 	"gno.land/p/nt/avl/v0"
-	"gno.land/p/nt/ufmt/v0"
 )
 
 type RoomMode uint8
@@ -157,55 +154,4 @@ func (h *Hub) CanAccess(roomID string, user address) bool {
 		return false
 	}
 	return h.Gate.CanAccess(v.(*Room), user)
-}
-
-func (h *Hub) Render(path string) string {
-	if strings.HasPrefix(path, "json/room/") {
-		raw := strings.TrimPrefix(path, "json/room/")
-		roomID, cursor := raw, 0
-		if idx := strings.Index(raw, "?cursor="); idx != -1 {
-			roomID = raw[:idx]
-			if c, err := strconv.Atoi(raw[idx+8:]); err == nil && c >= 0 {
-				cursor = c
-			}
-		}
-		return h.renderRoomJSON(roomID, cursor)
-	}
-	if path == "" {
-		var sb strings.Builder
-		sb.WriteString("# " + h.Title + "\n\n")
-		h.Rooms.Iterate("", "", func(key string, value any) bool {
-			r := value.(*Room)
-			modeStr := "PUBLIC_BOARD"
-			if r.Mode == ModePrivateVault {
-				modeStr = "PRIVATE_VAULT"
-			}
-			sb.WriteString(ufmt.Sprintf("- **%s** (%s) | Rule: `%s` | Ref: `%s` | Archived: %v\n",
-				r.ID, modeStr, r.GateRule, r.ContextRef, r.Archived))
-			return false
-		})
-		return sb.String()
-	}
-	return "404: unknown render path"
-}
-
-func (h *Hub) renderRoomJSON(roomID string, cursor int) string {
-	v := h.Rooms.Get(roomID)
-	if v == nil {
-		return `{"error":"room not found"}`
-	}
-	r := v.(*Room)
-	var postsJSON strings.Builder
-	postsJSON.WriteString("[")
-	for i := cursor; i < len(r.Posts); i++ {
-		if i > cursor {
-			postsJSON.WriteString(",")
-		}
-		p := r.Posts[i]
-		postsJSON.WriteString(ufmt.Sprintf(`{"sender":%q,"body_or_cid":%q,"block_height":%d}`,
-			p.Sender.String(), p.BodyOrCID, p.BlockHeight))
-	}
-	postsJSON.WriteString("]")
-	return ufmt.Sprintf(`{"id":%q,"mode":%d,"gate_rule":%q,"context_ref":%q,"head_cid":%q,"archived":%v,"total_posts":%d,"posts":%s}`,
-		r.ID, uint8(r.Mode), r.GateRule, r.ContextRef, r.HeadCID, r.Archived, len(r.Posts), postsJSON.String())
 }
