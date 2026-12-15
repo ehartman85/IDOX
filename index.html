@@ -1,0 +1,1450 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IDOX Protocol — AI-Guarded RWA Escrow & Soulbound Coordination</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#090d16',
+            panel: '#111827',
+            panelLight: '#161f33',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #090d16;
+      color: #f1f5f9;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .glass-card {
+      background: linear-gradient(180deg, rgba(22, 31, 51, 0.72) 0%, rgba(17, 24, 39, 0.85) 100%);
+      border: 1px solid rgba(51, 65, 85, 0.65);
+      backdrop-filter: blur(12px);
+    }
+    .glass-panel {
+      background: rgba(17, 24, 39, 0.88);
+      border: 1px solid rgba(51, 65, 85, 0.6);
+    }
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #090d16; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .pulse-dot { animation: pulseDot 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row overflow-x-hidden antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebar-backdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-black/70 z-30 hidden lg:hidden backdrop-blur-sm"></div>
+
+  <!-- Left Sidebar Navigation -->
+  <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 bg-[#0b101d] border-r border-slate-800/80 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 shrink-0">
+    <div>
+      <!-- Brand Header -->
+      <div class="h-16 px-5 flex items-center justify-between border-b border-slate-800/80">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500/20 to-indigo-600/30 border border-cyan-400/30 flex items-center justify-center shadow-lg shadow-cyan-950/50">
+            <svg class="w-5 h-5 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+          </div>
+          <div>
+            <div class="font-bold text-sm tracking-wide text-white flex items-center gap-1.5">
+              IDOX <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">v1.2</span>
+            </div>
+            <div class="text-[11px] text-slate-400">Gno.land RWA Protocol</div>
+          </div>
+        </div>
+        <button onclick="toggleMobileSidebar(false)" class="lg:hidden text-slate-400 hover:text-white p-1">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Nav Links -->
+      <nav class="p-3 space-y-1.5" id="nav-links">
+        <button data-tab="boards" onclick="switchTab('boards')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+          <span class="truncate">Coordination Boards</span>
+        </button>
+        <button data-tab="vaults" onclick="switchTab('vaults')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+          <span class="truncate">Escrow & Guardrails</span>
+        </button>
+        <button data-tab="creds" onclick="switchTab('creds')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2"/></svg>
+          <span class="truncate">Soulbound Creds</span>
+        </button>
+        <button data-tab="defi" onclick="switchTab('defi')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+          <span class="truncate">DeFi Pools & Tokens</span>
+        </button>
+        <button data-tab="arch" onclick="switchTab('arch')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+          <span class="truncate">Architecture & Onyx</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Sidebar Footer: Agent Status -->
+    <div class="p-4 border-t border-slate-800/80 space-y-3">
+      <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">idox-agent</span>
+          <span class="flex items-center gap-1.5 text-[11px] text-cyan-400 font-medium">
+            <span class="w-2 h-2 rounded-full bg-cyan-400 pulse-dot"></span> Polling
+          </span>
+        </div>
+        <div class="text-[11px] font-mono text-slate-300 truncate" title="g19vhjvvuzkf483arqmhyqty2zalz7m4cxzw03ep">g19vhjvv...03ep</div>
+        <div class="text-[10px] text-slate-500 mt-1">Firewall: policy.json active</div>
+      </div>
+      <div class="flex items-center justify-between text-[11px] text-slate-500 px-1">
+        <a href="https://github.com/ehartman85/IDOX" target="_blank" class="hover:text-slate-300 transition-colors">GitHub Repo ↗</a>
+        <a href="https://onyx.testnets.gno.land/r/g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne/idox_rooms_v3" target="_blank" class="hover:text-cyan-400 transition-colors">Gnoweb ↗</a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- Top Header Bar -->
+    <header class="sticky top-0 z-20 h-16 bg-[#090d16]/90 backdrop-blur-md border-b border-slate-800/80 px-4 sm:px-6 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <button onclick="toggleMobileSidebar(true)" class="lg:hidden p-2 rounded-lg bg-slate-800/70 text-slate-300 hover:text-white border border-slate-700">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <h1 id="page-title" class="text-base sm:text-lg font-semibold text-white truncate">Coordination Boards</h1>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <!-- Network & RPC Mode Toggle -->
+        <button id="rpc-mode-btn" onclick="toggleRpcMode()" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700/80 hover:border-slate-600 transition-colors text-xs">
+          <span id="rpc-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span class="hidden sm:inline text-slate-300 font-medium">Onyx (onyx-1)</span>
+          <span id="rpc-label" class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">Demo Mode</span>
+        </button>
+
+        <!-- Wallet / Role Switcher -->
+        <div class="relative">
+          <button onclick="toggleWalletMenu()" id="wallet-btn" class="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white text-xs font-semibold shadow-lg shadow-indigo-950/50 transition-all">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+            <span id="wallet-btn-label" class="max-w-[140px] truncate">Admin (onyxadmin)</span>
+            <svg class="w-3.5 h-3.5 opacity-80" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+
+          <!-- Wallet Dropdown -->
+          <div id="wallet-menu" class="hidden absolute right-0 mt-2 w-72 rounded-2xl bg-[#111827] border border-slate-700/90 shadow-2xl p-2 z-50">
+            <div class="px-3 py-2 border-b border-slate-800">
+              <div class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Wallet & Role Simulator</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">Test soulbound gating without installing Adena</div>
+            </div>
+            <div class="py-1.5 space-y-1">
+              <button onclick="connectAdenaReal()" class="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-800/80 flex items-center justify-between transition-colors">
+                <div>
+                  <div class="text-xs font-semibold text-cyan-300">Connect Adena Extension</div>
+                  <div class="text-[10px] text-slate-400 font-mono">window.adena.AddEstablish()</div>
+                </div>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">Real</span>
+              </button>
+              <div class="h-px bg-slate-800 my-1"></div>
+              <button onclick="selectSimulatedRole('admin')" class="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-800/80 transition-colors">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-medium text-white">Admin (onyxadmin)</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300">All Badges</span>
+                </div>
+                <div class="text-[10px] font-mono text-slate-400 mt-0.5">g1stjpk2...08mne</div>
+              </button>
+              <button onclick="selectSimulatedRole('contractor')" class="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-800/80 transition-colors">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-medium text-white">Verified Contractor</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300">MASTER_ELEC:FL</span>
+                </div>
+                <div class="text-[10px] font-mono text-slate-400 mt-0.5">g1contra...9x2k</div>
+              </button>
+              <button onclick="selectSimulatedRole('guest')" class="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-800/80 transition-colors">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-medium text-white">Unverified Guest</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-300">No Creds</span>
+                </div>
+                <div class="text-[10px] font-mono text-slate-400 mt-0.5">g1guest0...9z8y</div>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Views -->
+    <main class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-6">
+
+      <!-- ========================================================= -->
+      <!-- TAB 1: COORDINATION BOARDS (idox_rooms_v3 / p/rooms_v2)   -->
+      <!-- ========================================================= -->
+      <section id="tab-boards" class="tab-section space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Left Room Directory -->
+          <div class="lg:col-span-4 space-y-3">
+            <div class="glass-card rounded-2xl p-4">
+              <div class="flex items-center justify-between mb-3">
+                <div>
+                  <h2 class="text-sm font-semibold text-white">Room Directory</h2>
+                  <p class="text-[11px] text-slate-400 font-mono">r/.../idox_rooms_v3</p>
+                </div>
+                <button onclick="openCreateRoomModal()" class="px-2.5 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 text-xs font-medium transition-colors">
+                  + Create Room
+                </button>
+              </div>
+              <div id="room-list" class="space-y-2"></div>
+            </div>
+
+            <!-- Package Info Card -->
+            <div class="glass-panel rounded-2xl p-4 text-xs space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-semibold text-slate-200">Pluggable Gate Engine</span>
+                <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">p/rooms_v2</span>
+              </div>
+              <p class="text-slate-400 leading-relaxed">
+                Every write checks <code class="text-cyan-300 font-mono">idox_creds.HasActiveCredential()</code> on-chain. Revoking a license cuts off room posting on the very next block.
+              </p>
+            </div>
+          </div>
+
+          <!-- Right Active Room Thread / Private Vault -->
+          <div class="lg:col-span-8">
+            <div id="room-detail-container" class="glass-card rounded-2xl flex flex-col min-h-[560px] overflow-hidden">
+              <!-- Populated dynamically by JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 2: ESCROW VAULTS & AI GUARDRAILS (idox)               -->
+      <!-- ========================================================= -->
+      <section id="tab-vaults" class="tab-section hidden space-y-6">
+        <!-- Top KPI Strip -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="glass-card rounded-2xl p-4">
+            <div class="text-xs text-slate-400">Total Escrowed</div>
+            <div id="kpi-escrowed" class="text-2xl font-bold text-white font-mono mt-1">140.00 <span class="text-xs text-slate-400">GNOT</span></div>
+            <div class="text-[11px] text-emerald-400 mt-1">BankerTypeOriginSend</div>
+          </div>
+          <div class="glass-card rounded-2xl p-4">
+            <div class="text-xs text-slate-400">Verified Released</div>
+            <div id="kpi-released" class="text-2xl font-bold text-emerald-400 font-mono mt-1">60.00 <span class="text-xs text-slate-400">GNOT</span></div>
+            <div class="text-[11px] text-slate-400 mt-1">AI-Audited Tranches</div>
+          </div>
+          <div class="glass-card rounded-2xl p-4">
+            <div class="text-xs text-slate-400">Active Vaults</div>
+            <div class="text-2xl font-bold text-white font-mono mt-1">2</div>
+            <div class="text-[11px] text-cyan-400 mt-1">Onyx Testnet Seeded</div>
+          </div>
+          <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-xs text-slate-400">Circuit Breaker</span>
+              <button onclick="toggleCircuitBreaker()" id="breaker-toggle-btn" class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors">Toggle</button>
+            </div>
+            <div id="kpi-breaker" class="text-xl font-bold text-emerald-400 font-mono mt-1 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 pulse-dot"></span> ACTIVE
+            </div>
+            <div class="text-[11px] text-slate-400 mt-1">Emergency Paused Guard</div>
+          </div>
+        </div>
+
+        <!-- Active AI Guardrail Policy & Simulator -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-7 glass-card rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <div>
+                <h2 class="text-sm font-semibold text-white">Deterministic On-Chain Guardrail Policy</h2>
+                <p class="text-xs text-slate-400">Enforced inside GnoVM — LLM hallucinations cannot bypass these limits</p>
+              </div>
+              <span class="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">RequireBadgeMatch: TRUE</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3">
+                <div class="text-slate-400">Authorized Agent</div>
+                <div class="font-mono text-cyan-300 mt-1 truncate">g19vhjvv...03ep</div>
+                <div class="text-[10px] text-slate-500 mt-0.5">agent-session-1</div>
+              </div>
+              <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3">
+                <div class="text-slate-400">Max Single Payout</div>
+                <div class="font-mono text-white font-semibold mt-1">35.00 GNOT</div>
+                <div class="text-[10px] text-slate-500 mt-0.5">35,000,000 ugnot</div>
+              </div>
+              <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3">
+                <div class="text-slate-400">Cooldown Window</div>
+                <div class="font-mono text-white font-semibold mt-1">10 Blocks</div>
+                <div class="text-[10px] text-slate-500 mt-0.5">Anti-drain rate limit</div>
+              </div>
+            </div>
+
+            <!-- Rolling 24h Spend Bar -->
+            <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3.5 space-y-2">
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-slate-300 font-medium">Rolling 24h Daily Spend Limit</span>
+                <span id="daily-spend-text" class="font-mono text-cyan-300">30.00 / 100.00 GNOT</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                <div id="daily-spend-bar" class="h-full bg-gradient-to-r from-cyan-500 to-emerald-400 rounded-full transition-all duration-300" style="width: 30%"></div>
+              </div>
+            </div>
+
+            <!-- Interactive Guardrail Test Buttons -->
+            <div class="pt-1">
+              <div class="text-xs font-medium text-slate-300 mb-2">Test Guardrail Enforcement (Simulate <code class="font-mono text-cyan-300">idox-agent</code> Tx):</div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="simulateGuardrail('max_payout')" class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-medium transition-colors">
+                  Exceed MaxSinglePayout (45 GNOT)
+                </button>
+                <button onclick="simulateGuardrail('missing_badge')" class="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-medium transition-colors">
+                  Missing Badge (plumbing_master)
+                </button>
+                <button onclick="simulateGuardrail('paused')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium transition-colors">
+                  Test Paused Breaker
+                </button>
+                <button onclick="simulateGuardrail('valid')" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-xs font-medium transition-colors">
+                  Valid Audited Release (15 GNOT)
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Terminal Audit Log -->
+          <div class="lg:col-span-5 glass-card rounded-2xl p-4 flex flex-col">
+            <div class="flex items-center justify-between mb-2.5">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                <span class="text-xs font-mono font-semibold text-slate-200">GnoVM Guardrail Audit Log</span>
+              </div>
+              <button onclick="clearAuditTerminal()" class="text-[11px] text-slate-500 hover:text-slate-300">Clear</button>
+            </div>
+            <div id="audit-terminal" class="flex-1 bg-[#060910] border border-slate-800/90 rounded-xl p-3 font-mono text-[11px] space-y-2 overflow-y-auto max-h-64">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Project Vaults & Milestone Draw Schedules -->
+        <div class="space-y-4">
+          <h2 class="text-sm font-semibold text-white">Active Project Vaults & Milestone Tranches</h2>
+          <div id="vaults-list" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 3: SOULBOUND CREDENTIALS (idox_creds)                 -->
+      <!-- ========================================================= -->
+      <section id="tab-creds" class="tab-section hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Verify Wallet Gate Lookup -->
+          <div class="lg:col-span-5 glass-card rounded-2xl p-5 space-y-4">
+            <div>
+              <h2 class="text-sm font-semibold text-white">Verify Wallet Gate (<code class="font-mono text-cyan-300">vm/qeval</code>)</h2>
+              <p class="text-xs text-slate-400 mt-0.5">Query <code class="font-mono">idox_creds.HasActiveCredential()</code> for any Gno address.</p>
+            </div>
+            <div class="space-y-3">
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Gno Address</label>
+                <input id="verify-addr" type="text" value="g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono text-white focus:outline-none focus:border-cyan-500" />
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">Credential Type</label>
+                  <select id="verify-type" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono text-white focus:outline-none focus:border-cyan-500">
+                    <option value="MASTER_ELEC">MASTER_ELEC</option>
+                    <option value="gc_license">gc_license</option>
+                    <option value="plumbing_master">plumbing_master</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">Jurisdiction</label>
+                  <input id="verify-jurisdiction" type="text" value="FL" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono text-white focus:outline-none focus:border-cyan-500" />
+                </div>
+              </div>
+              <button onclick="runCredentialLookup()" class="w-full py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold transition-colors">
+                Check On-Chain Credential
+              </button>
+              <div id="verify-result" class="hidden rounded-xl p-3 text-xs font-mono border"></div>
+            </div>
+          </div>
+
+          <!-- x402 Privacy Model Note -->
+          <div class="lg:col-span-7 glass-card rounded-2xl p-5 flex flex-col justify-between space-y-4">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <h2 class="text-sm font-semibold text-white">Non-Transferable GRC721 Soulbound Registry</h2>
+                <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">Zero Raw PII On-Chain</span>
+              </div>
+              <p class="text-xs text-slate-400 leading-relaxed">
+                Operators voluntarily verify trade licenses and municipal inspector credentials on-chain. Sensitive documents (COIs, license PDFs, deeds) remain off-chain behind hash-verified <strong class="text-slate-200">HTTP 402 (x402)</strong> selective-disclosure slugs.
+              </p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3">
+                <div class="text-slate-400">Instant Revocation</div>
+                <div class="text-slate-200 font-medium mt-1">Next-Block Cutoff</div>
+                <div class="text-[10px] text-slate-500 mt-0.5">Blocks rooms & escrow draws immediately</div>
+              </div>
+              <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3">
+                <div class="text-slate-400">Cross-Realm Gate</div>
+                <div class="text-slate-200 font-medium mt-1">idox + idox_rooms</div>
+                <div class="text-[10px] text-slate-500 mt-0.5">Single source of truth for identity</div>
+              </div>
+              <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3">
+                <div class="text-slate-400">Dossier Access</div>
+                <div class="text-slate-200 font-medium mt-1">gnolang/x402</div>
+                <div class="text-[10px] text-slate-500 mt-0.5">Pay-per-dossier in native GNOT</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Issued Credentials Table -->
+        <div class="glass-card rounded-2xl overflow-hidden">
+          <div class="p-4 border-b border-slate-800 flex items-center justify-between flex-wrap gap-2">
+            <div>
+              <h3 class="text-sm font-semibold text-white">Issued Soulbound Credentials</h3>
+              <p class="text-xs text-slate-400">Toggle status to see instant gating impact on Coordination Boards & Vaults</p>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-900/80 text-slate-400 font-mono uppercase text-[10px] border-b border-slate-800">
+                <tr>
+                  <th class="px-4 py-3">Credential</th>
+                  <th class="px-4 py-3">Holder</th>
+                  <th class="px-4 py-3">Status</th>
+                  <th class="px-4 py-3">Exp. Block</th>
+                  <th class="px-4 py-3">x402 Dossier Slug</th>
+                  <th class="px-4 py-3 text-right">Admin Action</th>
+                </tr>
+              </thead>
+              <tbody id="creds-table-body" class="divide-y divide-slate-800/70">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 4: DEFI-LITE POOLS & TOKENOMICS                       -->
+      <!-- ========================================================= -->
+      <section id="tab-defi" class="tab-section hidden space-y-6">
+        <!-- Tranched Credit Structure -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div class="glass-card rounded-2xl p-5 space-y-3 border-t-2 border-t-emerald-500">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono uppercase tracking-wider text-emerald-400">Senior Tranche</span>
+              <span class="text-lg font-bold font-mono text-white">8.0% APR</span>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              First-priority repayment waterfall protected by 15%–20% Junior/Sponsor first-loss equity buffer and deterministic AI milestone verification.
+            </p>
+            <div class="pt-2 border-t border-slate-800 flex justify-between text-xs font-mono">
+              <span class="text-slate-400">Priority</span>
+              <span class="text-emerald-300">1st Lien Waterfall</span>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5 space-y-3 border-t-2 border-t-amber-500">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono uppercase tracking-wider text-amber-400">Junior Tranche</span>
+              <span class="text-lg font-bold font-mono text-white">16.0% APR</span>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Higher-yield credit tier absorbing initial project shortfalls. Co-funded alongside sponsor equity to align underwriting incentives.
+            </p>
+            <div class="pt-2 border-t border-slate-800 flex justify-between text-xs font-mono">
+              <span class="text-slate-400">Risk Buffer</span>
+              <span class="text-amber-300">First-Loss Equity</span>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5 space-y-3 border-t-2 border-t-cyan-500">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono uppercase tracking-wider text-cyan-400">Change Orders & Retainage</span>
+              <span class="text-lg font-bold font-mono text-white">15% Sleeve</span>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Append-only change orders draw from a capped 15% contingency sleeve. Staking <code class="text-cyan-300">$IDOX</code> reduces contractor retainage from <strong class="text-white">10% → 2%</strong>.
+            </p>
+            <div class="pt-2 border-t border-slate-800 flex justify-between text-xs font-mono">
+              <span class="text-slate-400">CoreTerms</span>
+              <span class="text-cyan-300">Immutable Snapshot</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dual Token Architecture -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="glass-card rounded-2xl p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-cyan-500/20 border border-cyan-500/40 flex items-center justify-center font-mono font-bold text-cyan-300">$IDOX</div>
+                <div>
+                  <h3 class="text-base font-bold text-white">IDOX Protocol Token</h3>
+                  <div class="text-xs text-slate-400 font-mono">r/.../idox_token_v2</div>
+                </div>
+              </div>
+              <span class="text-xs font-mono px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-white">100M Fixed Cap</span>
+            </div>
+            <ul class="space-y-2 text-xs text-slate-300">
+              <li class="flex items-start gap-2"><span class="text-cyan-400">•</span> <strong>Operator Bond:</strong> Contractors bond $IDOX to cut milestone retainage from 10% down to 2%.</li>
+              <li class="flex items-start gap-2"><span class="text-cyan-400">•</span> <strong>Fee Rebates:</strong> Reduces origination & AI audit fees across multi-vertical credit facilities.</li>
+              <li class="flex items-start gap-2"><span class="text-cyan-400">•</span> <strong>Deflationary Sink:</strong> Protocol draw fees route to GnoSwap LP & programmatic burns.</li>
+            </ul>
+          </div>
+
+          <div class="glass-card rounded-2xl p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-indigo-500/20 border border-indigo-500/40 flex items-center justify-center font-mono font-bold text-indigo-300">$COV</div>
+                <div>
+                  <h3 class="text-base font-bold text-white">Covenant Governance Token</h3>
+                  <div class="text-xs text-slate-400 font-mono">r/.../cov_token_v3</div>
+                </div>
+              </div>
+              <span class="text-xs font-mono px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-white">7M Fixed Cap</span>
+            </div>
+            <ul class="space-y-2 text-xs text-slate-300">
+              <li class="flex items-start gap-2"><span class="text-indigo-400">•</span> <strong>AtomOne Burn-to-Mint:</strong> Minted via decaying $ATONE burn curve (2/3 to $IDOX holders, 1/3 to burn initiator).</li>
+              <li class="flex items-start gap-2"><span class="text-indigo-400">•</span> <strong>GovDAO Control:</strong> Governs credential issuers, global guardrail ceilings, and PCV treasury parameters.</li>
+              <li class="flex items-start gap-2"><span class="text-indigo-400">•</span> <strong>O(1) Accumulator:</strong> Gas-efficient on-chain reward distribution verified under Gno 0.9.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 5: ARCHITECTURE & LIVE ONYX LINKS                     -->
+      <!-- ========================================================= -->
+      <section id="tab-arch" class="tab-section hidden space-y-6">
+        <!-- Interactive Pipeline -->
+        <div class="glass-card rounded-2xl p-6 space-y-5">
+          <div>
+            <h2 class="text-sm font-semibold text-white">Zero-Trust Execution Pipeline</h2>
+            <p class="text-xs text-slate-400">Clean separation between off-chain LLM reasoning and deterministic GnoVM enforcement</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
+            <div class="bg-slate-900/90 border border-cyan-500/30 rounded-xl p-4 space-y-2">
+              <div class="text-[10px] font-mono uppercase text-cyan-400">1. Off-Chain AI & MCP</div>
+              <div class="font-semibold text-sm text-white">idox-agent & idox-mcp</div>
+              <p class="text-xs text-slate-400">6-tool zero-trust MCP gateway + ~5 MB Go daemon. Fetches IPFS proofs (5 MB cap) & runs multimodal LLM audit.</p>
+            </div>
+            <div class="bg-slate-900/90 border border-amber-500/30 rounded-xl p-4 space-y-2">
+              <div class="text-[10px] font-mono uppercase text-amber-400">2. Wallet Policy Firewall</div>
+              <div class="font-semibold text-sm text-white">wallet.Guard + Session Key</div>
+              <p class="text-xs text-slate-400">Enforces <code class="font-mono text-amber-300">policy.json</code> realm/func allowlists & spend caps before isolated <code class="font-mono">agent-session-1</code> signs.</p>
+            </div>
+            <div class="bg-slate-900/90 border border-emerald-500/30 rounded-xl p-4 space-y-2">
+              <div class="text-[10px] font-mono uppercase text-emerald-400">3. Deterministic GnoVM</div>
+              <div class="font-semibold text-sm text-white">idox · idox_creds · rooms_v2</div>
+              <p class="text-xs text-slate-400">Hard on-chain limits (<code class="font-mono text-emerald-300">MaxSinglePayout</code>, 24h cap, cooldown, Soulbound gate) panic/revert any violation.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Onyx Links & ABCI Inspector -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-5 glass-card rounded-2xl p-5 space-y-3">
+            <h3 class="text-sm font-semibold text-white">Live Onyx Testnet (<code class="font-mono text-cyan-300">onyx-1</code>)</h3>
+            <div class="space-y-2 text-xs">
+              <a href="https://onyx.testnets.gno.land/r/g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne/idox_rooms_v3" target="_blank" class="flex items-center justify-between p-3 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-800 transition-colors">
+                <div>
+                  <div class="font-semibold text-cyan-300">Soulbound Rooms (idox_rooms_v3)</div>
+                  <div class="text-[10px] font-mono text-slate-400">Gnoweb Markdown Dashboard</div>
+                </div>
+                <span class="text-slate-400">↗</span>
+              </a>
+              <a href="https://onyx.testnets.gno.land/r/g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne/idox" target="_blank" class="flex items-center justify-between p-3 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-800 transition-colors">
+                <div>
+                  <div class="font-semibold text-emerald-300">Core Escrow Realm (idox)</div>
+                  <div class="text-[10px] font-mono text-slate-400">Vaults, Guardrails & :agent/pending</div>
+                </div>
+                <span class="text-slate-400">↗</span>
+              </a>
+              <a href="https://github.com/ehartman85/IDOX" target="_blank" class="flex items-center justify-between p-3 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-800 transition-colors">
+                <div>
+                  <div class="font-semibold text-white">GitHub Monorepo (ehartman85/IDOX)</div>
+                  <div class="text-[10px] font-mono text-slate-400">Realms, Agent, Creds, Pools & MCP</div>
+                </div>
+                <span class="text-slate-400">↗</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- ABCI RPC Inspector -->
+          <div class="lg:col-span-7 glass-card rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-semibold text-white">Live ABCI RPC Query Inspector</h3>
+              <button onclick="runLiveAbciTest()" class="px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 text-xs font-medium transition-colors">
+                Run Live vm/qrender
+              </button>
+            </div>
+            <div class="text-[11px] font-mono text-slate-400 bg-slate-900/90 border border-slate-800 rounded-xl p-3 space-y-1 overflow-x-auto">
+              <div><span class="text-indigo-400">RPC:</span> https://rpc.onyx.testnets.gno.land:443</div>
+              <div><span class="text-emerald-400">qrender:</span> gno.land/r/g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne/idox_rooms_v3:json/room/board-1</div>
+              <div><span class="text-cyan-400">qeval:</span> gno.land/r/g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne/idox_creds.HasActiveCredential(...)</div>
+            </div>
+            <pre id="abci-output" class="bg-[#060910] border border-slate-800 rounded-xl p-3 text-[11px] font-mono text-slate-300 overflow-x-auto max-h-44">// Click "Run Live vm/qrender" to query Onyx RPC directly via ABCI JSON-RPC</pre>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Create Room Modal -->
+  <div id="create-room-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="glass-panel rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-semibold text-white">Create Gated Coordination Room</h3>
+        <button onclick="closeCreateRoomModal()" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block text-slate-400 mb-1">Room ID</label>
+          <input id="new-room-id" type="text" placeholder="e.g. solar-array-fl" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 font-mono text-white focus:outline-none focus:border-cyan-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-400 mb-1">Mode</label>
+            <select id="new-room-mode" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white focus:outline-none focus:border-cyan-500">
+              <option value="1">Mode 1: Public Board</option>
+              <option value="2">Mode 2: Private Vault (E2EE)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Required Gate Rule</label>
+            <select id="new-room-gate" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 font-mono text-white focus:outline-none focus:border-cyan-500">
+              <option value="MASTER_ELEC:FL">MASTER_ELEC:FL</option>
+              <option value="gc_license:FL">gc_license:FL</option>
+              <option value="plumbing_master:FL">plumbing_master:FL</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">Linked Vault Reference</label>
+          <input id="new-room-vault" type="text" value="vault-1" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 font-mono text-white focus:outline-none focus:border-cyan-500" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeCreateRoomModal()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs text-slate-300">Cancel</button>
+        <button onclick="submitCreateRoom()" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-xs font-semibold text-white">Create Room</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Logic -->
+  <script>
+    // =========================================================================
+    // CONSTANTS & ONYX CONFIGURATION
+    // =========================================================================
+    const ONYX_RPC = 'https://rpc.onyx.testnets.gno.land:443';
+    const ADMIN_ADDR = 'g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne';
+    const AGENT_ADDR = 'g19vhjvvuzkf483arqmhyqty2zalz7m4cxzw03ep';
+    const CONTRACTOR_ADDR = 'g1contractor88v4h8gh6lta047h6lta047h6l9x2k';
+    const GUEST_ADDR = 'g1guest0000000000000000000000000000009z8y';
+    const ROOMS_PKG = `gno.land/r/${ADMIN_ADDR}/idox_rooms_v3`;
+
+    // =========================================================================
+    // APPLICATION STATE
+    // =========================================================================
+    const state = {
+      activeTab: 'boards',
+      rpcMode: 'demo', // 'live' | 'demo'
+      wallet: {
+        connectedRealAdena: false,
+        role: 'admin', // 'admin' | 'contractor' | 'guest'
+        label: 'Admin (onyxadmin)',
+        address: ADMIN_ADDR,
+      },
+      selectedRoomId: 'board-1',
+      policy: {
+        maxSinglePayout: 35,
+        dailyLimit: 100,
+        dailySpent: 30,
+        cooldownBlocks: 10,
+        paused: false,
+      },
+      credentials: [
+        { id: 'cred-1', type: 'MASTER_ELEC', jurisdiction: 'FL', holder: ADMIN_ADDR, holderLabel: 'onyxadmin', status: 'Active', expBlock: 2450000, x402Slug: '/api/x402/elec-fl-08mne' },
+        { id: 'cred-2', type: 'gc_license', jurisdiction: 'FL', holder: ADMIN_ADDR, holderLabel: 'onyxadmin', status: 'Active', expBlock: 2450000, x402Slug: '/api/x402/gc-fl-08mne' },
+        { id: 'cred-3', type: 'MASTER_ELEC', jurisdiction: 'FL', holder: CONTRACTOR_ADDR, holderLabel: 'Verified Contractor', status: 'Active', expBlock: 2380000, x402Slug: '/api/x402/elec-fl-9x2k' },
+        { id: 'cred-4', type: 'plumbing_master', jurisdiction: 'FL', holder: CONTRACTOR_ADDR, holderLabel: 'Verified Contractor', status: 'Revoked', expBlock: 2100000, x402Slug: '/api/x402/plumb-fl-9x2k' },
+      ],
+      rooms: [
+        {
+          id: 'board-1',
+          mode: 1,
+          gate_rule: 'MASTER_ELEC:FL',
+          context_ref: 'vault-1',
+          head_cid: '',
+          archived: false,
+          posts: [
+            { sender: ADMIN_ADDR, body_or_cid: 'Upgraded Gnoweb UI & idox_rooms_v3 live on Onyx testnet. Vault #1 electrical rough-in ready for inspection.', block_height: 1843250 },
+            { sender: AGENT_ADDR, body_or_cid: '[idox-agent] Verified MASTER_ELEC:FL credential on-chain. Polling :agent/pending for Vault #1 Tranche 1 IPFS proof bundle (max 5 MB).', block_height: 1843264 }
+          ]
+        },
+        {
+          id: 'oak-st-rehab',
+          mode: 1,
+          gate_rule: 'gc_license:FL',
+          context_ref: 'vault-2',
+          head_cid: '',
+          archived: false,
+          posts: [
+            { sender: ADMIN_ADDR, body_or_cid: 'Tranche 0 Framing passed multimodal LLM audit (30.00 GNOT released). Rough Plumbing waiting on plumbing_master badge.', block_height: 1844102 },
+            { sender: AGENT_ADDR, body_or_cid: '[idox-agent] Pre-flight check blocked Vault #2 Tranche 1: contractor missing active plumbing_master:FL credential.', block_height: 1844115 }
+          ]
+        },
+        {
+          id: 'vault-1-private',
+          mode: 2,
+          gate_rule: 'MASTER_ELEC:FL',
+          context_ref: 'vault-1',
+          head_cid: 'ipfs://QmX7b9K2v8N4pQ1rT6wZ9mC3dF5hJ8kL2sV4yB6nM9pR1q',
+          wrappedKeys: [
+            { addr: ADMIN_ADDR, label: 'onyxadmin (Sponsor)', rotatedAt: 1843200 },
+            { addr: CONTRACTOR_ADDR, label: 'Master Electrician', rotatedAt: 1843200 },
+            { addr: AGENT_ADDR, label: 'agent-session-1 (Auditor)', rotatedAt: 1843200 }
+          ],
+          archived: false,
+          posts: []
+        }
+      ],
+      vaults: [
+        {
+          id: 'vault-1',
+          title: 'Main St Electrical Upgrade',
+          roomId: 'board-1',
+          total: 70,
+          released: 30,
+          tranches: [
+            { idx: 0, name: 'Panel Upgrade & Service Drop', amount: 30, badge: 'MASTER_ELEC:FL', status: 'PAID', proof: 'ipfs://QmPanel882...9a1', note: 'LLM 0.96 conf: 200A panel & grounding verified.' },
+            { idx: 1, name: 'Commercial Rough-In Wiring', amount: 40, badge: 'MASTER_ELEC:FL', status: 'PENDING', proof: '', note: 'Awaiting contractor IPFS submission.' }
+          ]
+        },
+        {
+          id: 'vault-2',
+          title: 'Oak Street Rehab Draw Demo',
+          roomId: 'oak-st-rehab',
+          total: 70,
+          released: 30,
+          tranches: [
+            { idx: 0, name: 'Tranche 0: Structural Framing', amount: 30, badge: 'gc_license:FL', status: 'PAID', proof: 'ipfs://QmFrame419...3c7', note: 'LLM 0.94 conf: Roof trusses & framing inspection signed.' },
+            { idx: 1, name: 'Tranche 1: Rough Plumbing', amount: 25, badge: 'plumbing_master:FL', status: 'BLOCKED', proof: 'ipfs://QmPlumb902...8f2', note: 'GnoVM Revert: Contractor missing active plumbing_master:FL.' },
+            { idx: 2, name: 'Tranche 2: Final Electrical', amount: 15, badge: 'MASTER_ELEC:FL', status: 'PENDING', proof: '', note: 'Scheduled after rough plumbing sign-off.' }
+          ]
+        }
+      ],
+      auditLogs: [
+        { time: '20:04:11', type: 'ok', msg: 'AIAuditAndRelease(vault=2, tranche=0, 30.00 GNOT) -> APPROVED (gc_license:FL verified)' },
+        { time: '20:08:42', type: 'err', msg: 'AIAuditAndRelease(vault=2, tranche=1, 25.00 GNOT) -> PANIC: missing required badge plumbing_master:FL' }
+      ]
+    };
+
+    // =========================================================================
+    // HELPERS: ABCI JSON-RPC (vm/qrender) & UTILITIES
+    // =========================================================================
+    function stringToHex(str) {
+      let hex = '';
+      for (let i = 0; i < str.length; i++) {
+        hex += str.charCodeAt(i).toString(16).padStart(2, '0');
+      }
+      return '0x' + hex;
+    }
+
+    async function queryGnoRender(queryPath) {
+      const hexData = stringToHex(queryPath);
+      const url = `${ONYX_RPC}/abci_query?path=%22vm/qrender%22&data=${hexData}`;
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 4500);
+      try {
+        const res = await fetch(url, { signal: controller.signal });
+        clearTimeout(timeout);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        const b64 = json?.result?.response?.value;
+        if (!b64) throw new Error('Empty ABCI value');
+        return atob(b64);
+      } catch (err) {
+        clearTimeout(timeout);
+        throw err;
+      }
+    }
+
+    function shortAddr(addr) {
+      if (!addr || addr.length < 14) return addr;
+      return `${addr.slice(0, 8)}...${addr.slice(-5)}`;
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        info: 'border-cyan-500/40 bg-slate-900/95 text-cyan-200',
+        success: 'border-emerald-500/40 bg-slate-900/95 text-emerald-200',
+        error: 'border-rose-500/40 bg-slate-900/95 text-rose-200',
+        warn: 'border-amber-500/40 bg-slate-900/95 text-amber-200',
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl border text-xs font-medium shadow-xl backdrop-blur-md transition-all ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 250);
+      }, 3400);
+    }
+
+    // Check if current wallet satisfies a gate rule like "MASTER_ELEC:FL"
+    function hasAccessToGate(gateRule) {
+      if (state.wallet.role === 'guest') return false;
+      const [reqType, reqJur] = gateRule.split(':');
+      return state.credentials.some(
+        c => c.holder === state.wallet.address && c.type === reqType && c.jurisdiction === reqJur && c.status === 'Active'
+      );
+    }
+
+    // =========================================================================
+    // NAVIGATION & HEADER CONTROLS
+    // =========================================================================
+    function toggleMobileSidebar(open) {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('sidebar-backdrop');
+      if (open) {
+        sb.classList.remove('-translate-x-full');
+        bd.classList.remove('hidden');
+      } else {
+        sb.classList.add('-translate-x-full');
+        bd.classList.add('hidden');
+      }
+    }
+
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      document.querySelectorAll('.tab-section').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+      const titles = {
+        boards: 'Coordination Boards',
+        vaults: 'Escrow Vaults & AI Guardrails',
+        creds: 'Soulbound Credentials',
+        defi: 'DeFi-Lite Pools & Tokenomics',
+        arch: 'Architecture & Live Onyx Links'
+      };
+      document.getElementById('page-title').textContent = titles[tabId] || 'IDOX Protocol';
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.className = active
+          ? 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 transition-all'
+          : 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800/60 border border-transparent transition-all';
+      });
+      toggleMobileSidebar(false);
+    }
+
+    function toggleWalletMenu() {
+      document.getElementById('wallet-menu').classList.toggle('hidden');
+    }
+
+    document.addEventListener('click', (e) => {
+      const menu = document.getElementById('wallet-menu');
+      const btn = document.getElementById('wallet-btn');
+      if (!menu.contains(e.target) && !btn.contains(e.target)) {
+        menu.classList.add('hidden');
+      }
+    });
+
+    async function connectAdenaReal() {
+      document.getElementById('wallet-menu').classList.add('hidden');
+      if (typeof window.adena === 'undefined') {
+        showToast('Adena extension not detected. Use a simulated role to test!', 'warn');
+        return;
+      }
+      try {
+        await window.adena.AddEstablish('IDOX Portal');
+        const acct = await window.adena.GetAccount();
+        const addr = acct?.data?.address || ADMIN_ADDR;
+        state.wallet = { connectedRealAdena: true, role: 'admin', label: `Adena (${shortAddr(addr)})`, address: addr };
+        document.getElementById('wallet-btn-label').textContent = state.wallet.label;
+        showToast(`Connected Adena: ${shortAddr(addr)}`, 'success');
+        renderAll();
+      } catch (err) {
+        showToast('Adena connection rejected or failed.', 'error');
+      }
+    }
+
+    function selectSimulatedRole(role) {
+      document.getElementById('wallet-menu').classList.add('hidden');
+      if (role === 'admin') {
+        state.wallet = { connectedRealAdena: false, role: 'admin', label: 'Admin (onyxadmin)', address: ADMIN_ADDR };
+      } else if (role === 'contractor') {
+        state.wallet = { connectedRealAdena: false, role: 'contractor', label: 'Contractor (ELEC:FL)', address: CONTRACTOR_ADDR };
+      } else {
+        state.wallet = { connectedRealAdena: false, role: 'guest', label: 'Unverified Guest', address: GUEST_ADDR };
+      }
+      document.getElementById('wallet-btn-label').textContent = state.wallet.label;
+      showToast(`Switched active wallet to ${state.wallet.label}`, 'info');
+      renderAll();
+    }
+
+    async function toggleRpcMode() {
+      if (state.rpcMode === 'live') {
+        setRpcBadge('demo');
+        showToast('Switched to Interactive Demo Mode', 'info');
+        return;
+      }
+      await attemptLiveOnyxSync(true);
+    }
+
+    function setRpcBadge(mode) {
+      state.rpcMode = mode;
+      const dot = document.getElementById('rpc-dot');
+      const label = document.getElementById('rpc-label');
+      if (mode === 'live') {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 pulse-dot';
+        label.className = 'font-mono text-[11px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+        label.textContent = 'Live Onyx RPC';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        label.className = 'font-mono text-[11px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30';
+        label.textContent = 'Demo Mode';
+      }
+    }
+
+    async function attemptLiveOnyxSync(notifyOnFail = false) {
+      try {
+        const raw = await queryGnoRender(`${ROOMS_PKG}:json/room/board-1`);
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.id === 'board-1' && Array.isArray(parsed.posts)) {
+          const room = state.rooms.find(r => r.id === 'board-1');
+          if (room && parsed.posts.length > 0) {
+            room.posts = parsed.posts;
+          }
+          setRpcBadge('live');
+          showToast('Synced live board-1 state from Onyx RPC!', 'success');
+          renderBoards();
+          return;
+        }
+        throw new Error('Unexpected payload');
+      } catch (err) {
+        setRpcBadge('demo');
+        if (notifyOnFail) {
+          showToast('Onyx RPC unavailable/CORS blocked — using seeded Onyx Demo Mode.', 'warn');
+        }
+      }
+    }
+
+    // =========================================================================
+    // TAB 1: COORDINATION BOARDS RENDERING & ACTIONS
+    // =========================================================================
+    function renderBoards() {
+      const listEl = document.getElementById('room-list');
+      listEl.innerHTML = state.rooms.map(r => {
+        const selected = r.id === state.selectedRoomId;
+        const isPrivate = r.mode === 2;
+        return `
+          <button onclick="selectRoom('${r.id}')" class="w-full text-left p-3 rounded-xl border transition-all ${
+            selected ? 'bg-cyan-500/10 border-cyan-500/40' : 'bg-slate-900/60 border-slate-800/80 hover:border-slate-700'
+          }">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-xs font-semibold text-white truncate"># ${r.id}</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded font-mono ${
+                isPrivate ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30' : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+              }">${isPrivate ? 'E2EE Vault' : 'Public Board'}</span>
+            </div>
+            <div class="flex items-center justify-between mt-2 text-[11px] text-slate-400">
+              <span class="font-mono text-cyan-300/90">${r.gate_rule}</span>
+              <span>${isPrivate ? `${r.wrappedKeys.length} keys` : `${r.posts.length} posts`}</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      const room = state.rooms.find(r => r.id === state.selectedRoomId) || state.rooms[0];
+      const granted = hasAccessToGate(room.gate_rule);
+      const container = document.getElementById('room-detail-container');
+
+      const headerHtml = `
+        <div class="p-4 border-b border-slate-800/90 bg-slate-900/60 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 class="font-mono text-base font-bold text-white"># ${room.id}</h3>
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded-md ${
+                room.mode === 2 ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30' : 'bg-slate-800 text-slate-300 border border-slate-700'
+              }">${room.mode === 2 ? 'Mode 2: Private Vault (E2EE)' : 'Mode 1: Public Board'}</span>
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">Gate: ${room.gate_rule}</span>
+            </div>
+            <div class="flex items-center gap-3 mt-1.5 text-xs text-slate-400">
+              <button onclick="switchTab('vaults')" class="hover:text-cyan-300 underline decoration-slate-600 underline-offset-2">Linked: ${room.context_ref}</button>
+              <span>•</span>
+              <a href="https://onyx.testnets.gno.land/r/${ADMIN_ADDR}/idox_rooms_v3:json/room/${room.id}" target="_blank" class="font-mono text-[11px] hover:text-cyan-300">:json/room/${room.id} ↗</a>
+            </div>
+          </div>
+          <div>
+            ${granted
+              ? `<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-xs font-medium">✓ Access Granted: Soulbound Active</span>`
+              : `<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-300 border border-rose-500/30 text-xs font-medium">✕ Gated: Requires ${room.gate_rule}</span>`
+            }
+          </div>
+        </div>
+      `;
+
+      if (room.mode === 2) {
+        // Private E2EE Vault View
+        container.innerHTML = headerHtml + `
+          <div class="p-5 flex-1 space-y-5">
+            <div class="bg-indigo-950/30 border border-indigo-500/30 rounded-xl p-4 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-indigo-200">Encrypted Head CID (Rolling IPFS Pointer)</span>
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300">AES-256-GCM</span>
+              </div>
+              <div class="font-mono text-xs text-cyan-300 break-all bg-slate-950/70 p-2.5 rounded-lg border border-slate-800">${room.head_cid}</div>
+              <div class="flex items-center justify-between pt-1">
+                <span class="text-[11px] text-slate-400">Key Rotation Status: <strong class="text-emerald-300">Synced (Epoch #4)</strong></span>
+                <button onclick="syncEncryptedHead('${room.id}')" ${!granted ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                  granted ? 'bg-indigo-600 hover:bg-indigo-500 text-white' : 'bg-slate-800 text-slate-500 cursor-not-allowed'
+                }">Sync Encrypted Head</button>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <h4 class="text-xs font-semibold text-slate-300">Authorized Wrapped Keys (${room.wrappedKeys.length})</h4>
+              <div class="space-y-2">
+                ${room.wrappedKeys.map(k => `
+                  <div class="flex items-center justify-between p-3 rounded-xl bg-slate-900/80 border border-slate-800 text-xs">
+                    <div>
+                      <div class="font-medium text-white">${k.label}</div>
+                      <div class="font-mono text-[11px] text-slate-400">${k.addr}</div>
+                    </div>
+                    <span class="font-mono text-[10px] text-slate-500">Block #${k.rotatedAt}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        // Public Board Thread View
+        const postsHtml = room.posts.map(p => {
+          const isAgent = p.sender === AGENT_ADDR;
+          const isAdmin = p.sender === ADMIN_ADDR;
+          return `
+            <div class="p-4 rounded-xl border ${
+              isAgent ? 'bg-cyan-950/20 border-cyan-500/30' : 'bg-slate-900/70 border-slate-800/90'
+            } space-y-2">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-xs font-semibold ${isAgent ? 'text-cyan-300' : 'text-white'}">${shortAddr(p.sender)}</span>
+                  ${isAgent ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">AI Agent · Policy Firewall Verified</span>` : ''}
+                  ${isAdmin ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">onyxadmin</span>` : ''}
+                </div>
+                <span class="font-mono text-[11px] text-slate-500">Block #${p.block_height}</span>
+              </div>
+              <p class="text-sm text-slate-200 leading-relaxed">${p.body_or_cid}</p>
+            </div>
+          `;
+        }).join('');
+
+        container.innerHTML = headerHtml + `
+          <div class="p-4 flex-1 space-y-3 overflow-y-auto max-h-[400px]">
+            ${postsHtml}
+          </div>
+          <div class="p-4 border-t border-slate-800/90 bg-slate-900/50">
+            ${granted ? `
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input id="post-input" type="text" placeholder="Write a verified message to #${room.id}..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-cyan-500" onkeydown="if(event.key==='Enter') submitRoomPost('${room.id}')" />
+                <button onclick="submitRoomPost('${room.id}')" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-600 to-indigo-600 hover:from-cyan-500 hover:to-indigo-500 text-white text-xs font-semibold transition-all shrink-0">
+                  Post via Adena
+                </button>
+              </div>
+              <div class="flex items-center justify-between mt-2 text-[11px] text-slate-500">
+                <span>Calls <code class="font-mono text-slate-400">PostPublic("${room.id}", msg)</code></span>
+                <label class="flex items-center gap-1.5 cursor-pointer text-slate-400">
+                  <input id="sim-agent-reply" type="checkbox" checked class="rounded bg-slate-800 border-slate-600 text-cyan-500" />
+                  Simulate agent-session-1 reply
+                </label>
+              </div>
+            ` : `
+              <div class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-200 flex items-center justify-between flex-wrap gap-2">
+                <span><strong>Posting Locked:</strong> Current wallet lacks an active <code class="font-mono">${room.gate_rule}</code> Soulbound credential in <code class="font-mono">idox_creds</code>.</span>
+                <button onclick="switchTab('creds')" class="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 font-medium">View Credentials →</button>
+              </div>
+            `}
+          </div>
+        `;
+      }
+    }
+
+    function selectRoom(id) {
+      state.selectedRoomId = id;
+      renderBoards();
+    }
+
+    async function submitRoomPost(roomId) {
+      const input = document.getElementById('post-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      if (state.wallet.connectedRealAdena && typeof window.adena !== 'undefined') {
+        try {
+          await window.adena.DoContract({
+            messages: [{
+              type: '/vm.m_call',
+              value: {
+                caller: state.wallet.address,
+                send: '',
+                pkg_path: ROOMS_PKG,
+                func: 'PostPublic',
+                args: [roomId, text]
+              }
+            }],
+            gasFee: 1000000,
+            gasWanted: 2000000,
+            memo: 'IDOX Portal PostPublic'
+          });
+          showToast('Transaction broadcast via Adena!', 'success');
+        } catch (err) {
+          showToast('Adena tx cancelled — appending locally in demo.', 'warn');
+        }
+      }
+
+      const room = state.rooms.find(r => r.id === roomId);
+      const nextBlock = (room.posts[room.posts.length - 1]?.block_height || 1844200) + 4;
+      room.posts.push({ sender: state.wallet.address, body_or_cid: text, block_height: nextBlock });
+      input.value = '';
+      renderBoards();
+      showToast(`Posted to #${roomId} at block #${nextBlock}`, 'success');
+
+      const simAgent = document.getElementById('sim-agent-reply')?.checked;
+      if (simAgent) {
+        setTimeout(() => {
+          room.posts.push({
+            sender: AGENT_ADDR,
+            body_or_cid: `[idox-agent] Indexed message from ${shortAddr(state.wallet.address)}. Soulbound gate (${room.gate_rule}) & policy.json checks passed.`,
+            block_height: nextBlock + 2
+          });
+          renderBoards();
+        }, 900);
+      }
+    }
+
+    function syncEncryptedHead(roomId) {
+      const room = state.rooms.find(r => r.id === roomId);
+      const rand = Math.random().toString(36).substring(2, 10);
+      room.head_cid = `ipfs://QmRotated${rand}9K2v8N4pQ1rT6wZ9mC3dF5hJ8kL2sV4`;
+      renderBoards();
+      showToast('Synced new encrypted IPFS Head CID on-chain.', 'success');
+    }
+
+    function openCreateRoomModal() {
+      const m = document.getElementById('create-room-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeCreateRoomModal() {
+      const m = document.getElementById('create-room-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function submitCreateRoom() {
+      const id = document.getElementById('new-room-id').value.trim().toLowerCase().replace(/[^a-z0-9-_]/g, '');
+      const mode = parseInt(document.getElementById('new-room-mode').value, 10);
+      const gate = document.getElementById('new-room-gate').value;
+      const vault = document.getElementById('new-room-vault').value.trim() || 'vault-1';
+      if (!id) {
+        showToast('Please enter a valid Room ID.', 'warn');
+        return;
+      }
+      state.rooms.push({
+        id,
+        mode,
+        gate_rule: gate,
+        context_ref: vault,
+        head_cid: mode === 2 ? 'ipfs://QmInitEncryptedHead00000000000000000000' : '',
+        wrappedKeys: mode === 2 ? [{ addr: state.wallet.address, label: state.wallet.label, rotatedAt: 1844500 }] : [],
+        archived: false,
+        posts: mode === 1 ? [{ sender: state.wallet.address, body_or_cid: `Initialized room #${id} gated by ${gate}.`, block_height: 1844500 }] : []
+      });
+      state.selectedRoomId = id;
+      closeCreateRoomModal();
+      document.getElementById('new-room-id').value = '';
+      renderBoards();
+      showToast(`Created room #${id} (${gate})`, 'success');
+    }
+
+    // =========================================================================
+    // TAB 2: ESCROW VAULTS & GUARDRAILS
+    // =========================================================================
+    function renderVaults() {
+      // Update KPIs
+      const totalEscrowed = state.vaults.reduce((s, v) => s + v.total, 0);
+      const totalReleased = state.vaults.reduce((s, v) => s + v.released, 0);
+      document.getElementById('kpi-escrowed').innerHTML = `${totalEscrowed.toFixed(2)} <span class="text-xs text-slate-400">GNOT</span>`;
+      document.getElementById('kpi-released').innerHTML = `${totalReleased.toFixed(2)} <span class="text-xs text-slate-400">GNOT</span>`;
+
+      const breakerEl = document.getElementById('kpi-breaker');
+      if (state.policy.paused) {
+        breakerEl.className = 'text-xl font-bold text-rose-400 font-mono mt-1 flex items-center gap-2';
+        breakerEl.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> PAUSED`;
+      } else {
+        breakerEl.className = 'text-xl font-bold text-emerald-400 font-mono mt-1 flex items-center gap-2';
+        breakerEl.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-emerald-400 pulse-dot"></span> ACTIVE`;
+      }
+
+      // Daily spend bar
+      const pct = Math.min(100, (state.policy.dailySpent / state.policy.dailyLimit) * 100);
+      document.getElementById('daily-spend-text').textContent = `${state.policy.dailySpent.toFixed(2)} / ${state.policy.dailyLimit.toFixed(2)} GNOT`;
+      document.getElementById('daily-spend-bar').style.width = `${pct}%`;
+
+      // Audit Terminal
+      const term = document.getElementById('audit-terminal');
+      term.innerHTML = state.auditLogs.map(l => `
+        <div class="leading-relaxed ${l.type === 'err' ? 'text-rose-400' : 'text-emerald-400'}">
+          <span class="text-slate-500">[${l.time}]</span> ${l.msg}
+        </div>
+      `).join('');
+      term.scrollTop = term.scrollHeight;
+
+      // Vault Cards
+      const list = document.getElementById('vaults-list');
+      list.innerHTML = state.vaults.map(v => {
+        const pctPaid = Math.round((v.released / v.total) * 100);
+        return `
+          <div class="glass-card rounded-2xl p-5 space-y-4">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-xs px-2 py-0.5 rounded bg-slate-800 text-cyan-300 border border-slate-700">${v.id}</span>
+                  <h3 class="text-sm font-bold text-white">${v.title}</h3>
+                </div>
+                <button onclick="selectRoom('${v.roomId}'); switchTab('boards')" class="text-[11px] text-slate-400 hover:text-cyan-300 mt-1">
+                  Board: #${v.roomId} →
+                </button>
+              </div>
+              <div class="text-right font-mono">
+                <div class="text-sm font-bold text-white">${v.released} / ${v.total} GNOT</div>
+                <div class="text-[11px] text-emerald-400">${pctPaid}% Released</div>
+              </div>
+            </div>
+
+            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+              <div class="h-full bg-emerald-500 rounded-full transition-all" style="width: ${pctPaid}%"></div>
+            </div>
+
+            <div class="space-y-2.5">
+              ${v.tranches.map(t => {
+                const badgeStyle = t.status === 'PAID'
+                  ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                  : t.status === 'BLOCKED'
+                  ? 'bg-rose-500/15 text-rose-300 border-rose-500/30'
+                  : 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+                return `
+                  <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 space-y-1.5 text-xs">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-medium text-white">${t.name}</span>
+                      <span class="font-mono font-semibold text-slate-200">${t.amount} GNOT</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                      <span class="font-mono text-[10px] text-cyan-300">Req: ${t.badge}</span>
+                      <span class="font-mono text-[10px] px-2 py-0.5 rounded border ${badgeStyle}">${t.status}</span>
+                    </div>
+                    <div class="text-[11px] text-slate-400">${t.note}</div>
+                    ${t.status === 'BLOCKED' ? `
+                      <button onclick="issueBadgeAndUnblock('${v.id}', ${t.idx})" class="mt-1.5 w-full py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 font-semibold text-xs transition-colors">
+                        ⚡ Issue plumbing_master:FL & Auto-Release (Demo)
+                      </button>
+                    ` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleCircuitBreaker() {
+      state.policy.paused = !state.policy.paused;
+      const now = new Date().toTimeString().slice(0, 8);
+      state.auditLogs.push({
+        time: now,
+        type: state.policy.paused ? 'err' : 'ok',
+        msg: state.policy.paused ? 'ADMIN: Emergency Paused circuit breaker ENGAGED. All AI payouts halted.' : 'ADMIN: Circuit breaker RESUMED. Guardrails active.'
+      });
+      renderVaults();
+      showToast(state.policy.paused ? 'Circuit Breaker PAUSED' : 'Circuit Breaker ACTIVE', state.policy.paused ? 'error' : 'success');
+    }
+
+    function simulateGuardrail(scenario) {
+      const now = new Date().toTimeString().slice(0, 8);
+      if (scenario === 'max_payout') {
+        state.auditLogs.push({ time: now, type: 'err', msg: 'PANIC [GnoVM]: AIAuditAndRelease(45.00 GNOT) exceeds MaxSinglePayout (35.00 GNOT). Tx reverted.' });
+        showToast('Blocked by MaxSinglePayout guardrail!', 'error');
+      } else if (scenario === 'missing_badge') {
+        state.auditLogs.push({ time: now, type: 'err', msg: 'PANIC [GnoVM]: RequireBadgeMatch failed — contractor lacks active plumbing_master:FL. Tx reverted.' });
+        showToast('Blocked by Soulbound Badge guardrail!', 'warn');
+      } else if (scenario === 'paused') {
+        state.auditLogs.push({ time: now, type: 'err', msg: 'PANIC [GnoVM]: GuardrailPolicy.Paused == true. Emergency circuit breaker halted release.' });
+        showToast('Blocked by Emergency Circuit Breaker!', 'error');
+      } else if (scenario === 'valid') {
+        if (state.policy.paused) {
+          state.auditLogs.push({ time: now, type: 'err', msg: 'PANIC [GnoVM]: Cannot release while Circuit Breaker is PAUSED.' });
+          showToast('Resume Circuit Breaker first!', 'error');
+        } else {
+          state.policy.dailySpent = Math.min(state.policy.dailyLimit, state.policy.dailySpent + 15);
+          state.auditLogs.push({ time: now, type: 'ok', msg: 'SUCCESS [GnoVM]: AIAuditAndRelease(15.00 GNOT) passed all guardrails & badge checks.' });
+          showToast('Valid 15.00 GNOT release approved!', 'success');
+        }
+      }
+      renderVaults();
+    }
+
+    function issueBadgeAndUnblock(vaultId, trancheIdx) {
+      // Activate plumbing_master credential
+      const cred = state.credentials.find(c => c.type === 'plumbing_master');
+      if (cred) cred.status = 'Active';
+
+      // Mark tranche paid
+      const v = state.vaults.find(x => x.id === vaultId);
+      const t = v.tranches[trancheIdx];
+      t.status = 'PAID';
+      t.note = 'LLM 0.95 conf: plumbing_master:FL verified. 25.00 GNOT released via BankerTypeRealmSend.';
+      v.released += t.amount;
+      state.policy.dailySpent = Math.min(state.policy.dailyLimit, state.policy.dailySpent + t.amount);
+
+      const now = new Date().toTimeString().slice(0, 8);
+      state.auditLogs.push({ time: now, type: 'ok', msg: `IssueBadge(plumbing_master:FL) confirmed -> idox-agent auto-released ${t.amount}.00 GNOT for ${vaultId}!` });
+      renderAll();
+      showToast('Badge issued! idox-agent auto-released 25.00 GNOT.', 'success');
+    }
+
+    function clearAuditTerminal() {
+      state.auditLogs = [];
+      renderVaults();
+    }
+
+    // =========================================================================
+    // TAB 3: SOULBOUND CREDENTIALS
+    // =========================================================================
+    function renderCredentials() {
+      const tbody = document.getElementById('creds-table-body');
+      tbody.innerHTML = state.credentials.map(c => {
+        const active = c.status === 'Active';
+        return `
+          <tr class="hover:bg-slate-800/30 transition-colors">
+            <td class="px-4 py-3 font-mono font-semibold text-cyan-300">${c.type}:${c.jurisdiction}</td>
+            <td class="px-4 py-3">
+              <div class="font-medium text-white">${c.holderLabel}</div>
+              <div class="font-mono text-[10px] text-slate-400">${shortAddr(c.holder)}</div>
+            </td>
+            <td class="px-4 py-3">
+              <span class="font-mono text-[10px] px-2 py-0.5 rounded-full border ${
+                active ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' : 'bg-rose-500/15 text-rose-300 border-rose-500/30'
+              }">${c.status}</span>
+            </td>
+            <td class="px-4 py-3 font-mono text-slate-300">#${c.expBlock}</td>
+            <td class="px-4 py-3 font-mono text-[11px] text-indigo-300">${c.x402Slug}</td>
+            <td class="px-4 py-3 text-right">
+              <button onclick="toggleCredentialStatus('${c.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-medium border transition-colors ${
+                active
+                  ? 'bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border-rose-500/30'
+                  : 'bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
+              }">
+                ${active ? 'Revoke' : 'Re-Issue'}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function toggleCredentialStatus(credId) {
+      const c = state.credentials.find(x => x.id === credId);
+      if (!c) return;
+      c.status = c.status === 'Active' ? 'Revoked' : 'Active';
+      renderAll();
+      showToast(`${c.type}:${c.jurisdiction} for ${c.holderLabel} is now ${c.status}.`, c.status === 'Active' ? 'success' : 'warn');
+    }
+
+    function runCredentialLookup() {
+      const addr = document.getElementById('verify-addr').value.trim();
+      const type = document.getElementById('verify-type').value;
+      const jur = document.getElementById('verify-jurisdiction').value.trim().toUpperCase();
+      const found = state.credentials.find(c => c.holder === addr && c.type === type && c.jurisdiction === jur && c.status === 'Active');
+      const resEl = document.getElementById('verify-result');
+      resEl.classList.remove('hidden');
+      if (found) {
+        resEl.className = 'rounded-xl p-3 text-xs font-mono border bg-emerald-500/10 border-emerald-500/30 text-emerald-300';
+        resEl.textContent = `true — Active Soulbound Credential (${type}:${jur}) verified. Exp: #${found.expBlock}`;
+      } else {
+        resEl.className = 'rounded-xl p-3 text-xs font-mono border bg-rose-500/10 border-rose-500/30 text-rose-300';
+        resEl.textContent = `false — No active ${type}:${jur} credential found for ${shortAddr(addr)}.`;
+      }
+    }
+
+    // =========================================================================
+    // TAB 5: LIVE ABCI RPC INSPECTOR
+    // =========================================================================
+    async function runLiveAbciTest() {
+      const out = document.getElementById('abci-output');
+      out.textContent = 'Querying https://rpc.onyx.testnets.gno.land:443/abci_query ...';
+      try {
+        const res = await queryGnoRender(`${ROOMS_PKG}:json/room/board-1`);
+        out.textContent = res;
+        setRpcBadge('live');
+        showToast('Live ABCI query succeeded!', 'success');
+      } catch (err) {
+        out.textContent = `// Live RPC unreachable or CORS-restricted (${err.message}).\n// Fallback seeded JSON payload:\n` + JSON.stringify(state.rooms[0], null, 2);
+        showToast('CORS/RPC fallback displayed.', 'warn');
+      }
+    }
+
+    // =========================================================================
+    // BOOTSTRAP
+    // =========================================================================
+    function renderAll() {
+      renderBoards();
+      renderVaults();
+      renderCredentials();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      switchTab('boards');
+      renderAll();
+      attemptLiveOnyxSync(false);
+    });
+  </script>
+</body>
+</html>
