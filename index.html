@@ -155,6 +155,17 @@
             Onyx (onyx-1)
           </button>
         </div>
+      <!-- 2 & 3. Network Switcher + Live Telemetry Pill -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Mainnet / Onyx Network Switcher (Defaults to Mainnet gnoland-1) -->
+        <div class="inline-flex items-center rounded-full bg-sandsoft border border-sand p-0.5 text-[11px] font-mono">
+          <button id="net-btn-mainnet" onclick="switchNetwork('mainnet')" class="px-2.5 py-1 rounded-full font-semibold transition-colors bg-forest text-parchment">
+            Mainnet (gnoland-1)
+          </button>
+          <button id="net-btn-onyx" onclick="switchNetwork('onyx')" class="px-2.5 py-1 rounded-full font-semibold transition-colors text-olive hover:text-charcoal">
+            Onyx (onyx-1)
+          </button>
+        </div>
 
         <!-- Live Telemetry Pill -->
         <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-sandsoft border border-sand text-[11px] font-mono text-charcoal">
@@ -165,17 +176,6 @@
           <span class="hidden md:inline text-sand">|</span>
           <span class="hidden md:inline text-terra font-semibold">Gno.land ↔ AtomOne</span>
         </div>
-
-        <!-- 4. Community Progress Link -->
-        <a
-          href="https://ehartman85.github.io/gnoland-atone-tracker/"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-parchment hover:bg-sandsoft border border-sand text-xs font-semibold text-forest transition-colors"
-        >
-          <span>Community Progress</span>
-          <span aria-hidden="true">↗</span>
-        </a>
       </div>
 
       <!-- 5. Wallet Controls: Adena + Demo Mode + Receipts Drawer -->
