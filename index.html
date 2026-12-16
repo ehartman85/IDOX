@@ -654,7 +654,22 @@
 
             <div>
               <label class="block font-semibold text-charcoal mb-1">arg4: Credential Type</label>
-              <input id="mc-type" type="text" value="MASTER_ELEC" oninput="updateMintCredPreview()" required class="w-full px-3 py-2 rounded-xl bg-parchment border border-sand font-mono text-charcoal" />
+              <div class="flex gap-1.5">
+                <select id="mc-type-preset" onchange="onCredTypePresetChange()" class="w-1/2 px-2.5 py-2 rounded-xl bg-parchment border border-sand font-mono text-charcoal">
+                  <option value="MASTER_ELEC" selected>MASTER_ELEC</option>
+                  <option value="gc_license">gc_license</option>
+                  <option value="plumbing_master">plumbing_master</option>
+                  <option value="inspector_building">inspector_building</option>
+                  <option value="dot_carrier">dot_carrier</option>
+                  <option value="epa_certified">epa_certified</option>
+                  <option value="nabcep_solar">nabcep_solar</option>
+                  <option value="trade_exporter">trade_exporter</option>
+                  <option value="cpa_auditor">cpa_auditor</option>
+                  <option value="dao_reviewer">dao_reviewer</option>
+                  <option value="__custom__">Custom...</option>
+                </select>
+                <input id="mc-type" type="text" value="MASTER_ELEC" oninput="syncCredTypeFromInput()" required class="w-1/2 px-3 py-2 rounded-xl bg-parchment border border-sand font-mono text-charcoal" placeholder="Custom credType" />
+              </div>
             </div>
 
             <div>
@@ -1560,6 +1575,27 @@
         document.getElementById('mc-x402').value.trim(),
         document.getElementById('mc-bio').value.trim()
       ];
+    }
+
+    function onCredTypePresetChange() {
+      const sel = document.getElementById('mc-type-preset');
+      const inp = document.getElementById('mc-type');
+      if (sel && inp && sel.value !== '__custom__') {
+        inp.value = sel.value;
+      } else if (inp) {
+        inp.focus();
+      }
+      if (typeof updateMintCredPreview === 'function') updateMintCredPreview();
+    }
+
+    function syncCredTypeFromInput() {
+      const sel = document.getElementById('mc-type-preset');
+      const inp = document.getElementById('mc-type');
+      if (sel && inp) {
+        const match = Array.from(sel.options).some(o => o.value === inp.value);
+        sel.value = match ? inp.value : '__custom__';
+      }
+      if (typeof updateMintCredPreview === 'function') updateMintCredPreview();
     }
 
     function updateMintCredPreview() {
