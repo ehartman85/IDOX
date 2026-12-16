@@ -68,6 +68,9 @@ func CreateVault(cur realm, title string, contractor address, milestoneTitles []
 
 func SubmitProof(cur realm, projectID uint64, milestoneID int, proofHash string) {
 	v := getVault(projectID)
+	if v.Cancelled {
+		panic("vault is cancelled")
+	}
 	if cur.Previous().Address() != v.Contractor {
 		panic("unauthorized: only assigned contractor can submit proof")
 	}
@@ -97,6 +100,9 @@ func AIAuditAndRelease(cur realm, projectID uint64, milestoneID int, auditNote s
 	}
 
 	v := getVault(projectID)
+	if v.Cancelled {
+		panic("vault is cancelled")
+	}
 	if milestoneID < 0 || milestoneID >= len(v.Milestones) {
 		panic("invalid milestone ID")
 	}

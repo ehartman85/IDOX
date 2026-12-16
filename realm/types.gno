@@ -80,6 +80,7 @@ type ProjectVault struct {
 	PolicySnap     VaultPolicySnapshot
 	Milestones     []*Milestone
 	CreatedBlock   int64
+	Cancelled      bool
 }
 
 type AuditLog struct {
