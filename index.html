@@ -77,32 +77,35 @@
   <!-- ===================================================================== -->
   <!-- TOP COMMUNITY PULSE LIVE TICKER STRIP                                 -->
   <!-- ===================================================================== -->
-  <div class="pulse-ticker w-full font-mono text-[11px]" role="region" aria-label="Community Pulse Live Ticker">
+  <div class="w-full bg-[#183126] text-[#E7F0EB] font-mono text-[11px] border-b border-[#244234]" role="region" aria-label="Community Pulse Live Ticker">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-1.5 flex items-center justify-between gap-4 overflow-x-auto whitespace-nowrap">
       <div class="flex items-center gap-4 sm:gap-5">
         <span class="inline-flex items-center gap-1.5">
           <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot shadow-[0_0_6px_#34d399] shrink-0"></span>
-          <span class="text-[#C7B9A5]">GNO MAINNET:</span>
-          <span id="tk-gno-main" class="font-semibold text-[#F4EFE6]">syncing…</span>
+          <span class="text-[#9AB5A6]">GNO MAINNET (gnoland-1):</span>
+          <span id="tk-gno-main" class="font-semibold text-white">syncing…</span>
+        </span>
+        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full bg-white/10 text-[#A7F3D0] text-[10px] font-semibold">
+          6 MAINNET PACKAGES LIVE
         </span>
         <span class="inline-flex items-center gap-1.5">
-          <span class="text-[#C7B9A5]">ONYX:</span>
-          <span id="tk-gno-onyx" class="font-semibold text-[#F4EFE6]">syncing…</span>
+          <span class="text-[#9AB5A6]">ONYX:</span>
+          <span id="tk-gno-onyx" class="font-semibold text-white">syncing…</span>
         </span>
         <span class="inline-flex items-center gap-1.5">
-          <span class="text-[#C7B9A5]">ATOMONE:</span>
-          <span id="tk-atone" class="font-semibold text-[#F4EFE6]">syncing…</span>
+          <span class="text-[#9AB5A6]">ATOMONE:</span>
+          <span id="tk-atone" class="font-semibold text-white">syncing…</span>
         </span>
-        <span class="inline-flex items-center gap-1.5">
-          <span class="text-[#C7B9A5]">PHOTON RATE:</span>
-          <span id="tk-photon" class="font-semibold text-[#F4EFE6]">~5.6400 PHOTON / ATONE</span>
+        <span class="hidden lg:inline-flex items-center gap-1.5">
+          <span class="text-[#9AB5A6]">PHOTON RATE:</span>
+          <span id="tk-photon" class="font-semibold text-[#A7F3D0]">~5.6400 PHOTON / ATONE</span>
         </span>
       </div>
       <a
         href="https://ehartman85.github.io/gnoland-atone-tracker/"
         target="_blank"
         rel="noopener noreferrer"
-        class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#A65E38] hover:bg-[#B84A2E] text-[#F4EFE6] font-semibold transition-colors shrink-0"
+        class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/10 hover:bg-white/20 text-[#E7F0EB] font-semibold transition-colors shrink-0"
       >
         <span>Community Pulse</span>
         <span aria-hidden="true">↗</span>
@@ -113,77 +116,63 @@
   <!-- ===================================================================== -->
   <!-- STICKY HEADER BAR                                                     -->
   <!-- ===================================================================== -->
-  <header class="sticky top-0 z-30 bg-ivory/95 backdrop-blur-md border-b border-sand">
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#E2E8E4]">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
 
-      <!-- 1. Brand Mark & Exact Geometric Sri Yantra SVG -->
-      <div class="flex items-center gap-3 shrink-0 cursor-pointer" onclick="switchTab('escrow')">
-        <svg viewBox="0 0 200 200" width="42" height="42" xmlns="http://www.w3.org/2000/svg" aria-label="IDOX Sri Yantra Emblem" class="shrink-0">
-          <circle cx="100" cy="100" r="96" fill="#FFFDF8" stroke="#244234" stroke-width="3.5"/>
-          <circle cx="100" cy="100" r="88" fill="none" stroke="#244234" stroke-width="1.2"/>
-          <!-- 4 Upward Triangles -->
-          <polygon points="100,14 18,124 182,124" fill="none" stroke="#244234" stroke-width="1.8"/>
-          <polygon points="100,36 40,148 160,148" fill="none" stroke="#244234" stroke-width="1.8"/>
-          <polygon points="100,58 62,166 138,166" fill="none" stroke="#244234" stroke-width="1.8"/>
-          <polygon points="100,76 74,114 126,114" fill="none" stroke="#244234" stroke-width="1.8"/>
-          <!-- 5 Downward Triangles -->
-          <polygon points="100,186 18,76 182,76" fill="none" stroke="#244234" stroke-width="1.8"/>
-          <polygon points="100,150 54,36 146,36" fill="none" stroke="#244234" stroke-width="1.8"/>
-          <polygon points="100,166 44,58 156,58" fill="none" stroke="#244234" stroke-width="1.8"/>
-          <polygon points="100,124 72,88 128,88" fill="none" stroke="#244234" stroke-width="1.8"/>
-          <polygon points="100,114 81,96 119,96" fill="none" stroke="#244234" stroke-width="1.8"/>
-          <!-- Central Terracotta Bindu -->
-          <circle cx="100" cy="103" r="4" fill="#B55332"/>
-        </svg>
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="text-xl font-bold tracking-tight text-charcoal leading-none">IDOX</span>
-            <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-sandsoft text-olive border border-sand">idox.studio</span>
+      <!-- 1. Brand Mark (Sri Yantra SVG) + Cross-Portal Nav -->
+      <div class="flex items-center gap-4 shrink-0">
+        <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('escrow')">
+          <svg viewBox="0 0 200 200" width="40" height="40" xmlns="http://www.w3.org/2000/svg" aria-label="IDOX Sri Yantra Emblem" class="shrink-0">
+            <circle cx="100" cy="100" r="96" fill="#FFFFFF" stroke="#1D3C2E" stroke-width="3.5"/>
+            <circle cx="100" cy="100" r="88" fill="none" stroke="#1D3C2E" stroke-width="1.2"/>
+            <!-- 4 Upward Triangles -->
+            <polygon points="100,14 18,124 182,124" fill="none" stroke="#1D3C2E" stroke-width="1.8"/>
+            <polygon points="100,36 40,148 160,148" fill="none" stroke="#1D3C2E" stroke-width="1.8"/>
+            <polygon points="100,58 62,166 138,166" fill="none" stroke="#1D3C2E" stroke-width="1.8"/>
+            <polygon points="100,76 74,114 126,114" fill="none" stroke="#1D3C2E" stroke-width="1.8"/>
+            <!-- 5 Downward Triangles -->
+            <polygon points="100,186 18,76 182,76" fill="none" stroke="#1D3C2E" stroke-width="1.8"/>
+            <polygon points="100,150 54,36 146,36" fill="none" stroke="#1D3C2E" stroke-width="1.8"/>
+            <polygon points="100,166 44,58 156,58" fill="none" stroke="#1D3C2E" stroke-width="1.8"/>
+            <polygon points="100,124 72,88 128,88" fill="none" stroke="#1D3C2E" stroke-width="1.8"/>
+            <polygon points="100,114 81,96 119,96" fill="none" stroke="#1D3C2E" stroke-width="1.8"/>
+            <!-- Central Bindu -->
+            <circle cx="100" cy="103" r="4" fill="#1D3C2E"/>
+          </svg>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-lg font-bold tracking-tight text-[#14261E] leading-none">IDOX Hub</span>
+              <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#F1F5F3] text-[#4A6356] border border-[#DCE5E0]">idox.studio</span>
+            </div>
+            <div class="text-[11px] text-[#5B7266] hidden sm:block mt-0.5">AI-Guarded RWA Escrow &amp; Verifiable Credentials</div>
           </div>
-          <div class="text-[11px] text-olive hidden sm:block mt-0.5">AI-Guarded RWA Escrow &amp; Verifiable Credentials</div>
         </div>
+
+        <span class="hidden md:inline-block h-6 w-px bg-[#DCE5E0]" aria-hidden="true"></span>
+
+        <!-- Cross-Portal Navigation (matches launchpad.idox.studio) -->
+        <nav class="flex items-center gap-1 text-xs font-semibold" aria-label="Idox Portals">
+          <a href="https://idox.studio" class="px-3 py-1.5 rounded-lg bg-[#E7F0EB] text-[#1D3C2E] border border-[#1D3C2E]/20">Hub</a>
+          <a href="https://grants.idox.studio" class="px-3 py-1.5 rounded-lg text-[#4A6356] hover:text-[#14261E] hover:bg-[#F1F5F3] transition-colors">Grants</a>
+          <a href="https://launchpad.idox.studio" class="px-3 py-1.5 rounded-lg text-[#4A6356] hover:text-[#14261E] hover:bg-[#F1F5F3] transition-colors">Launchpad</a>
+        </nav>
       </div>
 
-      <!-- 2 & 3. Network Switcher + Live Telemetry Pill + Community Progress -->
+      <!-- 2. Single Network Switcher + Wallet Controls -->
       <div class="flex flex-wrap items-center gap-2">
-        <!-- Mainnet / Onyx Network Switcher (Defaults to Mainnet gnoland-1) -->
-        <div class="inline-flex items-center rounded-full bg-sandsoft border border-sand p-0.5 text-[11px] font-mono">
-          <button id="net-btn-mainnet" onclick="switchNetwork('mainnet')" class="px-2.5 py-1 rounded-full font-semibold transition-colors bg-forest text-parchment">
+        <div class="inline-flex items-center rounded-full bg-[#F1F5F3] border border-[#DCE5E0] p-0.5 text-[11px] font-mono">
+          <button id="net-btn-mainnet" onclick="switchNetwork('mainnet')" class="px-2.5 py-1 rounded-full font-semibold transition-colors bg-[#1D3C2E] text-white">
             Mainnet (gnoland-1)
           </button>
-          <button id="net-btn-onyx" onclick="switchNetwork('onyx')" class="px-2.5 py-1 rounded-full font-semibold transition-colors text-olive hover:text-charcoal">
-            Onyx (onyx-1)
-          </button>
-        </div>
-      <!-- 2 & 3. Network Switcher + Live Telemetry Pill -->
-      <div class="flex flex-wrap items-center gap-2">
-        <!-- Mainnet / Onyx Network Switcher (Defaults to Mainnet gnoland-1) -->
-        <div class="inline-flex items-center rounded-full bg-sandsoft border border-sand p-0.5 text-[11px] font-mono">
-          <button id="net-btn-mainnet" onclick="switchNetwork('mainnet')" class="px-2.5 py-1 rounded-full font-semibold transition-colors bg-forest text-parchment">
-            Mainnet (gnoland-1)
-          </button>
-          <button id="net-btn-onyx" onclick="switchNetwork('onyx')" class="px-2.5 py-1 rounded-full font-semibold transition-colors text-olive hover:text-charcoal">
+          <button id="net-btn-onyx" onclick="switchNetwork('onyx')" class="px-2.5 py-1 rounded-full font-semibold transition-colors text-[#4A6356] hover:text-[#14261E]">
             Onyx (onyx-1)
           </button>
         </div>
 
-        <!-- Live Telemetry Pill -->
-        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-sandsoft border border-sand text-[11px] font-mono text-charcoal">
-          <span id="telemetry-dot" class="w-2 h-2 rounded-full bg-forest pulse-dot shrink-0"></span>
-          <span id="telemetry-height" class="font-semibold">#2,318,422</span>
-          <span class="text-sand">|</span>
-          <span id="telemetry-realm-status" class="text-forest font-semibold">live</span>
-          <span class="hidden md:inline text-sand">|</span>
-          <span class="hidden md:inline text-terra font-semibold">Gno.land ↔ AtomOne</span>
-        </div>
-      </div>
-
-      <!-- 5. Wallet Controls: Adena + Demo Mode + Receipts Drawer -->
-      <div class="flex flex-wrap items-center gap-2">
         <button
           id="demo-toggle-btn"
           onclick="toggleDemoMode()"
-          class="px-3 py-1.5 rounded-xl border border-sand bg-parchment hover:bg-sandsoft text-charcoal text-xs font-semibold transition-colors"
+          class="px-3 py-1.5 rounded-full border border-[#DCE5E0] bg-white hover:bg-[#F1F5F3] text-[#14261E] text-xs font-semibold transition-colors"
         >
           Demo Mode: OFF
         </button>
@@ -191,7 +180,7 @@
         <button
           id="adena-connect-btn"
           onclick="connectAdena()"
-          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-forest hover:bg-forest-dark text-parchment text-xs font-semibold transition-colors"
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#1D3C2E] hover:bg-[#142B21] text-white text-xs font-semibold transition-colors"
         >
           <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
           <span id="adena-btn-label">Connect Adena</span>
@@ -199,11 +188,16 @@
 
         <button
           onclick="toggleReceiptDrawer(true)"
-          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-terra-soft hover:bg-terra hover:text-parchment text-terra border border-terra/25 text-xs font-semibold transition-colors"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#E7F0EB] hover:bg-[#1D3C2E] hover:text-white text-[#1D3C2E] border border-[#1D3C2E]/20 text-xs font-semibold transition-colors"
         >
           <span>Receipts</span>
-          <span id="receipt-count-badge" class="px-1.5 py-0.5 rounded-full bg-terra text-parchment font-mono text-[10px] leading-none">0</span>
+          <span id="receipt-count-badge" class="px-1.5 py-0.5 rounded-full bg-[#1D3C2E] text-white font-mono text-[10px] leading-none">0</span>
         </button>
+
+        <!-- Hidden telemetry hooks for existing JS compatibility -->
+        <span id="telemetry-dot" class="hidden"></span>
+        <span id="telemetry-height" class="hidden"></span>
+        <span id="telemetry-realm-status" class="hidden"></span>
       </div>
     </div>
   </header>
@@ -253,13 +247,7 @@
       <button data-tab="arch" onclick="switchTab('arch')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-olive hover:text-charcoal">
         5. Architecture &amp; Live RPC
       </button>
-      <span class="hidden sm:inline-block h-5 w-px bg-sand mx-1" aria-hidden="true"></span>
-      <a href="https://grants.idox.studio" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-forest bg-ivory/80 hover:bg-forest hover:text-parchment border border-sand">
-        Grants &#8599;
-      </a>
-      <a href="https://launchpad.idox.studio" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-forest bg-ivory/80 hover:bg-forest hover:text-parchment border border-sand">
-        Launchpad &#8599;
-      </a>
+
     </nav>
 
     <!-- =================================================================== -->
@@ -1069,7 +1057,26 @@
       showToast(`Switched active network to ${net.label}`, 'info');
     }
 
+    async function syncPulseTicker() {
+      const fetchHeight = async (url, elId) => {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        try {
+          const res = await fetchWithTimeout(`${url}/status`, 4500);
+          const json = await res.json();
+          const h = json?.result?.sync_info?.latest_block_height;
+          if (h) el.textContent = '#' + Number(h).toLocaleString();
+        } catch (_) {}
+      };
+      await Promise.all([
+        fetchHeight('https://rpc.gno.land', 'tk-gno-main'),
+        fetchHeight('https://rpc.onyx.testnets.gno.land', 'tk-gno-onyx'),
+        fetchHeight('https://atomone-rpc.allinbits.com', 'tk-atone')
+      ]);
+    }
+
     async function refreshTelemetry() {
+      syncPulseTicker();
       const net = getNet();
       let heightStr = net.id === 'mainnet' ? '#2,318,422' : '#1,844,290';
       let realmStatus = 'live';
