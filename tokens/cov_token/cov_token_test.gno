@@ -26,11 +26,27 @@ func TestCov7MCapAndAsymptoticDecay(cur realm, t *testing.T) {
 	GovSetMintGuardrails(cross(cur), 5_000_000_000_000, 7_000_000_000_000, false)
 	burner := testutils.TestAddress("burner")
 	testing.SetRealm(testing.NewUserRealm(govAddr))
+	gnsStaker := testutils.TestAddress("gns_staker_pool")
+	treasury := testutils.TestAddress("idox_treasury")
+	GovSetDistributionAddrs(cross(cur), gnsStaker, treasury)
 	RecordAtoneBurn(cross(cur), "TX_DECAY_001", burner, 7_000_000_000_000, 0)
 
-	expectedInitiator := q1 - (q1*2)/3
-	if BalanceOf(burner) != expectedInitiator {
-		t.Fatalf("burner got %d, want %d", BalanceOf(burner), expectedInitiator)
+	expectedIdox := (q1 * 2500) / 10000
+	expectedBurner := (q1 * 1000) / 10000
+	expectedGns := (q1 * 3300) / 10000
+	expectedTreasury := q1 - expectedIdox - expectedBurner - expectedGns
+
+	if BalanceOf(burner) != expectedBurner {
+		t.Fatalf("burner got %d, want %d", BalanceOf(burner), expectedBurner)
+	}
+	if BalanceOf(gnsStaker) != expectedGns {
+		t.Fatalf("gnsStaker got %d, want %d", BalanceOf(gnsStaker), expectedGns)
+	}
+	if BalanceOf(treasury) != expectedTreasury {
+		t.Fatalf("treasury got %d, want %d", BalanceOf(treasury), expectedTreasury)
+	}
+	if totalIdoxHolderCov != expectedIdox {
+		t.Fatalf("idox holders got %d, want %d", totalIdoxHolderCov, expectedIdox)
 	}
 
 	q2 := QuoteBurnCov(7_000_000_000_000)

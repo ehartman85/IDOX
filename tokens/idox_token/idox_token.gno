@@ -380,7 +380,7 @@ func Render(path string) string {
 	out += ufmt.Sprintf("- **Community Airdrop (10%%):** %d / %d IDOX claimed (Deadline block: %d)\n", airdropClaimedTotal/unit, AirdropShare/unit, airdropDeadline)
 	out += ufmt.Sprintf("- **Multi-Vertical Growth, Credit & Security Reserve (10%%):** %d / %d IDOX\n", reserveSpent/unit, ReserveShare/unit)
 	out += ufmt.Sprintf("- **Registered $COV Realm:** `%s`\n", covRealmPath)
-	out += ufmt.Sprintf("- **Total $COV Streamed to$IDOX Holders (66.667%% share):** %d ucov\n", totalCovDistributed)
+	out += ufmt.Sprintf("- **Total $COV Streamed to$IDOX Holders (25%% share):** %d ucov\n", totalCovDistributed)
 	out += ufmt.Sprintf("- **Governance Authority:** `%s` (GovDAO)\n", govDaoPath)
 	return out
 }

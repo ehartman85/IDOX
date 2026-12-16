@@ -50,7 +50,13 @@ var (
 	paused         bool
 
 	totalAtoneBurned int64
-	totalCovMinted   int64
+	totalCovMinted     int64
+	gnsStakerAddr      address
+	treasuryAddr       address
+	totalIdoxHolderCov int64
+	totalBurnerCov     int64
+	totalGnsStakerCov  int64
+	totalTreasuryCov   int64
 )
 
 func init(cur realm) {
@@ -58,6 +64,8 @@ func init(cur realm) {
 	if govAddr == "" {
 		govAddr = cur.Address()
 	}
+	gnsStakerAddr = govAddr
+	treasuryAddr = govAddr
 
 	token, ledger = grc20.NewToken("Covenant", "COV", 6, seqid.ID(1), cur)
 	grc20reg.Register(cross(cur), token, "")
@@ -219,6 +227,18 @@ func ClaimBonusCov(cur realm, amountUcov int64, proofCSV string) {
 // asymptotic 7,000,000 COV curve:
 // - 66.667% (2/3) streamed pro-rata to all $IDOX holders
 // - 33.333% (1/3) minted directly to the $ATONE burner's derived Gno address
+// GovSetDistributionAddrs sets the $GNS staker pool (33%) and IDOX treasury (32%) recipients.
+func GovSetDistributionAddrs(cur realm, gnsStaker address, treasury address) {
+	if !isGovAuthorized(cur) {
+		panic("unauthorized: GovDAO execution required")
+	}
+	if gnsStaker == "" || treasury == "" {
+		panic("distribution addresses cannot be empty")
+	}
+	gnsStakerAddr = gnsStaker
+	treasuryAddr = treasury
+}
+
 func RecordAtoneBurn(cur realm, atomoneTxHash string, burnerGnoAddr address, atoneBurnedUatone int64, covHintUcov int64) {
 	if paused {
 		panic("guardrail blocked: $COV minting is paused")
@@ -258,16 +278,28 @@ func RecordAtoneBurn(cur realm, atomoneTxHash string, burnerGnoAddr address, ato
 		panic("guardrail blocked: exceeds DailyMintLimit")
 	}
 
-	idoxHolderShare := (covToMint * 2) / 3
-	initiatorShare := covToMint - idoxHolderShare
+	idoxHolderShare := (covToMint * 2500) / 10000 // 25% -> $IDOX holders
+	burnerShare := (covToMint * 1000) / 10000     // 10% -> ATONE burner
+	gnsStakerShare := (covToMint * 3300) / 10000  // 33% -> $GNS stakers
+	treasuryShare := covToMint - idoxHolderShare - burnerShare - gnsStakerShare // 32% (+dust) -> IDOX Treasury
 
 	processedBurns.Set(atomoneTxHash, covToMint)
 	dailyMinted += covToMint
 	totalAtoneBurned += atoneBurnedUatone
 	totalCovMinted += covToMint
+	totalIdoxHolderCov += idoxHolderShare
+	totalBurnerCov += burnerShare
+	totalGnsStakerCov += gnsStakerShare
+	totalTreasuryCov += treasuryShare
 
-	if initiatorShare > 0 {
-		ledger.Mint(burnerGnoAddr, initiatorShare)
+	if burnerShare > 0 {
+		ledger.Mint(burnerGnoAddr, burnerShare)
+	}
+	if gnsStakerShare > 0 {
+		ledger.Mint(gnsStakerAddr, gnsStakerShare)
+	}
+	if treasuryShare > 0 {
+		ledger.Mint(treasuryAddr, treasuryShare)
 	}
 	if idoxHolderShare > 0 {
 		ledger.Mint(cur.Address(), idoxHolderShare)
@@ -322,6 +354,8 @@ func Render(path string) string {
 	out += "| **Ongoing Burn Split** | **66.667% (2/3)** to `$IDOX` Holders · **33.333% (1/3)** to Burn Initiator |\n"
 	out += ufmt.Sprintf("| **Daily Mint Guardrail** | %d / %d ucov |\n", dailyMinted, dailyMintLimit)
 	out += ufmt.Sprintf("| **Governance Control** | `%s` (GovDAO) |\n", govDaoPath)
+	out += ufmt.Sprintf("- **Burn Split (25%% IDOX / 10%% Burner / 33%% GNS Stakers / 32%% Treasury):** %d / %d / %d / %d ucov\n", totalIdoxHolderCov, totalBurnerCov, totalGnsStakerCov, totalTreasuryCov)
+	out += ufmt.Sprintf("- **GNS Staker Recipient:** %s | **IDOX Treasury:** %s\n", gnsStakerAddr, treasuryAddr)
 	return out
 }
 
