@@ -121,23 +121,58 @@
 
   <!-- ADMIN / GOVERNANCE ISSUANCE CONSOLE -->
   <section id="panel-admin" class="portal" style="display:none">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem">
+        <h3 style="margin:0">On-Chain Role &amp; Vertical Directory</h3>
+        <button id="syncDirBtn" class="sec" style="margin:0">Load Live Directory</button>
+      </div>
+      <p style="color:var(--muted);font-size:.85rem">Input accepted roles and toggle which roles apply to each contract vertical. Construction stays baked-in until regulatory greenlight.</p>
+      <div class="grid2" style="margin-bottom:1rem">
+        <div>
+          <label>New / Edit Role ID (slug)</label>
+          <input id="dirRoleId" placeholder="e.g., grant_applicant or token_auditor" />
+          <label>Role Label</label>
+          <input id="dirRoleLabel" placeholder="e.g., Grant Recipient" />
+        </div>
+        <div>
+          <label>Description</label>
+          <input id="dirRoleDesc" placeholder="Receives milestone-based ecosystem grants" />
+          <label>Status</label>
+          <select id="dirRoleActive">
+            <option value="true">Active (Mintable)</option>
+            <option value="false">Inactive (Paused)</option>
+          </select>
+        </div>
+      </div>
+      <button id="upsertRoleBtn" style="margin-top:0">Save Role to Directory (UpsertRole)</button>
+
+      <div style="overflow-x:auto;margin-top:1rem">
+        <table style="width:100%;border-collapse:collapse;font-size:.85rem" id="dirMatrixTable">
+          <thead>
+            <tr style="border-bottom:1px solid var(--border);text-align:left;color:var(--muted)">
+              <th style="padding:.5rem">Role</th>
+              <th style="padding:.5rem">Grants</th>
+              <th style="padding:.5rem">DAO Treasury</th>
+              <th style="padding:.5rem">Launchpad</th>
+              <th style="padding:.5rem">Construction (Baked-In)</th>
+            </tr>
+          </thead>
+          <tbody id="dirMatrixBody"></tbody>
+        </table>
+      </div>
+    </div>
+
     <div class="grid2">
       <div class="card">
         <h3 style="margin-top:0">Mint Soulbound Credential (`idox_creds`)</h3>
         <label>Recipient Gno Address</label>
         <input id="mintOwner" placeholder="g1..." />
-        <label>Role</label>
-        <select id="mintRole">
-          <option value="borrower">borrower</option>
-          <option value="contractor">contractor</option>
-          <option value="underwriter">underwriter</option>
-          <option value="auditor">auditor</option>
-          <option value="inspector">inspector</option>
-        </select>
+        <label>Role (from Directory)</label>
+        <select id="mintRole"></select>
         <label>Credential Type &amp; Jurisdiction</label>
         <div class="grid2">
-          <input id="mintType" placeholder="ROOFING / VERIFIED_BORROWER" />
-          <input id="mintJuris" placeholder="FL" value="FL" />
+          <input id="mintType" placeholder="GRANT_BUILDER / DAO_DEV" />
+          <input id="mintJuris" placeholder="GLOBAL" value="GLOBAL" />
         </div>
         <button id="mintCredBtn">Mint Credential</button>
       </div>
@@ -147,7 +182,7 @@
         <input id="delAddr" placeholder="g1..." />
         <label>Allowed Roles CSV &amp; Max Mints</label>
         <div class="grid2">
-          <input id="delRoles" value="borrower" />
+          <input id="delRoles" value="grant_applicant,dao_contributor" />
           <input id="delMax" type="number" value="50" />
         </div>
         <button id="grantIssuerBtn">Grant Scoped Issuer Rights</button>
@@ -342,6 +377,67 @@ $("refreshChainBtn").onclick = async () => {
   ]);
   $("chainStatusPre").textContent = `POLICY:\n${pol || "(offline)"}\n\nPENDING AUDITS:\n${pend || "[]"}\n\nTEMPLATES:\n${tpls || "[]"}`;
 };
+
+const DEFAULT_DIR = {
+  roles: [
+    { id: "grant_applicant", label: "Grant Recipient", active: true },
+    { id: "dao_contributor", label: "DAO Contributor", active: true },
+    { id: "launchpad_founder", label: "Launchpad Founder", active: true },
+    { id: "borrower", label: "Client / Borrower", active: true },
+    { id: "contractor", label: "Contractor / Builder", active: true },
+    { id: "underwriter", label: "Underwriter / Funder", active: true },
+    { id: "auditor", label: "AI / Human Auditor", active: true },
+    { id: "inspector", label: "Field / Code Inspector", active: true }
+  ],
+  verticals: [
+    { id: "grants", label: "Grants", enabled: true, allowed_roles: "grant_applicant,auditor,underwriter" },
+    { id: "dao_treasury", label: "DAO Treasury", enabled: true, allowed_roles: "dao_contributor,auditor,underwriter" },
+    { id: "launchpad", label: "Launchpad", enabled: true, allowed_roles: "launchpad_founder,auditor,underwriter" },
+    { id: "construction", label: "Construction (Baked-In)", enabled: false, allowed_roles: "borrower,contractor,inspector,auditor,underwriter" }
+  ]
+};
+
+function renderDirectoryMatrix(dir) {
+  const body = $("dirMatrixBody");
+  const mintSel = $("mintRole");
+  body.innerHTML = "";
+  mintSel.innerHTML = "";
+  dir.roles.forEach(r => {
+    if (r.active) {
+      const opt = document.createElement("option");
+      opt.value = r.id;
+      opt.textContent = `${r.label} (${r.id})`;
+      mintSel.appendChild(opt);
+    }
+    const cells = dir.verticals.map(v => {
+      const allowed = v.allowed_roles.split(",").map(s => s.trim()).includes(r.id);
+      return `<td style="padding:.5rem"><input type="checkbox" ${allowed ? "checked" : ""} onchange="toggleVertRole('${v.id}','${r.id}',this.checked)" /></td>`;
+    }).join("");
+    body.innerHTML += `<tr style="border-bottom:1px solid var(--border)"><td style="padding:.5rem"><strong>${r.label}</strong><br><code style="color:var(--muted)">${r.id}</code></td>${cells}</tr>`;
+  });
+}
+
+window.toggleVertRole = (verticalId, roleId, enabled) => {
+  callContract(CFG.credsPath, "ToggleVerticalRole", [verticalId, roleId, enabled ? "true" : "false"]);
+};
+
+$("upsertRoleBtn").onclick = () => {
+  callContract(CFG.credsPath, "UpsertRole", [
+    $("dirRoleId").value, $("dirRoleLabel").value, $("dirRoleDesc").value, $("dirRoleActive").value
+  ]);
+};
+
+$("syncDirBtn").onclick = async () => {
+  const raw = await qrender(CFG.credsPath, "json/directory");
+  if (raw) {
+    try { renderDirectoryMatrix(JSON.parse(raw)); logOut("Loaded live directory from idox_creds."); return; } catch {}
+  }
+  renderDirectoryMatrix(DEFAULT_DIR);
+  logOut("Loaded default directory (chain offline).");
+};
+
+renderDirectoryMatrix(DEFAULT_DIR);
+
 </script>
 </body>
 </html>
