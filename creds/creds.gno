@@ -70,9 +70,7 @@ func mintInternal(
 	bioAttestationHash string,
 ) uint64 {
 	caller := cur.Previous().Address()
-	if caller != adminAddr {
-		panic("unauthorized: only admin can mint credentials")
-	}
+	authorizeMint(caller, role, jurisdiction)
 	if !isAllowedRole(role) {
 		panic("invalid role: must be contractor, operator, inspector, auditor, underwriter, supplier, carrier, or borrower")
 	}
