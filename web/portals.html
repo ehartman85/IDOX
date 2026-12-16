@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>iDOX — Multi-Portal Escrow & Proof Hub</title>
+<style>
+  :root { --bg:#0b1120; --card:#111827; --sub:#1e293b; --text:#f8fafc; --muted:#94a3b8; --accent:#10b981; --warn:#f59e0b; --border:#334155; }
+  * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
+  body { margin:0; background:var(--bg); color:var(--text); }
+  header { background:var(--card); border-bottom:1px solid var(--border); padding:1rem 1.5rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; }
+  .tabs { display:flex; gap:.5rem; padding:1rem 1.5rem 0; max-width:1100px; margin:0 auto; flex-wrap:wrap; }
+  .tab { background:var(--sub); color:var(--muted); border:1px solid var(--border); padding:.6rem 1rem; border-radius:8px 8px 0 0; cursor:pointer; font-weight:600; }
+  .tab.active { background:var(--card); color:var(--accent); border-bottom-color:var(--card); }
+  .tab .lock { font-size:.75rem; margin-left:.35rem; color:var(--warn); }
+  main { max-width:1100px; margin:0 auto; padding:1.25rem 1.5rem 3rem; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:1.25rem; margin-bottom:1rem; }
+  .grid2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:1rem; }
+  label { display:block; font-size:.82rem; color:var(--muted); margin:.65rem 0 .25rem; }
+  input, select, textarea { width:100%; background:#090d16; color:var(--text); border:1px solid var(--border); border-radius:8px; padding:.6rem .75rem; }
+  button { background:var(--accent); color:#042f1e; border:none; border-radius:8px; padding:.65rem 1.1rem; font-weight:700; cursor:pointer; margin-top:.85rem; }
+  button.sec { background:var(--sub); color:var(--text); border:1px solid var(--border); }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  .badge { display:inline-block; padding:.2rem .55rem; border-radius:999px; font-size:.75rem; font-weight:700; background:#064e3b; color:#6ee7b7; margin-right:.35rem; }
+  .badge.warn { background:#451a03; color:#fcd34d; }
+  pre { background:#090d16; padding:.85rem; border-radius:8px; overflow-x:auto; font-size:.82rem; border:1px solid var(--border); }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <strong style="font-size:1.15rem">iDOX Ecosystem Portals</strong>
+    <span style="color:var(--muted);font-size:.85rem;margin-left:.6rem">Gated by <code>idox_creds</code></span>
+  </div>
+  <div style="display:flex;align-items:center;gap:.75rem;flex-wrap:wrap">
+    <div id="badgeBar"><span class="badge warn">Wallet Disconnected</span></div>
+    <button id="connectBtn" style="margin:0">Connect Adena</button>
+  </div>
+</header>
+
+<div class="tabs">
+  <button class="tab active" data-tab="borrower">1. Client (Borrower) <span class="lock" id="lock-borrower">🔒 borrower</span></button>
+  <button class="tab" data-tab="contractor">2. Contractor Proof <span class="lock" id="lock-contractor">🔒 contractor</span></button>
+  <button class="tab" data-tab="funder">3. Funder / Pool <span class="lock" id="lock-funder">🔒 underwriter</span></button>
+  <button class="tab" data-tab="admin">4. Admin / Gov Issuance <span class="lock" id="lock-admin">🔒 admin</span></button>
+</div>
+
+<main>
+  <!-- BORROWER PORTAL: Semi-Populated Contract Template Builder -->
+  <section id="panel-borrower" class="portal">
+    <div class="grid2">
+      <div class="card">
+        <h3 style="margin-top:0">Semi-Populated Contract Builder</h3>
+        <label>Select Canonical Template</label>
+        <select id="tplSelect"></select>
+        <label>Project Title</label>
+        <input id="varTitle" placeholder="e.g., 123 Oak St Re-Roof" />
+        <label>Assigned Contractor Gno Address</label>
+        <input id="varContractor" placeholder="g1..." />
+        <label>Total Escrow Amount (ugnot)</label>
+        <input id="varAmount" type="number" value="100000" />
+        <label>Jurisdiction &amp; Property / Parcel ID</label>
+        <input id="varParcel" placeholder="FL · Parcel #44-102-99" />
+        <label>Agreement IPFS CID (or auto-hash preview)</label>
+        <input id="varAgreementCID" placeholder="QmAgreement..." />
+        <button id="deployVaultBtn">Deploy &amp; Fund Vault via Adena</button>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Live Hydrated Contract &amp; Tranches</h3>
+        <pre id="contractPreview">Select a template and fill parameters to preview...</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTRACTOR PORTAL: 5 MB Cap Proof Packager -->
+  <section id="panel-contractor" class="portal" style="display:none">
+    <div class="card">
+      <h3 style="margin-top:0">Submit Milestone Proof (5 MB IPFS Cap Enforced)</h3>
+      <div class="grid2">
+        <div>
+          <label>Vault ID</label>
+          <input id="proofVaultId" type="number" value="1" />
+          <label>Milestone Index (0-based)</label>
+          <input id="proofMilestoneIdx" type="number" value="0" />
+          <label>Attach Photo / Inspection Bundle (&le; 5 MB)</label>
+          <input id="proofFile" type="file" />
+          <div id="fileCheckStatus" style="margin-top:.5rem;font-size:.82rem;color:var(--muted)">No file selected.</div>
+        </div>
+        <div>
+          <label>Validated IPFS CID (or SHA-256 Proof Hash)</label>
+          <input id="proofHashInput" placeholder="Auto-filled on file check or paste Qm..." />
+          <label>Field Notes / Rubric Checklist</label>
+          <textarea id="proofNotes" rows="4" placeholder="GPS verified, decking inspected, flashing sealed..."></textarea>
+          <button id="submitProofBtn">Submit Proof On-Chain (SubmitMilestone)</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FUNDER / UNDERWRITER PORTAL -->
+  <section id="panel-funder" class="portal" style="display:none">
+    <div class="card">
+      <h3 style="margin-top:0">Funder &amp; Underwriter Liquidity Portal</h3>
+      <p style="color:var(--muted)">Fund `idox_pools` lending pools or audit live vault guardrails before capital deployment.</p>
+      <div class="grid2">
+        <div>
+          <label>Pool ID</label>
+          <input id="poolIdInput" type="number" value="1" />
+          <label>Deposit Amount (ugnot)</label>
+          <input id="poolAmtInput" type="number" value="50000" />
+          <button id="fundPoolBtn">Fund Pool via Adena</button>
+        </div>
+        <div>
+          <label>Live Chain Guardrails &amp; Pending Audits</label>
+          <button id="refreshChainBtn" class="sec" style="margin-top:0">Refresh Live RPC State</button>
+          <pre id="chainStatusPre" style="margin-top:.65rem">Click Refresh to query gno.land/r/edwin/idox...</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ADMIN / GOVERNANCE ISSUANCE CONSOLE -->
+  <section id="panel-admin" class="portal" style="display:none">
+    <div class="grid2">
+      <div class="card">
+        <h3 style="margin-top:0">Mint Soulbound Credential (`idox_creds`)</h3>
+        <label>Recipient Gno Address</label>
+        <input id="mintOwner" placeholder="g1..." />
+        <label>Role</label>
+        <select id="mintRole">
+          <option value="borrower">borrower</option>
+          <option value="contractor">contractor</option>
+          <option value="underwriter">underwriter</option>
+          <option value="auditor">auditor</option>
+          <option value="inspector">inspector</option>
+        </select>
+        <label>Credential Type &amp; Jurisdiction</label>
+        <div class="grid2">
+          <input id="mintType" placeholder="ROOFING / VERIFIED_BORROWER" />
+          <input id="mintJuris" placeholder="FL" value="FL" />
+        </div>
+        <button id="mintCredBtn">Mint Credential</button>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Phase 2 &amp; 3: Delegate Issuer / Gov Hook</h3>
+        <label>Delegate Org / Underwriter Address</label>
+        <input id="delAddr" placeholder="g1..." />
+        <label>Allowed Roles CSV &amp; Max Mints</label>
+        <div class="grid2">
+          <input id="delRoles" value="borrower" />
+          <input id="delMax" type="number" value="50" />
+        </div>
+        <button id="grantIssuerBtn">Grant Scoped Issuer Rights</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="card">
+    <strong>Transaction / RPC Output</strong>
+    <pre id="txOut">Ready.</pre>
+  </div>
+</main>
+<script>
+const CFG = {
+  rpc: "http://127.0.0.1:26657",
+  idoxPath: "gno.land/r/edwin/idox",
+  credsPath: "gno.land/r/edwin/idox_creds",
+  adminAddr: "g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5"
+};
+
+const TEMPLATES = [
+  {
+    id: "roof-rehab-v1",
+    title: "Residential Re-Roof Escrow",
+    category: "construction",
+    cred: "ROOFING",
+    milestones: [
+      { title: "Tear-Off & Decking", bps: 3000, rubric: "Geotagged shingle bundles + bare decking inspection" },
+      { title: "Dry-In & Flashing", bps: 3000, rubric: "Synthetic underlayment + valley/drip-edge flashing" },
+      { title: "Final Install & Sign-Off", bps: 4000, rubric: "Completed ridge vent + final inspection pass" }
+    ]
+  },
+  {
+    id: "dao-bounty-v1",
+    title: "Gno Realm & Testnet Bounty Escrow",
+    category: "onchain",
+    cred: "GNO_BUILDER",
+    milestones: [
+      { title: "Spec & Unit Tests Passing", bps: 4000, rubric: "gno test -v green + PR diff verified" },
+      { title: "Onyx / Localnet Deployment", bps: 6000, rubric: "Live realm deployed + Render() JSON verified" }
+    ]
+  }
+];
+
+let userAddr = "";
+const $ = (id) => document.getElementById(id);
+const logOut = (obj) => { $("txOut").textContent = typeof obj === "string" ? obj : JSON.stringify(obj, null, 2); };
+
+// Tab switching
+document.querySelectorAll(".tab").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".portal").forEach(p => p.style.display = "none");
+    btn.classList.add("active");
+    $("panel-" + btn.dataset.tab).style.display = "block";
+  };
+});
+
+// Populate template dropdown & live preview
+TEMPLATES.forEach(t => {
+  const opt = document.createElement("option");
+  opt.value = t.id;
+  opt.textContent = `${t.title} (${t.id})`;
+  $("tplSelect").appendChild(opt);
+});
+
+function updateContractPreview() {
+  const tpl = TEMPLATES.find(t => t.id === $("tplSelect").value) || TEMPLATES[0];
+  const total = parseInt($("varAmount").value || "0", 10);
+  const lines = tpl.milestones.map((m, i) => {
+    const amt = Math.floor((total * m.bps) / 10000);
+    return `  [${i}] ${m.title} — ${m.bps/100}% (${amt} ugnot) | Badge: ${tpl.cred}\n      Rubric: ${m.rubric}`;
+  }).join("\n");
+  $("contractPreview").textContent =
+`TEMPLATE: ${tpl.title} (${tpl.id})
+PROJECT : ${$("varTitle").value || tpl.title}
+CLIENT  : ${userAddr || "(connect Adena)"}
+VENDOR  : ${$("varContractor").value || "(enter contractor g1...)"}
+PARCEL  : ${$("varParcel").value || "N/A"}
+ESCROW  : ${total} ugnot
+AGREEMENT CID: ${$("varAgreementCID").value || "(auto-generated on deploy)"}
+
+LOCKED MILESTONE SCHEDULE:
+${lines}`;
+}
+["tplSelect","varTitle","varContractor","varAmount","varParcel","varAgreementCID"].forEach(id => {
+  $(id).addEventListener("input", updateContractPreview);
+});
+updateContractPreview();
+
+// 5 MB IPFS Cap Pre-Flight Validator + SHA-256 Hash
+$("proofFile").onchange = async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const maxBytes = 5 * 1024 * 1024;
+  if (file.size > maxBytes) {
+    $("fileCheckStatus").style.color = "#f87171";
+    $("fileCheckStatus").textContent = `Blocked: ${(file.size/1048576).toFixed(2)} MB exceeds 5.00 MB IPFS cap.`;
+    $("submitProofBtn").disabled = true;
+    return;
+  }
+  const buf = await file.arrayBuffer();
+  const hashBuf = await crypto.subtle.digest("SHA-256", buf);
+  const hex = Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2,"0")).join("");
+  $("fileCheckStatus").style.color = "#6ee7b7";
+  $("fileCheckStatus").textContent = `Valid (${(file.size/1024).toFixed(1)} KB) · SHA-256: ${hex.slice(0,16)}...`;
+  $("proofHashInput").value = "sha256:" + hex;
+  $("submitProofBtn").disabled = false;
+};
+
+// Connect Adena & query idox_creds badges
+$("connectBtn").onclick = async () => {
+  if (!window.adena) return alert("Adena wallet extension not detected. Serve over http://localhost.");
+  await window.adena.AddEstablish("iDOX Multi-Portal Hub");
+  const acct = await window.adena.GetAccount();
+  userAddr = acct?.data?.address || "";
+  updateContractPreview();
+  if (!userAddr) return;
+
+  const credsRender = await qrender(CFG.credsPath, "");
+  const badges = [];
+  if (userAddr === CFG.adminAddr) badges.push("ROOT_ADMIN");
+  ["borrower", "contractor", "underwriter", "auditor", "inspector"].forEach(role => {
+    if (credsRender.includes(userAddr) && credsRender.toLowerCase().includes(role)) badges.push(role);
+  });
+  $("badgeBar").innerHTML = badges.length
+    ? badges.map(b => `<span class="badge">${b}</span>`).join("")
+    : `<span class="badge warn">${userAddr.slice(0,10)}... (No active badge yet)</span>`;
+
+  ["borrower","contractor","funder","admin"].forEach(r => {
+    const unlocked = badges.includes("ROOT_ADMIN") || badges.includes(r) || (r === "funder" && badges.includes("underwriter"));
+    $("lock-" + r).textContent = unlocked ? "🔓 active" : "🔒 gated";
+  });
+};
+
+async function callContract(pkgPath, func, args, send = "") {
+  if (!window.adena || !userAddr) return alert("Connect Adena first.");
+  logOut("Waiting for Adena signature...");
+  const res = await window.adena.DoContract({
+    messages: [{ type: "/vm.m_call", value: { caller: userAddr, send, pkg_path: pkgPath, func, args: args.map(String) } }],
+    gasFee: 1000000, gasWanted: 10000000, memo: "iDOX Multi-Portal"
+  });
+  logOut(res);
+}
+
+$("deployVaultBtn").onclick = () => {
+  const amt = $("varAmount").value;
+  callContract(CFG.idoxPath, "CreateVaultFromTemplate", [
+    $("tplSelect").value, $("varTitle").value || "Untitled Vault", $("varContractor").value, amt, $("varAgreementCID").value || "QmDraftAgreement"
+  ], amt + "ugnot");
+};
+
+$("submitProofBtn").onclick = () => {
+  callContract(CFG.idoxPath, "SubmitProof", [$("proofVaultId").value, $("proofMilestoneIdx").value, $("proofHashInput").value]);
+};
+
+$("fundPoolBtn").onclick = () => {
+  const amt = $("poolAmtInput").value;
+  callContract(CFG.idoxPath, "FundDeFiPool", [$("poolIdInput").value, amt], amt + "ugnot");
+};
+
+$("mintCredBtn").onclick = () => {
+  callContract(CFG.credsPath, "MintCredential", [
+    $("mintOwner").value, $("mintRole").value, $("mintType").value, $("mintJuris").value, "432000", "QmDossier", "slug", "bio"
+  ]);
+};
+
+$("grantIssuerBtn").onclick = () => {
+  callContract(CFG.credsPath, "GrantIssuerRights", [
+    $("delAddr").value, $("delRoles").value, "FL", $("delMax").value, "432000", ""
+  ]);
+};
+
+async function qrender(pkgPath, renderPath) {
+  try {
+    const data = btoa(`${pkgPath}:${renderPath}`);
+    const r = await fetch(CFG.rpc, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "abci_query", params: { path: "vm/qrender", data } })
+    });
+    const j = await r.json();
+    const b64 = j?.result?.response?.ResponseBase?.Data || j?.result?.response?.Data || "";
+    return b64 ? atob(b64) : "";
+  } catch { return ""; }
+}
+
+$("refreshChainBtn").onclick = async () => {
+  const [pol, pend, tpls] = await Promise.all([
+    qrender(CFG.idoxPath, "json/policy"),
+    qrender(CFG.idoxPath, "json/pending"),
+    qrender(CFG.idoxPath, "json/templates")
+  ]);
+  $("chainStatusPre").textContent = `POLICY:\n${pol || "(offline)"}\n\nPENDING AUDITS:\n${pend || "[]"}\n\nTEMPLATES:\n${tpls || "[]"}`;
+};
+</script>
+</body>
+</html>
