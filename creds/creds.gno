@@ -71,7 +71,7 @@ func mintInternal(
 ) uint64 {
 	caller := cur.Previous().Address()
 	authorizeMint(caller, role, jurisdiction)
-	if !isAllowedRole(role) {
+	if !IsRoleAccepted(role) {
 		panic("invalid role: must be contractor, operator, inspector, auditor, underwriter, supplier, carrier, or borrower")
 	}
 	if credType == "" {
@@ -234,6 +234,12 @@ func hasActiveRoleCredential(owner address, requiredDomain string, requiredRole 
 }
 
 func Render(path string) string {
+	if path == "json/directory" {
+		return RenderDirectoryJSON()
+	}
+	if path == "json/issuance" {
+		return RenderIssuanceStatus()
+	}
 	out := "# Idox Soulbound Credential Registry (Multi-Vertical)\n\n"
 	if credentials.Size() == 0 {
 		return out + "_No credentials minted yet._\n"
