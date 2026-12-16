@@ -216,7 +216,7 @@
       <div class="flex flex-wrap items-center gap-2">
         <span id="banner-status-pill" class="px-2 py-0.5 rounded-full bg-forest text-parchment font-mono text-[10px] font-bold uppercase">gnoland-1 · LIVE</span>
         <span id="banner-message" class="text-charcoal">
-          Core <code class="font-mono font-semibold text-forest">idox</code> realm is live on Mainnet. All three realms (<code class="font-mono">idox</code>, <code class="font-mono">idox_creds</code>, <code class="font-mono">idox_rooms</code>) are deployed on Mainnet.
+          Core <code class="font-mono font-semibold text-forest">idox</code> realm is live on Mainnet. Full 5-realm stack (<code class="font-mono">idox</code>, <code class="font-mono">idox_creds</code>, <code class="font-mono">idox_rooms</code>, <code class="font-mono">idox_pools</code>, <code class="font-mono">idox_appraisal</code>) is deployed on Mainnet.
         </span>
       </div>
       <a
@@ -955,7 +955,9 @@
         gnowebBase: 'https://gno.land',
         realmPath: 'gno.land/r/g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne/idox',
         credsRealmPath: 'gno.land/r/g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne/idox_creds',
-        roomsRealmPath: 'gno.land/r/g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne/idox_rooms'
+        roomsRealmPath: 'gno.land/r/g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne/idox_rooms',
+        poolsRealmPath: 'gno.land/r/g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne/idox_pools',
+        appraisalRealmPath: 'gno.land/r/g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne/idox_appraisal'
       },
       onyx: {
         id: 'onyx',
@@ -1086,7 +1088,7 @@
 
       const msgEl = document.getElementById('banner-message');
       if (net.id === 'mainnet') {
-        msgEl.innerHTML = `Core <code class="font-mono font-semibold text-forest">idox</code> realm is <strong>${realmStatus}</strong> on Mainnet (<code class="font-mono">gnoland-1</code>). All three realms (<code class="font-mono">idox</code>, <code class="font-mono">idox_creds</code>, <code class="font-mono">idox_rooms</code>) are deployed on Mainnet.`;
+        msgEl.innerHTML = `Core <code class="font-mono font-semibold text-forest">idox</code> realm is <strong>${realmStatus}</strong> on Mainnet (<code class="font-mono">gnoland-1</code>). Full 5-realm stack (<code class="font-mono">idox</code>, <code class="font-mono">idox_creds</code>, <code class="font-mono">idox_rooms</code>, <code class="font-mono">idox_pools</code>, <code class="font-mono">idox_appraisal</code>) is deployed on Mainnet.`;
       } else {
         msgEl.innerHTML = `Connected to <strong>Onyx Testnet</strong> (<code class="font-mono">onyx-1</code>). Core <code class="font-mono font-semibold text-forest">idox</code>, <code class="font-mono">idox_creds</code>, and <code class="font-mono">idox_rooms_v3</code> are live for full end-to-end testing.`;
       }
@@ -1613,6 +1615,10 @@
         { name: 'idox (Core Escrow)', url: `${base}/idox` },
         { name: 'idox_creds (Soulbound)', url: `${base}/idox_creds` },
         { name: `${activeNet.id === 'mainnet' ? 'idox_rooms' : 'idox_rooms_v3'} (Boards)`, url: `${base}/${activeNet.id === 'mainnet' ? 'idox_rooms' : 'idox_rooms_v3'}` },
+        ...(activeNet.id === 'mainnet' ? [
+          { name: 'idox_pools (Credit Pools)', url: `${base}/idox_pools` },
+          { name: 'idox_appraisal (Asset Appraisal)', url: `${base}/idox_appraisal` },
+        ] : []),
         { name: 'idox_token_v2 ($IDOX)', url: `${base}/idox_token_v2` },
         { name: 'cov_token_v3 ($COV)', url: `${base}/cov_token_v3` }
       ];
