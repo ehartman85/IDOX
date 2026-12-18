@@ -2262,8 +2262,30 @@
   const ADDR_KEY = "idox_relay_addr";
   const SESS_KEY = "idox_relay_session";
 
-  function el(id) { return document.getElementById(id); }
-  function esc(s) { return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
+  const el = (id) => document.getElementById(id);
+  const esc = (s) => String(s || "").replace(/[&<>"']/g, (m) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+  const setStatus = (msg, err) => {
+    const b = el("rb-status");
+    if (!b) return;
+    b.textContent = msg;
+    b.className = err ? "text-xs text-red-700 font-medium" : "text-xs text-[#1D3C2E] font-medium";
+  };
+
+  function renderReplies(tid, replies, parentId = 0, depth = 0) {
+    const kids = (replies || []).filter((r) => (r.parent_id || 0) === parentId);
+    if (!kids.length) return "";
+    return kids.map((rp) => `
+      <div class="${depth ? "ml-4 pl-3 border-l-2 border-[#DCE5E0]" : ""} space-y-1.5 mt-2">
+        <div class="text-xs bg-white/80 rounded-lg px-3 py-2 border border-[#DCE5E0]/70">
+          <div class="flex items-center justify-between gap-2">
+            <strong class="text-[#14261E]">${esc(rp.handle)}</strong>
+            <button type="button" onclick="window.__idoxSetParent(${tid},${rp.id},'${esc(rp.handle)}')" class="text-[11px] text-[#1D3C2E] underline">Thread reply</button>
+          </div>
+          <p class="text-[#4A6356] mt-0.5">${esc(rp.body)}</p>
+        </div>
+        ${renderReplies(tid, replies, rp.id, depth + 1)}
+      </div>`).join("");
+  }
 
   async function loadMember() {
     const addr = (el("rb-addr")?.value || "").trim();
@@ -2286,13 +2308,15 @@
     try {
       const r = await fetch(`${RELAY}/api/boards?board=${encodeURIComponent(board)}`);
       const threads = (await r.json()).threads || [];
-      box.innerHTML = threads.length ? threads.map(t => `
+      box.innerHTML = threads.length ? threads.map((t) => `
         <div class="rounded-xl p-4 bg-[#F7FAF8] border border-[#DCE5E0] space-y-2">
           <div class="flex justify-between gap-2"><strong class="text-sm text-[#14261E]">#${t.id} ${esc(t.title)}</strong><span class="text-[11px] text-[#5B7266]">${esc(t.handle)}</span></div>
           <p class="text-xs text-[#14261E]">${esc(t.body)}</p>
           <div class="text-[11px] px-2.5 py-1.5 rounded-lg bg-[#E7F0EB] text-[#1D3C2E]"><strong>Memory:</strong> ${esc(t.summary)}</div>
-          <div class="space-y-1.5 pl-3 border-l-2 border-[#DCE5E0]">
-            ${(t.replies || []).map(rp => `<div class="text-xs"><strong class="text-[#14261E]">${esc(rp.handle)}:</strong> <span class="text-[#4A6356]">${esc(rp.body)}</span></div>`).join("")}
+          <div class="pl-3 border-l-2 border-[#1D3C2E]/30">${renderReplies(t.id, t.replies, 0, 0)}</div>
+          <div id="rb-target-${t.id}" class="hidden text-[11px] text-[#1D3C2E] flex items-center gap-2">
+            <span>Replying to <strong id="rb-target-lbl-${t.id}"></strong></span>
+            <button type="button" onclick="window.__idoxClearParent(${t.id})" class="underline">Reset to root</button>
           </div>
           <div class="flex gap-2 pt-1">
             <input id="rb-rep-${t.id}" placeholder="Write a zero-gas reply..." class="flex-1 px-3 py-1.5 rounded-lg bg-white border border-[#DCE5E0] text-xs" />
@@ -2302,15 +2326,31 @@
     } catch { box.innerHTML = '<div class="text-xs text-amber-800">Start idox-relay on :8092 to load zero-gas threads.</div>'; }
   }
 
+  window.__idoxSetParent = (tid, pid, handle) => {
+    const inp = el(`rb-rep-${tid}`);
+    if (!inp) return;
+    inp.dataset.parentId = String(pid);
+    el(`rb-target-${tid}`).classList.remove("hidden");
+    el(`rb-target-lbl-${tid}`).textContent = `@${handle} (#${pid})`;
+    inp.focus();
+  };
+  window.__idoxClearParent = (tid) => {
+    const inp = el(`rb-rep-${tid}`);
+    if (!inp) return;
+    delete inp.dataset.parentId;
+    el(`rb-target-${tid}`).classList.add("hidden");
+  };
   window.__idoxReply = async (threadId) => {
     const inp = el(`rb-rep-${threadId}`);
     const body = (inp?.value || "").trim();
     const author = (el("rb-addr")?.value || "").trim();
     const session_key = (el("rb-sess")?.value || "").trim();
-    if (!body || !author || !session_key) return alert("Enter wallet address and session key first.");
+    if (!body || !author || !session_key) return setStatus("Enter wallet, session key, and reply text.", true);
     localStorage.setItem(SESS_KEY, session_key);
-    const r = await fetch(`${RELAY}/api/reply`, { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ thread_id:threadId, author, session_key, body }) });
-    if (r.ok) { inp.value = ""; loadThreads(); } else { alert((await r.json()).error || "Reply failed"); }
+    const parent_id = Number(inp.dataset.parentId || 0);
+    const r = await fetch(`${RELAY}/api/reply`, { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ thread_id:threadId, parent_id, author, session_key, body }) });
+    if (r.ok) { inp.value = ""; window.__idoxClearParent(threadId); setStatus("Reply posted (0 gas).", false); loadThreads(); }
+    else { setStatus((await r.json()).error || "Reply failed", true); }
   };
 
   function mount() {
@@ -2337,17 +2377,22 @@
         <input id="rb-title" placeholder="New thread topic..." class="px-3 py-2 rounded-xl bg-[#F7FAF8] border border-[#DCE5E0]" />
         <input id="rb-body" placeholder="Start a conversation (0 gas)..." class="md:col-span-2 px-3 py-2 rounded-xl bg-[#F7FAF8] border border-[#DCE5E0]" />
       </div>
-      <button type="button" id="rb-create" class="px-4 py-2 rounded-xl bg-[#1D3C2E] text-white text-xs font-semibold">Start Thread</button>
+      <div class="flex flex-wrap items-center gap-3">
+        <button type="button" id="rb-create" class="px-4 py-2 rounded-xl bg-[#1D3C2E] text-white text-xs font-semibold">Start Thread</button>
+        <span id="rb-status" class="text-xs text-[#5B7266]"></span>
+      </div>
       <div id="rb-threads" class="space-y-3"></div>`;
     tab.prepend(panel);
     el("rb-addr").value = localStorage.getItem(ADDR_KEY) || "g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne";
     el("rb-sess").value = localStorage.getItem(SESS_KEY) || "session-init-v1";
     el("rb-load").onclick = () => { loadMember(); loadThreads(); };
-    el("rb-sync").onclick = async () => { const r = await fetch(`${RELAY}/api/sync`, {method:"POST"}); alert(JSON.stringify(await r.json())); loadMember(); };
+    el("rb-sync").onclick = async () => { const r = await fetch(`${RELAY}/api/sync`, {method:"POST"}); setStatus("Synced: " + JSON.stringify(await r.json()), false); loadMember(); };
     el("rb-create").onclick = async () => {
       const payload = { board:el("rb-board").value.trim()||"general", author:el("rb-addr").value.trim(), sessionKey:el("rb-sess").value.trim(), title:el("rb-title").value.trim(), body:el("rb-body").value.trim() };
+      if (!payload.title || !payload.body) return setStatus("Add both a thread topic and opening message.", true);
       const r = await fetch(`${RELAY}/api/threads`, { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload) });
-      if (r.ok) { el("rb-title").value = ""; el("rb-body").value = ""; loadThreads(); loadMember(); } else { alert((await r.json()).error || "Failed"); }
+      if (r.ok) { el("rb-title").value = ""; el("rb-body").value = ""; setStatus("Thread created (0 gas).", false); loadThreads(); loadMember(); }
+      else { setStatus((await r.json()).error || "Failed", true); }
     };
     loadMember(); loadThreads();
   }
