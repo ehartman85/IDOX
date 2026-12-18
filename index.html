@@ -2067,5 +2067,49 @@
 })();
 </script>
 <!-- IDOX-POOLS-UI-END -->
+<!-- IDOX-TICKER-FIX-START -->
+<script id="idox-ticker-fix">
+(function () {
+  let elGno, elOnyx, elAtone, elPhoton;
+  const byId = (ids) => ids.map(i => document.getElementById(i)).find(Boolean);
+  async function getHeight(url) {
+    const r = await fetch(url);
+    const j = await r.json();
+    const h = j?.result?.sync_info?.latest_block_height;
+    return h ? "#" + Number(h).toLocaleString() : null;
+  }
+  async function syncTicker() {
+    const [gno, onyx, atone] = await Promise.all([
+      getHeight("https://rpc.gno.land:443/status").catch(() => null),
+      getHeight("https://rpc.onyx.testnets.gno.land:443/status").catch(() => null),
+      getHeight("https://atomone-rpc.allinbits.com/status").catch(() => null)
+    ]);
+    if (elGno && gno) elGno.textContent = gno;
+    if (elOnyx && onyx) elOnyx.textContent = onyx;
+    if (elAtone && atone) elAtone.textContent = atone;
+    if (elPhoton) {
+      fetch("https://atomone-api.allinbits.com/atomone/photon/v1/conversion_rate")
+        .then(r => r.json())
+        .then(j => { if (j?.conversion_rate) elPhoton.textContent = Number(j.conversion_rate).toFixed(4) + " PHOTON / ATONE"; })
+        .catch(() => {});
+    }
+  }
+  function boot() {
+    const bar = document.querySelector(".pulse-ticker, [aria-label*='Ticker']") || document.body.firstElementChild;
+    const fb = bar ? [...bar.querySelectorAll("span")].filter(s => /syncing/i.test(s.textContent) && !s.children.length) : [];
+    elGno = byId(["tk-gno-main", "ticker-gno-main", "gno-main-height"]) || fb[0];
+    elOnyx = byId(["tk-gno-onyx", "ticker-gno-onyx", "onyx-height"]) || fb[1];
+    elAtone = byId(["tk-atone", "ticker-atone", "atone-height"]) || fb[2];
+    elPhoton = byId(["tk-photon", "ticker-photon", "photon-rate"]);
+    document.querySelectorAll("span").forEach(s => {
+      if (s.textContent.trim() === "6 MAINNET PACKAGES LIVE") s.textContent = "9 MAINNET PACKAGES LIVE";
+    });
+    syncTicker();
+    setInterval(syncTicker, 15000);
+  }
+  document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", boot) : boot();
+})();
+</script>
+<!-- IDOX-TICKER-FIX-END -->
 </body>
 </html>
