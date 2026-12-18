@@ -1766,5 +1766,153 @@
       setInterval(refreshPulseTicker, 15000);
     });
   </script>
+<!-- IDOX-PARAM-UX-START -->
+<script id="idox-param-ux">
+(function () {
+  const PRESETS = [
+    "gc_license", "MASTER_ELEC", "electrical_master", "plumbing_master",
+    "hvac_master", "inspector_building", "dot_carrier", "nabcep_solar",
+    "trade_exporter", "cpa_auditor", "dao_reviewer"
+  ];
+  const HELP = {
+    "cv-contractor": "Contractor/operator g1... address that submits proofs and receives payouts.",
+    "cv-titles": "Milestone names (comma/pipe). Must match Badges and Allocations count.",
+    "cv-badges": "Exact credential IDs required per milestone (case-sensitive). Blank = no badge.",
+    "cv-allocs": "Payout per milestone in ugnot (1 GNOT = 1,000,000 ugnot).",
+    "cv-send": "Total ugnot locked upfront. Must equal the allocation sum."
+  };
+  Object.assign(HELP, {
+    "mc-owner": "Recipient g1... address (Soulbound, non-transferable).",
+    "mc-domain": "Industry vertical scope (fixed 6-domain list enforced on-chain).",
+    "mc-role": "Protocol role (strict 8-role allowlist; unlisted roles revert).",
+    "mc-type": "Exact-match license/badge key checked by vaults and rooms.",
+    "mc-jur": "Region or authority code (e.g., FL, US-FL-ALACHUA, GLOBAL)."
+  });
+  const fmtGnot = (u) => {
+    const n = Number(u);
+    return Number.isFinite(n) && n >= 0 ? (n / 1e6).toLocaleString(undefined, { maximumFractionDigits: 6 }) + " GNOT" : null;
+  };
+  const fmtBlocks = (b) => {
+    const n = Number(b);
+    if (!Number.isFinite(n) || n < 0) return null;
+    if (n === 0) return "0 blocks (no delay/expiry)";
+    const s = n * 2;
+    if (s < 120) return `≈ ${s} sec`;
+    if (s < 7200) return `≈ ${(s / 60).toFixed(1)} min`;
+    if (s < 172800) return `≈ ${(s / 3600).toFixed(1)} hrs`;
+    return `≈ ${(s / 86400).toFixed(1)} days`;
+  };
+  function addHelper(el, txt) {
+    if (!el || el.parentElement.querySelector(".idox-param-help")) return;
+    const p = document.createElement("p");
+    p.className = "idox-param-help text-[11px] text-olive mt-1 leading-snug";
+    p.textContent = txt;
+    el.insertAdjacentElement("afterend", p);
+  }
+  function checkDeposit() {
+    const a = document.getElementById("cv-allocs"), s = document.getElementById("cv-send");
+    if (!a || !s) return;
+    const sum = (a.value || "").split(/[,|]/).map(x => Number(x.trim())).filter(Number.isFinite).reduce((x, y) => x + y, 0);
+    const sent = Number((s.value || "").trim().replace(/ugnot$/i, ""));
+    const c = s.parentElement.querySelector(".idox-unit-conv");
+    if (!c || !sum || !Number.isFinite(sent)) return;
+    const ok = sent === sum;
+    c.textContent = ok ? `✓ = ${fmtGnot(sent)} (matches sum)` : `⚠ Mismatch: ${fmtGnot(sent)} sent vs ${fmtGnot(sum)} (${sum}ugnot)`;
+    c.classList.toggle("text-forest", ok);
+    c.classList.toggle("text-amber-700", !ok);
+  }
+  function addConv(el, mode) {
+    if (!el || el.parentElement.querySelector(".idox-unit-conv")) return;
+    const b = document.createElement("div");
+    b.className = "idox-unit-conv font-mono text-[11px] text-forest font-semibold mt-1";
+    (el.parentElement.querySelector(".idox-param-help") || el).insertAdjacentElement("afterend", b);
+    const upd = () => {
+      const raw = (el.value || "").trim();
+      if (!raw) { b.textContent = ""; return; }
+      if (mode === "ugnot-csv") {
+        const nums = raw.split(/[,|]/).map(x => Number(x.trim().replace(/ugnot$/i, "")));
+        if (nums.some(n => !Number.isFinite(n) || n <= 0)) { b.textContent = "Positive ugnot integers only"; return; }
+        b.textContent = `= ${nums.map(fmtGnot).join(" + ")} (Total: ${fmtGnot(nums.reduce((x, y) => x + y, 0))})`;
+        checkDeposit();
+      } else if (mode === "ugnot") {
+        const g = fmtGnot(raw.replace(/ugnot$/i, ""));
+        b.textContent = g ? `= ${g}` : "";
+        if (el.id === "cv-send") checkDeposit();
+      } else if (mode === "blocks") {
+        const t = fmtBlocks(raw);
+        b.textContent = t ? `= ${t} (~2s/block)` : "";
+      } else if (mode === "bps") {
+        const n = Number(raw);
+        b.textContent = Number.isFinite(n) ? `= ${(n / 100).toFixed(2)}%` : "";
+      }
+    };
+    el.addEventListener("input", upd); upd();
+  }
+  function setupCustomWarn() {
+    const inp = document.getElementById("mc-type");
+    if (!inp) return;
+    let sel = document.getElementById("mc-type-preset");
+    if (!sel) {
+      sel = document.createElement("select");
+      sel.id = "mc-type-preset";
+      sel.className = "w-full px-3 py-2 mb-1.5 rounded-xl bg-parchment border border-sand font-mono text-charcoal text-xs";
+      [...PRESETS, "__custom__"].forEach(v => {
+        const o = document.createElement("option");
+        o.value = v; o.textContent = v === "__custom__" ? "Custom credType..." : v;
+        sel.appendChild(o);
+      });
+      inp.insertAdjacentElement("beforebegin", sel);
+      sel.value = PRESETS.includes(inp.value.trim()) ? inp.value.trim() : "__custom__";
+    }
+    let w = document.getElementById("mc-custom-warning");
+    if (!w) {
+      w = document.createElement("div");
+      w.id = "mc-custom-warning";
+      w.className = "hidden mt-1.5 p-2.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-[11px]";
+      w.innerHTML = '<strong>Custom Exact-Match Key:</strong> Vaults and rooms must match this exact spelling and capitalization.';
+      (inp.parentElement.querySelector(".idox-param-help") || inp).insertAdjacentElement("afterend", w);
+    }
+    const sync = () => w.classList.toggle("hidden", PRESETS.includes(inp.value.trim()) && sel.value !== "__custom__");
+    sel.addEventListener("change", () => {
+      if (sel.value === "__custom__") { w.classList.remove("hidden"); inp.focus(); }
+      else { inp.value = sel.value; w.classList.add("hidden"); inp.dispatchEvent(new Event("input", { bubbles: true })); }
+    });
+    inp.addEventListener("input", () => { sel.value = PRESETS.includes(inp.value.trim()) ? inp.value.trim() : "__custom__"; sync(); });
+    sync();
+  }
+  function setupSummary() {
+    const ct = document.getElementById("mc-type");
+    if (!ct || !ct.form || ct.form.querySelector("#mc-plain-summary")) return;
+    const box = document.createElement("div");
+    box.id = "mc-plain-summary";
+    box.className = "sm:col-span-2 p-3 rounded-xl bg-sandsoft/70 border border-sand text-xs text-charcoal";
+    const btn = ct.form.querySelector('button[type="submit"]');
+    (btn ? btn.parentElement : ct.form).insertBefore(box, btn || null);
+    const draw = () => {
+      const o = (document.getElementById("mc-owner")?.value || "").trim();
+      const sO = o.length > 14 ? o.slice(0, 8) + "..." + o.slice(-4) : o || "recipient";
+      const v = (ct.value || "").trim() || "(unset)";
+      const tag = PRESETS.includes(v) ? "Preset" : "Custom Exact-Match";
+      box.innerHTML = `<strong>Summary:</strong> Mints Soulbound <strong>${v}</strong> (${tag}) for <code class="font-mono">${sO}</code> as <strong>${document.getElementById("mc-role")?.value || "contractor"}</strong> in <strong>${document.getElementById("mc-domain")?.value || "universal"}</strong> (${(document.getElementById("mc-jur")?.value || "GLOBAL").trim()}).`;
+    };
+    ct.form.addEventListener("input", draw); ct.form.addEventListener("change", draw); draw();
+  }
+  function init() {
+    Object.entries(HELP).forEach(([id, txt]) => addHelper(document.getElementById(id), txt));
+    addConv(document.getElementById("cv-allocs"), "ugnot-csv");
+    addConv(document.getElementById("cv-send"), "ugnot");
+    document.querySelectorAll("input").forEach(i => {
+      if (i.id === "cv-allocs" || i.id === "cv-send") return;
+      const m = ((i.id || "") + " " + (i.placeholder || "") + " " + (i.previousElementSibling?.textContent || "")).toLowerCase();
+      if (m.includes("ugnot") || m.includes("maxsingle") || m.includes("dailylimit")) addConv(i, "ugnot");
+      else if (m.includes("block") || m.includes("cooldown")) addConv(i, "blocks");
+      else if (m.includes("bps") || m.includes("retainage") || m.includes("contingency")) addConv(i, "bps");
+    });
+    setupCustomWarn(); setupSummary();
+  }
+  document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", init) : init();
+})();
+</script>
+<!-- IDOX-PARAM-UX-END -->
 </body>
 </html>
