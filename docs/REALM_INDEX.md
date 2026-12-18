@@ -14,7 +14,7 @@ Single source of truth for every IDOX package and realm across `gnoland-1` (Main
 | **`p/.../rooms` + `r/.../idox_rooms`** | Public discussion boards & encrypted private rooms | **LIVE** | **LIVE** (`v3`) | All 4 portals | [`realms/idox_rooms.md`](realms/idox_rooms.md) |
 | **`r/.../idox_pools`** | Multi-tranche credit facilities, 3-of-3 drafts & change orders | **LIVE** | Staged | `launchpad.idox.studio` / `idox.studio` | [`realms/idox_pools.md`](realms/idox_pools.md) |
 | **`r/.../idox_appraisal`** | Permanent property & asset work history ledger | **LIVE** | Staged | `idox.studio` (pending UI card) | [`realms/idox_appraisal.md`](realms/idox_appraisal.md) |
-| **`p/.../dao` + `p/.../guard` + `r/.../dao_station`** | Community proposals, voting & treasury safety caps | `p/dao`, `p/guard` **LIVE** · `r/dao_station` **GPAS** | Local `gnodev` | `dao.idox.studio` | [`realms/dao_station.md`](realms/dao_station.md) |
+| **`p/.../dao` + `p/.../guard` + `r/.../dao_station`** | Community proposals, voting & treasury safety caps | **LIVE** (`p/dao`, `p/guard`, `r/dao_station`) | Local `gnodev` | `dao.idox.studio` | [`realms/dao_station.md`](realms/dao_station.md) |
 | **`r/.../multisig` + `r/.../dao_boards`** | On-demand shared wallets & open DAO boards | Local `gnodev` | Local `gnodev` | `dao.idox.studio` | [`realms/dao_station.md`](realms/dao_station.md) |
 | **`r/.../idox_token` + `r/.../cov_token`** | `$IDOX` (100M) utility & `$COV` (7M) decaying burn-to-mint | Deferred | **LIVE** (`v2`/`v3`) | Static calculator only | [`realms/tokens.md`](realms/tokens.md) |
 

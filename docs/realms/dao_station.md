@@ -3,7 +3,7 @@
 - **On-Chain Paths (`gnoland-1` Mainnet):**
   - `gno.land/p/g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne/dao` (`LIVE` — block 2339947)
   - `gno.land/p/g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne/guard` (`LIVE` — block 2339950)
-  - `gno.land/r/g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne/dao_station` (`PENDING GPAS` — block 2348425)
+  - `gno.land/r/g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne/dao_station` (`LIVE` — gnoland-1 Mainnet)
   - Local Workspace Extras: `r/.../multisig` & `r/.../dao_boards` (`gnodev` tested)
 - **Owner Portal:** `dao.idox.studio` (`~/idox-dao-station/web/index.html`)
 
@@ -17,7 +17,7 @@
 - **AI Assistant Bridge (`idox-mcp`):** 11-tool MCP server (`idox_list_proposals`, `idox_get_proposal`, `idox_build_proposal_tx`, `idox_build_vote_tx`, `idox_get_dao_guard` + 6 core IDOX tools) paired with the plain-English signer tab.
 
 ## 3. Remaining Work (Strict Checklist)
-- [ ] **Watch GPAS Activation for `r/dao_station`:** Flip `dao.idox.studio` from GPAS banner to live once enabled on `gnoland-1`.
+- [x] **Watch GPAS Activation for `r/dao_station`:** Flip `dao.idox.studio` from GPAS banner to live once enabled on `gnoland-1`.
 - [ ] **Deploy `r/multisig` & `r/dao_boards` to `gnoland-1`:** When ready to move Shared Wallets and open DAO forums from `gnodev` to mainnet.
 - [ ] **Wire `dao.idox.studio` Custom Domain:** Confirm GitHub Pages CNAME (`dao.idox.studio`) is live alongside `grants` and `launchpad`.
 
