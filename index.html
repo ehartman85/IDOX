@@ -1914,89 +1914,6 @@
 })();
 </script>
 <!-- IDOX-PARAM-UX-END -->
-<!-- IDOX-ECO-SYNC-START -->
-<script id="idox-eco-sync">
-(function () {
-  const ADDR = "g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne";
-  const RPC = "https://rpc.gno.land:443";
-  async function qAbci(path, arg) {
-    const r = await fetch(RPC, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "abci_query", params: { path, data: btoa(arg) } })
-    });
-    const d = (await r.json())?.result?.response?.ResponseBase?.Data;
-    return d ? atob(d) : "";
-  }
-  function addDaoNav() {
-    const lp = document.querySelector('a[href="https://launchpad.idox.studio"]');
-    if (!lp || document.querySelector('a[href="https://dao.idox.studio"]')) return;
-    const a = document.createElement("a");
-    a.href = "https://dao.idox.studio";
-    a.className = lp.className;
-    a.textContent = "DAO Station";
-    lp.insertAdjacentElement("afterend", a);
-  }
-  function mountPanel() {
-    if (document.getElementById("idox-eco-panel")) return;
-    const sec = document.createElement("section");
-    sec.id = "idox-eco-panel";
-    sec.className = "max-w-7xl mx-auto px-4 sm:px-6 pb-8";
-    sec.innerHTML = `
-      <div class="ivory-card rounded-2xl p-5 border border-sand space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 class="text-base font-bold text-charcoal">Live Mainnet Ecosystem Realms (gnoland-1)</h2>
-            <p class="text-xs text-olive">Direct ABCI telemetry for idox_pools, idox_appraisal &amp; dao_station</p>
-          </div>
-          <button id="eco-refresh" class="px-3 py-1.5 rounded-lg bg-parchment border border-sand font-mono text-xs font-semibold text-charcoal">↻ Refresh</button>
-        </div>
-        <div id="eco-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs"></div>
-      </div>`;
-    const target = document.querySelector("footer") || document.body;
-    target.parentElement ? target.insertAdjacentElement("beforebegin", sec) : document.body.appendChild(sec);
-    document.getElementById("eco-refresh").onclick = loadRealms;
-  }
-  function card(title, badge, ok, body, url) {
-    const cls = ok ? "bg-forest-soft text-forest" : "bg-amber-100 text-amber-900";
-    return `<div class="rounded-xl p-4 bg-parchment border border-sand flex flex-col justify-between gap-2">
-      <div>
-        <div class="flex items-center justify-between gap-2 mb-2">
-          <span class="font-mono font-bold text-charcoal">${title}</span>
-          <span class="px-2 py-0.5 rounded-full font-mono text-[10px] font-bold ${cls}">${badge}</span>
-        </div>
-        <pre class="font-mono text-[11px] text-olive whitespace-pre-wrap break-words max-h-40 overflow-y-auto">${body}</pre>
-      </div>
-      <a href="${url}" target="_blank" class="font-mono text-[11px] text-forest underline">Open on Gnoweb →</a>
-    </div>`;
-  }
-  async function loadRealms() {
-    const g = document.getElementById("eco-grid");
-    if (!g) return;
-    g.innerHTML = '<div class="font-mono text-olive">Querying gnoland-1...</div>';
-    const base = `gno.land/r/${ADDR}`, web = `https://gno.land/r/${ADDR}`;
-    const [pools, appr, daoMeta] = await Promise.all([
-      qAbci("vm/qrender", `${base}/idox_pools:`).catch(() => "Query error"),
-      qAbci("vm/qrender", `${base}/idox_appraisal:`).catch(() => "Query error"),
-      qAbci("vm/qpkgmeta_json", `${base}/dao_station`).catch(() => "{}")
-    ]);
-    let daoSt = "PENDING", daoLive = false, daoBody = "Waiting for GPAS approval...";
-    try {
-      const m = JSON.parse(daoMeta || "{}");
-      daoSt = (m.status || "pending").toUpperCase();
-      daoLive = m.status === "live";
-      daoBody = daoLive ? (await qAbci("vm/qrender", `${base}/dao_station:json/guard`) || "Live") : (m.reason || daoBody);
-    } catch {}
-    g.innerHTML =
-      card("idox_pools", "LIVE", true, pools.trim(), `${web}/idox_pools`) +
-      card("idox_appraisal", "LIVE", true, appr.trim(), `${web}/idox_appraisal`) +
-      card("dao_station", daoSt, daoLive, daoBody.trim(), `${web}/dao_station`);
-  }
-  const boot = () => { addDaoNav(); mountPanel(); loadRealms(); };
-  document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", boot) : boot();
-})();
-</script>
-<!-- IDOX-ECO-SYNC-END -->
 <!-- IDOX-ARCH-FIX-START -->
 <script id="idox-arch-fix">
 (function () {
@@ -2067,5 +1984,88 @@
 })();
 </script>
 <!-- IDOX-ARCH-FIX-END -->
+<!-- IDOX-POOLS-UI-START -->
+<script id="idox-pools-ui">
+(function () {
+  const ADDR = "g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne";
+  const RPC = "https://rpc.gno.land:443";
+  const PKG = "gno.land/r/" + ADDR + "/idox_pools";
+  const clean = (s) => (s || "").replace(/[*`]/g, "").trim();
+  async function fetchPoolsMd() {
+    const r = await fetch(RPC, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "abci_query", params: { path: "vm/qrender", data: btoa(PKG + ":") } })
+    });
+    const d = (await r.json())?.result?.response?.ResponseBase?.Data;
+    return d ? atob(d) : "";
+  }
+  function parseRows(md) {
+    return md.split("\n").filter(l => l.startsWith("| [#")).map(line => {
+      const c = line.split("|").map(x => x.trim());
+      const m = (c[1] || "").match(/\[#(\d+)\s+([^\]]+)\]/);
+      const nums = (c[7] || "").match(/(\d+)\s*\/\s*(\d+)/);
+      const seeded = nums ? Number(nums[1]) / 1e6 : 0;
+      const target = nums ? Number(nums[2]) / 1e6 : 0;
+      return {
+        id: m ? m[1] : "1", title: m ? m[2] : clean(c[1]),
+        cls: clean(c[2]), asset: clean(c[3]), status: clean(c[4]),
+        op: clean(c[5]), apr: clean(c[6]), risk: clean(c[8]),
+        seeded, target, pct: target ? Math.min(100, Math.round((seeded / target) * 100)) : 0
+      };
+    });
+  }
+  function cardHtml(p) {
+    const url = "https://gno.land/r/" + ADDR + "/idox_pools:pool/" + p.id;
+    const shortOp = p.op.length > 14 ? p.op.slice(0, 8) + "..." + p.op.slice(-4) : p.op;
+    return `<div class="rounded-2xl p-4 bg-parchment border border-sand space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-mono text-[11px] font-bold text-forest">#${p.id}</span>
+            <h3 class="text-sm font-bold text-charcoal">${p.title}</h3>
+          </div>
+          <p class="font-mono text-[11px] text-olive mt-0.5">${p.cls} · ${p.asset} · Operator: ${shortOp}</p>
+        </div>
+        <div class="flex items-center gap-1.5 font-mono text-[10px] font-bold">
+          <span class="px-2 py-0.5 rounded-full bg-forest-soft text-forest">${p.status}</span>
+          <span class="px-2 py-0.5 rounded-full bg-sandsoft text-charcoal">Risk ${p.risk}</span>
+        </div>
+      </div>`;
+  }
+  function cardFooter(p) {
+    const url = "https://gno.land/r/" + ADDR + "/idox_pools:pool/" + p.id;
+    return `<div class="grid grid-cols-2 gap-3 text-xs pt-1">
+        <div class="p-2.5 rounded-xl bg-ivory border border-sand"><span class="text-olive block text-[10px]">Senior / Junior APR</span><strong class="font-mono text-charcoal">${p.apr}</strong></div>
+        <div class="p-2.5 rounded-xl bg-ivory border border-sand"><span class="text-olive block text-[10px]">Seeded / Target</span><strong class="font-mono text-charcoal">${p.seeded} / ${p.target} GNOT</strong></div>
+      </div>
+      <div class="w-full h-2 rounded-full bg-sandsoft overflow-hidden"><div class="h-full bg-forest" style="width:${p.pct}%"></div></div>
+      <div class="flex justify-between items-center font-mono text-[11px]">
+        <span class="text-olive">${p.pct}% funded on gnoland-1</span>
+        <a href="${url}" target="_blank" class="text-forest font-semibold underline">Inspect Pool on Gnoweb ↗</a>
+      </div></div>`;
+  }
+  async function loadPools() {
+    const tab = document.getElementById("tab-defi");
+    if (!tab) return;
+    let wrap = document.getElementById("live-idox-pools");
+    if (!wrap) {
+      wrap = document.createElement("div");
+      wrap.id = "live-idox-pools";
+      wrap.className = "ivory-card rounded-2xl p-5 border-t-4 border-t-forest space-y-4";
+      wrap.innerHTML = `<div class="flex items-center justify-between gap-2"><div><h2 class="text-base font-bold text-charcoal">Live Mainnet Credit Facilities (idox_pools)</h2><p class="text-xs text-olive">Tranched RWA &amp; multi-vertical pools live on gnoland-1</p></div><button id="reload-pools" class="px-3 py-1 rounded-lg bg-parchment border border-sand font-mono text-xs font-semibold">↻ Refresh</button></div><div id="live-pools-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>`;
+      tab.prepend(wrap);
+      document.getElementById("reload-pools").onclick = loadPools;
+    }
+    const list = document.getElementById("live-pools-list");
+    list.innerHTML = '<div class="font-mono text-xs text-olive">Loading idox_pools from gnoland-1...</div>';
+    try {
+      const rows = parseRows(await fetchPoolsMd());
+      list.innerHTML = rows.length ? rows.map(p => cardHtml(p) + cardFooter(p)).join("") : '<div class="text-xs text-olive">No active pools found.</div>';
+    } catch { list.innerHTML = '<div class="text-xs text-amber-800">Could not reach rpc.gno.land</div>'; }
+  }
+  document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", loadPools) : loadPools();
+})();
+</script>
+<!-- IDOX-POOLS-UI-END -->
 </body>
 </html>
