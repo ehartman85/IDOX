@@ -7,8 +7,8 @@ Single source of truth for every IDOX package and realm across `gnoland-1` (Main
 
 | Realm / Package | Plain-English Role | Mainnet (`gnoland-1`) | Testnet (`onyx-1`) | Frontend Portal | Realm Doc |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`r/.../idox`** | Milestone escrow vaults, AI safety caps & DeFi-Lite credit pools | **LIVE** | **LIVE** (`idox_v2`) | `idox.studio`, `grants`, `launchpad` | [`realms/idox.md`](realms/idox.md) |
-| **`r/.../idox_creds`** | Non-transferable verified role & license badges | **LIVE** | **LIVE** | `idox.studio` (read-gated everywhere) | [`realms/idox_creds.md`](realms/idox_creds.md) |
+| **`r/.../idox`** | Protected project accounts, built-in safety rules & shared funding pools | **LIVE** | **LIVE** (`idox_v2`) | `idox.studio`, `grants`, `launchpad` | [`realms/idox.md`](realms/idox.md) |
+| **`r/.../idox_creds`** | Verified role & license badges (non-transferable) | **LIVE** | **LIVE** | `idox.studio` (read-gated everywhere) | [`realms/idox_creds.md`](realms/idox_creds.md) |
 | **`p/.../rooms` + `r/.../idox_rooms`** | Public discussion boards & encrypted private rooms | **LIVE** | **LIVE** (`v3`) | All 4 portals | [`realms/idox_rooms.md`](realms/idox_rooms.md) |
 | **`r/.../idox_pools`** | Multi-tranche credit facilities, 3-of-3 drafts & change orders | **LIVE** | Staged | `launchpad.idox.studio` / `idox.studio` | [`realms/idox_pools.md`](realms/idox_pools.md) |
 | **`r/.../idox_appraisal`** | Permanent property & asset work history ledger | **LIVE** | Staged | `idox.studio` (pending UI card) | [`realms/idox_appraisal.md`](realms/idox_appraisal.md) |
