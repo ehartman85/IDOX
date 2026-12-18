@@ -2111,5 +2111,70 @@
 })();
 </script>
 <!-- IDOX-TICKER-FIX-END -->
+<!-- IDOX-TOKENOMICS-UI-START -->
+<script id="idox-tokenomics-ui">
+(function () {
+  const IDOX_ROWS = [
+    ["Builder & Operator Milestone Rewards", "25%", "25,000,000"],
+    ["GnoSwap Liquidity & LP Incentives", "20%", "20,000,000"],
+    ["GovDAO Treasury & Protocol Ops", "20%", "20,000,000"],
+    ["Dev Team (10% cliff+linear, 5% milestones)", "15%", "15,000,000"],
+    ["LP-Gated Community Airdrop", "10%", "10,000,000"],
+    ["Multi-Vertical Growth & Security Reserve", "10%", "10,000,000"]
+  ];
+  const COV_ROWS = [
+    ["$GNS Stakers", "33%", "Ecosystem alignment"],
+    ["IDOX Treasury", "32%", "Protocol reserves & ops"],
+    ["$IDOX Holders (O(1) accumulator)", "25%", "Pro-rata streaming yield"],
+    ["$ATONE Burn Initiator", "10%", "Direct burn rebate"]
+  ];
+  function rowHtml(rows) {
+    return rows.map(([k, p, d]) =>
+      `<div class="flex items-center justify-between gap-2 py-1 border-b border-sand/60 last:border-0">
+        <span class="text-charcoal">${k}</span>
+        <span class="font-mono font-bold text-forest shrink-0">${p} <span class="text-olive font-normal">(${d})</span></span>
+      </div>`
+    ).join("");
+  }
+  function cardMarkup() {
+    return `<div class="flex flex-wrap items-center justify-between gap-2">
+      <div><h2 class="text-base font-bold text-charcoal">Dual-Token Architecture ($IDOX &amp; $COV)</h2>
+      <p class="text-xs text-olive">Synced to finalized 100M $IDOX &amp; 7M $COV (4-way burn split) parameters</p></div>
+      <span class="px-2.5 py-1 rounded-full bg-forest-soft text-forest font-mono text-[10px] font-bold">v2 TOKENOMICS</span>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+      <div class="rounded-xl p-4 bg-parchment border border-sand space-y-2">
+        <div class="flex justify-between items-center"><strong class="text-sm text-charcoal">$IDOX — Protocol Fuel</strong><span class="font-mono font-bold text-forest">100,000,000 Cap</span></div>
+        <p class="text-[11px] text-olive">Deflationary via Burn · Bond to cut retainage 10% → 2% · Burn for up to 50 bps fee rebate &amp; x402 lookups.</p>
+        <div class="pt-1">${rowHtml(IDOX_ROWS)}</div>
+      </div>
+      <div class="rounded-xl p-4 bg-parchment border border-sand space-y-2">
+        <div class="flex justify-between items-center"><strong class="text-sm text-charcoal">$COV — Covenant</strong><span class="font-mono font-bold text-forest">7,000,000 Cap (BTC/3)</span></div>
+        <p class="text-[11px] text-olive">Asymptotic decaying curve (QuoteBurnCov) · 1/1/3 COV genesis drop + 15-day ≥100 PHOTON half-claim.</p>
+        <div class="pt-1">${rowHtml(COV_ROWS)}</div>
+      </div>
+    </div>`;
+  }
+  function mountTokenomics() {
+    const tab = document.getElementById("tab-defi");
+    if (!tab) return;
+    tab.querySelectorAll(":scope > div").forEach(el => {
+      if (el.id === "live-idox-pools" || el.id === "idox-v2-tokenomics") return;
+      if (/66\.6|7,000,000\s*IDOX|2\/3.*IDOX/i.test(el.textContent || "")) el.classList.add("hidden");
+    });
+    let box = document.getElementById("idox-v2-tokenomics");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "idox-v2-tokenomics";
+      box.className = "ivory-card rounded-2xl p-5 border-t-4 border-t-forest space-y-4";
+      const pools = document.getElementById("live-idox-pools");
+      pools ? pools.insertAdjacentElement("afterend", box) : tab.appendChild(box);
+    }
+    box.innerHTML = cardMarkup();
+  }
+  document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", mountTokenomics) : mountTokenomics();
+})();
+</script>
+<!-- IDOX-TOKENOMICS-UI-END -->
 </body>
 </html>
