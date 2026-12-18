@@ -3,6 +3,8 @@
 Single source of truth for every IDOX package and realm across `gnoland-1` (Mainnet) and `onyx-1` (Testnet).
 **Rule:** Before adding a new feature to any realm or frontend, check its **Scope Lock** section so we finish and polish what is live instead of overbuilding.
 
+> **Language Standard:** See [`GLOSSARY.md`](GLOSSARY.md) for the User-Facing vs. Developer Backend term map.
+
 ## Live & Staged Realms
 
 | Realm / Package | Plain-English Role | Mainnet (`gnoland-1`) | Testnet (`onyx-1`) | Frontend Portal | Realm Doc |
