@@ -117,7 +117,7 @@
   <!-- STICKY HEADER BAR                                                     -->
   <!-- ===================================================================== -->
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#E2E8E4]">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap xl:flex-nowrap items-center justify-between gap-2">
 
       <!-- 1. Brand Mark (Sri Yantra SVG) + Cross-Portal Nav -->
       <div class="flex items-center gap-4 shrink-0">
@@ -144,18 +144,18 @@
               <span class="text-lg font-bold tracking-tight text-[#14261E] leading-none">IDOX Hub</span>
               <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#F1F5F3] text-[#4A6356] border border-[#DCE5E0]">idox.studio</span>
             </div>
-            <div class="text-[11px] text-[#5B7266] hidden sm:block mt-0.5">AI-Guarded RWA Escrow &amp; Verifiable Credentials</div>
+            <div class="text-[11px] text-[#5B7266] hidden sm:block mt-0.5">RWA Escrow &amp; Credentials</div>
           </div>
         </div>
 
         <span class="hidden md:inline-block h-6 w-px bg-[#DCE5E0]" aria-hidden="true"></span>
 
         <!-- Cross-Portal Navigation (matches launchpad.idox.studio) -->
-        <nav class="flex items-center gap-1 text-xs font-semibold" aria-label="Idox Portals">
-          <a href="https://idox.studio" class="px-3 py-1.5 rounded-lg bg-[#E7F0EB] text-[#1D3C2E] border border-[#1D3C2E]/20">Hub</a>
-          <a href="https://grants.idox.studio" class="px-3 py-1.5 rounded-lg text-[#4A6356] hover:text-[#14261E] hover:bg-[#F1F5F3] transition-colors">Grants</a>
-          <a href="https://launchpad.idox.studio" class="px-3 py-1.5 rounded-lg text-[#4A6356] hover:text-[#14261E] hover:bg-[#F1F5F3] transition-colors">Launchpad</a>
-          <a href="https://dao.idox.studio" class="px-3 py-1.5 rounded-lg bg-[#E7F0EB] text-[#1D3C2E] border border-[#1D3C2E]/20">DAO Station</a>
+        <nav class="flex items-center gap-1 text-xs font-semibold shrink-0" aria-label="Idox Portals">
+          <a href="https://idox.studio" class="px-3 py-1.5 rounded-lg bg-[#E7F0EB] text-[#1D3C2E] border border-[#1D3C2E]/20 whitespace-nowrap">Hub</a>
+          <a href="https://grants.idox.studio" class="px-3 py-1.5 rounded-lg text-[#4A6356] hover:text-[#14261E] hover:bg-[#F1F5F3] transition-colors whitespace-nowrap">Grants</a>
+          <a href="https://launchpad.idox.studio" class="px-3 py-1.5 rounded-lg text-[#4A6356] hover:text-[#14261E] hover:bg-[#F1F5F3] transition-colors whitespace-nowrap">Launchpad</a>
+          <a href="https://dao.idox.studio" class="px-3 py-1.5 rounded-lg text-[#4A6356] hover:text-[#14261E] hover:bg-[#F1F5F3] transition-colors whitespace-nowrap">DAO Station</a>
         </nav>
       </div>
 
@@ -163,10 +163,10 @@
       <div class="flex flex-wrap items-center gap-2">
         <div class="inline-flex items-center rounded-full bg-[#F1F5F3] border border-[#DCE5E0] p-0.5 text-[11px] font-mono">
           <button id="net-btn-mainnet" onclick="switchNetwork('mainnet')" class="px-2.5 py-1 rounded-full font-semibold transition-colors bg-[#1D3C2E] text-white">
-            Mainnet (gnoland-1)
+            Mainnet
           </button>
           <button id="net-btn-onyx" onclick="switchNetwork('onyx')" class="px-2.5 py-1 rounded-full font-semibold transition-colors text-[#4A6356] hover:text-[#14261E]">
-            Onyx (onyx-1)
+            Onyx
           </button>
         </div>
 
@@ -191,7 +191,7 @@
           onclick="toggleReceiptDrawer(true)"
           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#E7F0EB] hover:bg-[#1D3C2E] hover:text-white text-[#1D3C2E] border border-[#1D3C2E]/20 text-xs font-semibold transition-colors"
         >
-          <span>Receipts</span>
+          <span class='hidden 2xl:inline'>Receipts</span>
           <span id="receipt-count-badge" class="px-1.5 py-0.5 rounded-full bg-[#1D3C2E] text-white font-mono text-[10px] leading-none">0</span>
         </button>
 
