@@ -2208,15 +2208,15 @@
         </div>
         <button type="button" id="idox-toggle-issuer" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#F1F5F3] text-[#1D3C2E] border border-[#DCE5E0] hover:bg-[#E7F0EB]">Issuer Console (Admin)</button>
       </div>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-        <input id="uv-name" placeholder="Your Name or Team Handle" class="px-3 py-2 rounded-xl bg-[#F7FAF8] border border-[#DCE5E0]" />
-        <select id="uv-role" class="px-3 py-2 rounded-xl bg-[#F7FAF8] border border-[#DCE5E0]">
+      <div class="space-y-2.5 text-xs">
+        <input id="uv-name" placeholder="Your Name or Team Handle" class="w-full px-3 py-2 rounded-xl bg-[#F7FAF8] border border-[#DCE5E0]" />
+        <select id="uv-role" class="w-full px-3 py-2 rounded-xl bg-[#F7FAF8] border border-[#DCE5E0]">
           <option value="Builder / Contractor">Builder / Contractor</option>
           <option value="Grant Recipient">Grant Recipient</option>
           <option value="Project Sponsor / Borrower">Project Sponsor / Borrower</option>
           <option value="Reviewer / Inspector">Reviewer / Inspector</option>
         </select>
-        <input id="uv-link" placeholder="License #, GitHub, or Portfolio Link" class="px-3 py-2 rounded-xl bg-[#F7FAF8] border border-[#DCE5E0]" />
+        <input id="uv-link" placeholder="License #, GitHub, or Portfolio Link" class="w-full px-3 py-2 rounded-xl bg-[#F7FAF8] border border-[#DCE5E0]" />
       </div>
       <div class="flex flex-wrap items-center justify-between gap-2 mt-3">
         <span id="uv-msg" class="text-xs text-[#5B7266]">Sensitive documents stay off-chain—only your verified status is stored.</span>
@@ -2231,6 +2231,8 @@
     let userCard = document.getElementById("idox-user-verify-card");
     if (!userCard) {
       userCard = buildUserCard();
+      const spans = Array.from(mintCard.classList).filter(c => c.includes("col-span"));
+      userCard.classList.add("w-full", ...spans);
       mintCard.parentElement.insertBefore(userCard, mintCard);
       document.getElementById("uv-submit").onclick = () => {
         const n = document.getElementById("uv-name").value.trim() || "Your request";
