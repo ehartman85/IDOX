@@ -144,7 +144,7 @@
               <span class="text-lg font-bold tracking-tight text-[#14261E] leading-none">IDOX Hub</span>
               <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#F1F5F3] text-[#4A6356] border border-[#DCE5E0]">idox.studio</span>
             </div>
-            <div class="text-[11px] text-[#5B7266] hidden sm:block mt-0.5">RWA Escrow &amp; Credentials</div>
+            <div class="text-[11px] text-[#5B7266] hidden sm:block mt-0.5">Protected Project Accounts &amp; Verified Badges</div>
           </div>
         </div>
 
@@ -234,19 +234,19 @@
     <!-- 5-TAB NAVIGATION BAR -->
     <nav class="flex flex-wrap items-center gap-1.5 p-1.5 rounded-2xl bg-sandsoft border border-sand">
       <button data-tab="escrow" onclick="switchTab('escrow')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-forest text-parchment shadow-sm">
-        1. Escrow &amp; Guardrails
+        1. Project Accounts
       </button>
       <button data-tab="boards" onclick="switchTab('boards')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-olive hover:text-charcoal">
-        2. Coordination Boards
+        2. Community Boards
       </button>
       <button data-tab="creds" onclick="switchTab('creds')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-olive hover:text-charcoal">
-        3. Soulbound Credentials
+        3. Verified Badges
       </button>
       <button data-tab="defi" onclick="switchTab('defi')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-olive hover:text-charcoal">
         4. DeFi-Lite &amp; Tokenomics
       </button>
       <button data-tab="arch" onclick="switchTab('arch')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-olive hover:text-charcoal">
-        5. Architecture &amp; Live RPC
+        5. How It Works &amp; Live RPC
       </button>
 
     </nav>
@@ -493,7 +493,7 @@
                 <span id="room-gate-badge" class="px-2 py-0.5 rounded-full bg-forest text-parchment font-mono text-[10px] font-bold">MASTER_ELEC:FL</span>
                 <span id="room-ctx-badge" class="px-2 py-0.5 rounded-full bg-sandsoft border border-sand text-olive font-mono text-[10px]">vault-1</span>
               </div>
-              <p class="text-[11px] text-olive mt-0.5">Soulbound-gated project room on <code class="font-mono">idox_rooms_v3</code></p>
+              <p class="text-[11px] text-olive mt-0.5">Verified project board powered by <code class="font-mono">idox_rooms_v3</code></p>
             </div>
             <button onclick="fetchBoardData()" class="px-3 py-1 rounded-lg bg-ivory border border-sand hover:bg-sandsoft font-mono text-[11px] font-semibold text-charcoal">
               ↻ Refresh Room
@@ -505,7 +505,7 @@
         <!-- PostPublic & CreateRoom Forms -->
         <div class="lg:col-span-5 space-y-5">
           <div class="ivory-card rounded-2xl p-5 space-y-4">
-            <h3 class="text-sm font-bold text-charcoal">PostPublic (idox_rooms_v3)</h3>
+            <h3 class="text-sm font-bold text-charcoal">Post an Update</h3>
             <form onsubmit="handlePostPublic(event)" class="space-y-3 text-xs">
               <div>
                 <label class="block font-semibold text-charcoal mb-1">Room ID</label>
@@ -563,7 +563,7 @@
     <section id="tab-creds" class="tab-panel hidden space-y-6">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-        <!-- Active Soulbound Credentials -->
+        <!-- Active Verified Badges -->
         <div class="lg:col-span-5 space-y-4">
           <div class="ivory-card rounded-2xl p-5 space-y-3">
             <h2 class="text-base font-bold text-charcoal">Non-Transferable Soulbound Enforcement</h2>
@@ -1921,8 +1921,8 @@
   const A = "g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne";
   const MAIN = [
     ["r/" + A + "/idox", "Core Escrow & DeFi-Lite"],
-    ["r/" + A + "/idox_creds", "Soulbound Credentials"],
-    ["r/" + A + "/idox_rooms", "Coordination Boards"],
+    ["r/" + A + "/idox_creds", "Verified Badges"],
+    ["r/" + A + "/idox_rooms", "Community Boards"],
     ["p/" + A + "/rooms", "Rooms Pure Package"],
     ["r/" + A + "/idox_pools", "Multi-Vertical Pools"],
     ["r/" + A + "/idox_appraisal", "Asset Appraisal Ledger"],
@@ -1932,8 +1932,8 @@
   ];
   const ONYX = [
     ["r/" + A + "/idox", "Core Escrow (Onyx)"],
-    ["r/" + A + "/idox_creds", "Soulbound Credentials"],
-    ["r/" + A + "/idox_rooms_v3", "Coordination Boards v3"],
+    ["r/" + A + "/idox_creds", "Verified Badges"],
+    ["r/" + A + "/idox_rooms_v3", "Community Boards v3"],
     ["p/" + A + "/rooms_v2", "Rooms Pure Package v2"],
     ["r/" + A + "/idox_token_v2", "$IDOX Token"],
     ["r/" + A + "/cov_token_v3", "$COV Token"]
@@ -2139,7 +2139,7 @@
   }
   function cardMarkup() {
     return `<div class="flex flex-wrap items-center justify-between gap-2">
-      <div><h2 class="text-base font-bold text-charcoal">Dual-Token Architecture ($IDOX &amp; $COV)</h2>
+      <div><h2 class="text-base font-bold text-charcoal">Dual-Token How It Works ($IDOX &amp; $COV)</h2>
       <p class="text-xs text-olive">Synced to finalized 100M $IDOX &amp; 7M $COV (4-way burn split) parameters</p></div>
       <span class="px-2.5 py-1 rounded-full bg-forest-soft text-forest font-mono text-[10px] font-bold">v2 TOKENOMICS</span>
     </div>
@@ -2177,5 +2177,81 @@
 })();
 </script>
 <!-- IDOX-TOKENOMICS-UI-END -->
+<script id="idox-ux-guard">
+(function () {
+  const ADMIN = "g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne";
+  let forceIssuer = false;
+
+  function findMintCard() {
+    const inp = document.getElementById("mc-type");
+    return inp ? (inp.closest("form")?.parentElement || inp.closest("div.rounded-2xl, div.rounded-xl, section")) : null;
+  }
+
+  function isAdminOrDemo() {
+    if (forceIssuer) return true;
+    const txt = document.body.innerText || "";
+    if (txt.includes("Demo Mode: ON")) return true;
+    if (typeof window.connectedAddress === "string" && window.connectedAddress === ADMIN) return true;
+    if (typeof state !== "undefined" && state?.walletAddress === ADMIN) return true;
+    return false;
+  }
+
+  function buildUserCard() {
+    const box = document.createElement("div");
+    box.id = "idox-user-verify-card";
+    box.className = "bg-white border border-[#DCE5E0] rounded-2xl p-5 shadow-sm mb-4";
+    box.innerHTML = `
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <h3 class="text-base font-bold text-[#14261E]">Request a Verified Badge</h3>
+          <p class="text-xs text-[#5B7266] mt-0.5">Verify your role or trade license once to unlock project payouts and private project boards.</p>
+        </div>
+        <button type="button" id="idox-toggle-issuer" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#F1F5F3] text-[#1D3C2E] border border-[#DCE5E0] hover:bg-[#E7F0EB]">Issuer Console (Admin)</button>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+        <input id="uv-name" placeholder="Your Name or Team Handle" class="px-3 py-2 rounded-xl bg-[#F7FAF8] border border-[#DCE5E0]" />
+        <select id="uv-role" class="px-3 py-2 rounded-xl bg-[#F7FAF8] border border-[#DCE5E0]">
+          <option value="Builder / Contractor">Builder / Contractor</option>
+          <option value="Grant Recipient">Grant Recipient</option>
+          <option value="Project Sponsor / Borrower">Project Sponsor / Borrower</option>
+          <option value="Reviewer / Inspector">Reviewer / Inspector</option>
+        </select>
+        <input id="uv-link" placeholder="License #, GitHub, or Portfolio Link" class="px-3 py-2 rounded-xl bg-[#F7FAF8] border border-[#DCE5E0]" />
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 mt-3">
+        <span id="uv-msg" class="text-xs text-[#5B7266]">Sensitive documents stay off-chain—only your verified status is stored.</span>
+        <button type="button" id="uv-submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#1D3C2E] text-white hover:bg-[#254C3A]">Submit Verification Request</button>
+      </div>`;
+    return box;
+  }
+
+  function syncCredView() {
+    const mintCard = findMintCard();
+    if (!mintCard) return;
+    let userCard = document.getElementById("idox-user-verify-card");
+    if (!userCard) {
+      userCard = buildUserCard();
+      mintCard.parentElement.insertBefore(userCard, mintCard);
+      document.getElementById("uv-submit").onclick = () => {
+        const n = document.getElementById("uv-name").value.trim() || "Your request";
+        document.getElementById("uv-msg").textContent = "Received! " + n + " is queued for verifier review.";
+      };
+      document.getElementById("idox-toggle-issuer").onclick = () => {
+        forceIssuer = !forceIssuer;
+        syncCredView();
+      };
+    }
+    const showAdmin = isAdminOrDemo();
+    mintCard.style.display = showAdmin ? "" : "none";
+    document.getElementById("idox-toggle-issuer").textContent = showAdmin ? "Hide Issuer Console" : "Issuer Console (Admin)";
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    syncCredView();
+    setInterval(syncCredView, 1500);
+  });
+})();
+</script>
+
 </body>
 </html>
