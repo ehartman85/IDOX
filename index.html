@@ -1997,5 +1997,75 @@
 })();
 </script>
 <!-- IDOX-ECO-SYNC-END -->
+<!-- IDOX-ARCH-FIX-START -->
+<script id="idox-arch-fix">
+(function () {
+  const A = "g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne";
+  const MAIN = [
+    ["r/" + A + "/idox", "Core Escrow & DeFi-Lite"],
+    ["r/" + A + "/idox_creds", "Soulbound Credentials"],
+    ["r/" + A + "/idox_rooms", "Coordination Boards"],
+    ["p/" + A + "/rooms", "Rooms Pure Package"],
+    ["r/" + A + "/idox_pools", "Multi-Vertical Pools"],
+    ["r/" + A + "/idox_appraisal", "Asset Appraisal Ledger"],
+    ["p/" + A + "/dao", "DAO Engine (Pure)"],
+    ["p/" + A + "/guard", "Treasury Firewall (Pure)"],
+    ["r/" + A + "/dao_station", "DAO Station Realm"]
+  ];
+  const ONYX = [
+    ["r/" + A + "/idox", "Core Escrow (Onyx)"],
+    ["r/" + A + "/idox_creds", "Soulbound Credentials"],
+    ["r/" + A + "/idox_rooms_v3", "Coordination Boards v3"],
+    ["p/" + A + "/rooms_v2", "Rooms Pure Package v2"],
+    ["r/" + A + "/idox_token_v2", "$IDOX Token"],
+    ["r/" + A + "/cov_token_v3", "$COV Token"]
+  ];
+  const REPOS = [
+    "ehartman85/idox-grants",
+    "ehartman85/idox-launchpad",
+    "ehartman85/idox-dao"
+  ];
+  function renderRealms() {
+    const box = document.getElementById("arch-gnoweb-links");
+    const badge = document.getElementById("arch-net-badge");
+    if (!box) return;
+    const isOnyx = (badge?.textContent || "").includes("onyx");
+    const host = isOnyx ? "https://onyx.testnets.gno.land/" : "https://gno.land/";
+    const list = isOnyx ? ONYX : MAIN;
+    box.innerHTML = list.map(([p, desc]) =>
+      `<a href="${host}${p}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-parchment hover:bg-sandsoft border border-sand text-charcoal">
+        <span class="truncate"><strong>${p.split("/").pop()}</strong> <span class="text-olive">· ${desc}</span></span>
+        <span class="text-forest shrink-0">Gnoweb ↗</span>
+      </a>`
+    ).join("");
+  }
+  function addRepos() {
+    const mcp = document.querySelector('a[href="https://github.com/ehartman85/idox-mcp"]');
+    if (!mcp) return;
+    REPOS.forEach(r => {
+      const url = "https://github.com/" + r;
+      if (document.querySelector(`a[href="${url}"]`)) return;
+      const a = mcp.cloneNode(true);
+      a.href = url;
+      a.querySelector("span").textContent = r;
+      mcp.parentElement.appendChild(a);
+    });
+  }
+  function syncRoomLabel() {
+    const isOnyx = (document.getElementById("arch-net-badge")?.textContent || "").includes("onyx");
+    const target = isOnyx ? "idox_rooms_v3" : "idox_rooms";
+    document.querySelectorAll("#tab-boards code").forEach(c => {
+      if (c.textContent.trim().startsWith("idox_rooms")) c.textContent = target;
+    });
+  }
+  function boot() {
+    renderRealms(); addRepos(); syncRoomLabel();
+    const b = document.getElementById("arch-net-badge");
+    if (b) new MutationObserver(() => { renderRealms(); syncRoomLabel(); }).observe(b, { childList: true, characterData: true, subtree: true });
+  }
+  document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", boot) : boot();
+})();
+</script>
+<!-- IDOX-ARCH-FIX-END -->
 </body>
 </html>
