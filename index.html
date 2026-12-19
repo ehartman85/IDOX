@@ -362,7 +362,7 @@
         <form id="form-CreateVaultCSV" onsubmit="handleCreateVaultCSV(event)" class="escrow-form grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
           <div>
             <label class="block font-semibold text-charcoal mb-1">Project Title</label>
-            <input id="cv-title" type="text" value="Alachua Mainnet Pilot Rehab" required class="w-full px-3 py-2 rounded-xl bg-parchment border border-sand text-charcoal focus:outline-none focus:border-forest" />
+            <input id="cv-title" type="text" value="" placeholder="e.g. Startup MVP Launch or DAO Grant Sprint" required class="w-full px-3 py-2 rounded-xl bg-parchment border border-sand text-charcoal focus:outline-none focus:border-forest" />
           </div>
           <div>
             <label class="block font-semibold text-charcoal mb-1">Contractor Address (g1...)</label>
@@ -370,19 +370,19 @@
           </div>
           <div>
             <label class="block font-semibold text-charcoal mb-1">Milestone Titles (CSV / Pipe)</label>
-            <input id="cv-titles" type="text" value="Tranche 1: Framing,Tranche 2: Rough Electrical" required class="w-full px-3 py-2 rounded-xl bg-parchment border border-sand font-mono text-charcoal focus:outline-none focus:border-forest" />
+            <input id="cv-titles" type="text" value="Step 1: Architecture & Testnet Deploy,Tranche 2: Rough Electrical" required class="w-full px-3 py-2 rounded-xl bg-parchment border border-sand font-mono text-charcoal focus:outline-none focus:border-forest" />
           </div>
           <div>
             <label class="block font-semibold text-charcoal mb-1">Required Badges (CSV)</label>
-            <input id="cv-badges" type="text" value="gc_license,electrical_master" required class="w-full px-3 py-2 rounded-xl bg-parchment border border-sand font-mono text-charcoal focus:outline-none focus:border-forest" />
+            <input id="cv-badges" type="text" value="" placeholder="e.g. launchpad_builder,dao_reviewer" required class="w-full px-3 py-2 rounded-xl bg-parchment border border-sand font-mono text-charcoal focus:outline-none focus:border-forest" />
           </div>
           <div>
-            <label class="block font-semibold text-charcoal mb-1">Allocations in ugnot (CSV)</label>
+            <label class="block font-semibold text-charcoal mb-1">Step Payouts (CSV — live GNOT preview below)</label>
             <input id="cv-allocs" type="text" value="1000000,1000000" required class="w-full px-3 py-2 rounded-xl bg-parchment border border-sand font-mono text-charcoal focus:outline-none focus:border-forest" />
           </div>
           <div>
-            <label class="block font-semibold text-charcoal mb-1">Send Escrow Deposit (ugnot)</label>
-            <input id="cv-send" type="text" value="2000000ugnot" required class="w-full px-3 py-2 rounded-xl bg-parchment border border-sand font-mono text-charcoal focus:outline-none focus:border-forest" />
+            <label class="block font-semibold text-charcoal mb-1">Total Project Deposit (live GNOT preview below)</label>
+            <input id="cv-send" type="text" value="" placeholder="e.g. 2000000ugnot (2 GNOT)" required class="w-full px-3 py-2 rounded-xl bg-parchment border border-sand font-mono text-charcoal focus:outline-none focus:border-forest" />
           </div>
           <div class="md:col-span-2 flex justify-end">
             <button type="submit" class="px-5 py-2.5 rounded-xl bg-forest hover:bg-forest-dark text-parchment font-semibold transition-colors">
@@ -457,7 +457,7 @@
         <!-- Action 5: CancelVault -->
         <form id="form-CancelVault" onsubmit="handleCancelVault(event)" class="escrow-form hidden space-y-4 text-xs">
           <div class="p-3 rounded-xl bg-terra-soft/75 border border-terra/30 text-terra">
-            <strong>Checks-Effects-Interactions (CEI) Refund:</strong> Cancels pending tranches and refunds all unreleased <code class="font-mono">ugnot</code> directly back to the Vault Sponsor. Already-approved milestones are never clawed back.
+            <strong>Safe Automatic Refund:</strong> Cancels pending tranches and refunds all unreleased <code class="font-mono">ugnot</code> directly back to the Vault Sponsor. Already-approved milestones are never clawed back.
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
@@ -483,11 +483,11 @@
             <input id="gp-agent" type="text" value="g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne" required class="w-full px-3 py-2 rounded-xl bg-parchment border border-sand font-mono text-charcoal" />
           </div>
           <div>
-            <label class="block font-semibold text-charcoal mb-1">MaxSinglePayout (ugnot)</label>
+            <label class="block font-semibold text-charcoal mb-1">Max Per Payout (live GNOT preview below)</label>
             <input id="gp-max" type="number" value="5000000" required class="w-full px-3 py-2 rounded-xl bg-parchment border border-sand font-mono text-charcoal" />
           </div>
           <div>
-            <label class="block font-semibold text-charcoal mb-1">DailySpendLimit (ugnot)</label>
+            <label class="block font-semibold text-charcoal mb-1">24-Hour Spend Cap (live GNOT preview below)</label>
             <input id="gp-daily" type="number" value="15000000" required class="w-full px-3 py-2 rounded-xl bg-parchment border border-sand font-mono text-charcoal" />
           </div>
           <div>
@@ -525,7 +525,7 @@
             <div>
               <div class="flex items-center gap-2">
                 <h2 class="text-base font-bold text-charcoal">board-1</h2>
-                <span id="room-gate-badge" class="px-2 py-0.5 rounded-full bg-forest text-parchment font-mono text-[10px] font-bold">MASTER_ELEC:FL</span>
+                <span id="room-gate-badge" class="px-2 py-0.5 rounded-full bg-forest text-parchment font-mono text-[10px] font-bold">VERIFIED_BADGE</span>
                 <span id="room-ctx-badge" class="px-2 py-0.5 rounded-full bg-sandsoft border border-sand text-olive font-mono text-[10px]">vault-1</span>
               </div>
               <p class="text-[11px] text-olive mt-0.5">Verified project board powered by <code class="font-mono">idox_rooms_v3</code></p>
@@ -548,7 +548,7 @@
               </div>
               <div>
                 <label class="block font-semibold text-charcoal mb-1">Message Body</label>
-                <textarea id="pp-body" rows="3" required placeholder="Post an on-chain milestone update..." class="w-full px-3 py-2 rounded-xl bg-parchment border border-sand text-charcoal">Rough electrical inspection scheduled for 14:00 EST.</textarea>
+                <textarea id="pp-body" rows="3" required placeholder="Post an on-chain milestone update..." class="w-full px-3 py-2 rounded-xl bg-parchment border border-sand text-charcoal"></textarea>
               </div>
               <button type="submit" class="w-full py-2.5 rounded-xl bg-forest hover:bg-forest-dark text-parchment font-semibold transition-colors">
                 Sign &amp; PostPublic
@@ -572,7 +572,7 @@
               <div class="grid grid-cols-2 gap-3">
                 <div>
                   <label class="block font-semibold text-charcoal mb-1">Cred Type</label>
-                  <input id="cr-cred" type="text" value="MASTER_ELEC" required class="w-full px-3 py-2 rounded-xl bg-parchment border border-sand font-mono text-charcoal" />
+                  <input id="cr-cred" type="text" value="" placeholder="e.g. launchpad_builder or dao_reviewer" required class="w-full px-3 py-2 rounded-xl bg-parchment border border-sand font-mono text-charcoal" />
                 </div>
                 <div>
                   <label class="block font-semibold text-charcoal mb-1">Jurisdiction</label>
@@ -601,7 +601,7 @@
         <!-- Active Verified Badges -->
         <div class="lg:col-span-5 space-y-4">
           <div class="ivory-card rounded-2xl p-5 space-y-3">
-            <h2 class="text-base font-bold text-charcoal">Non-Transferable Soulbound Enforcement</h2>
+            <h2 class="text-base font-bold text-charcoal">Non-Transferable Verified Badges</h2>
             <p class="text-xs text-olive leading-relaxed">
               Credentials minted in <code class="font-mono text-forest">idox_creds</code> cannot be transferred (<code class="font-mono">TransferFrom</code> panics). Both <code class="font-mono">idox</code> escrow payouts and <code class="font-mono">idox_rooms_v3</code> project boards verify active, non-expired licenses at the GnoVM level.
             </p>
@@ -623,7 +623,7 @@
             <div class="ivory-card rounded-2xl p-4 flex items-center justify-between gap-3">
               <div>
                 <div class="flex items-center gap-2">
-                  <span class="font-mono text-xs font-bold text-forest">MASTER_ELEC:FL</span>
+                  <span class="font-mono text-xs font-bold text-forest">VERIFIED_BADGE</span>
                   <span class="px-2 py-0.5 rounded-full bg-forest-soft text-forest font-mono text-[10px] font-bold">ACTIVE</span>
                 </div>
                 <div class="text-xs text-charcoal font-medium mt-1">Master Electrician License · FL</div>
@@ -692,8 +692,13 @@
               <label class="block font-semibold text-charcoal mb-1">arg4: Credential Type</label>
               <div class="flex gap-1.5">
                 <select id="mc-type-preset" onchange="onCredTypePresetChange()" class="w-1/2 px-2.5 py-2 rounded-xl bg-parchment border border-sand font-mono text-charcoal">
-                  <option value="MASTER_ELEC" selected>MASTER_ELEC</option>
-                  <option value="gc_license">gc_license</option>
+                  <option value="launchpad_builder" selected>launchpad_builder (Startup / Launchpad)</option>
+                  <option value="grant_recipient">grant_recipient (Grants)</option>
+                  <option value="dao_reviewer">dao_reviewer (DAO Reviewer)</option>
+                  <option value="project_operator">project_operator (General Operator)</option>
+                  <option value="security_auditor">security_auditor (Security / QA)</option>
+                  <option value="gc_license">gc_license (Regulated Vertical)</option>
+                  <option value="MASTER_ELEC">MASTER_ELEC (Regulated Vertical)</option>
                   <option value="plumbing_master">plumbing_master</option>
                   <option value="inspector_building">inspector_building</option>
                   <option value="dot_carrier">dot_carrier</option>
@@ -704,7 +709,7 @@
                   <option value="dao_reviewer">dao_reviewer</option>
                   <option value="__custom__">Custom...</option>
                 </select>
-                <input id="mc-type" type="text" value="MASTER_ELEC" oninput="syncCredTypeFromInput()" required class="w-1/2 px-3 py-2 rounded-xl bg-parchment border border-sand font-mono text-charcoal" placeholder="Custom credType" />
+                <input id="mc-type" type="text" value="launchpad_builder" oninput="syncCredTypeFromInput()" required class="w-1/2 px-3 py-2 rounded-xl bg-parchment border border-sand font-mono text-charcoal" placeholder="Custom credType" />
               </div>
             </div>
 
@@ -756,6 +761,24 @@
     <!-- TAB 4: DEFI-LITE POOLS & TOKENOMICS                                 -->
     <!-- =================================================================== -->
     <section id="tab-defi" class="tab-panel hidden space-y-6">
+    <!-- IDOX-LIVE-POOLS-HTML-START -->
+    <div id="live-funding-pools-panel" class="rounded-2xl bg-ivory border border-sand p-5 shadow-sm space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-bold text-charcoal">Live Shared Funding Pools</h2>
+          <p class="text-xs text-olive mt-0.5">Community-backed pools on Gno.land with Priority &amp; Growth risk tiers and locked contract terms.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="window.loadLiveFundingPools && window.loadLiveFundingPools()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-sandsoft text-forest border border-sand hover:bg-sand/50">Refresh Pools</button>
+          <a href="https://launchpad.idox.studio" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-forest text-parchment hover:opacity-90">Open Launchpad &#8599;</a>
+        </div>
+      </div>
+      <div id="live-funding-pools-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="text-xs text-olive">Loading live pools from Gno.land...</div>
+      </div>
+    </div>
+    <!-- IDOX-LIVE-POOLS-HTML-END -->
+
 
       <!-- 4-Step Visual Workflow -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 text-xs">
@@ -772,7 +795,7 @@
         <div class="ivory-card rounded-2xl p-4 space-y-1.5">
           <div class="font-mono text-[10px] font-bold text-forest uppercase">Step 3 · Verify</div>
           <div class="font-bold text-charcoal">AI Audits &amp; Unlocks Draw</div>
-          <p class="text-olive leading-relaxed">Scoped AI verifies proof + Soulbound license; GnoVM guardrails release milestone funds.</p>
+          <p class="text-olive leading-relaxed">Automated Proof Checker verifies deliverables + Verified Badge; Built-In Safety Rules release milestone payouts.</p>
         </div>
         <div class="ivory-card rounded-2xl p-4 space-y-1.5">
           <div class="font-mono text-[10px] font-bold text-terra uppercase">Step 4 · Compound</div>
@@ -868,7 +891,7 @@
                   <input id="dp-vertical" type="text" value="DAO_BOUNTY" required class="w-full px-3 py-2 rounded-xl bg-parchment border border-sand font-mono text-charcoal" />
                 </div>
                 <div>
-                  <label class="block font-semibold text-charcoal mb-1">Target (ugnot)</label>
+                  <label class="block font-semibold text-charcoal mb-1">Funding Target (live GNOT preview below)</label>
                   <input id="dp-target" type="number" value="5000000" required class="w-full px-3 py-2 rounded-xl bg-parchment border border-sand font-mono text-charcoal" />
                 </div>
                 <div>
@@ -889,6 +912,39 @@
     <!-- TAB 5: ARCHITECTURE & LIVE RPC TESTER                               -->
     <!-- =================================================================== -->
     <section id="tab-arch" class="tab-panel hidden space-y-6">
+    <!-- IDOX-HOW-IT-WORKS-START -->
+    <div class="rounded-2xl bg-ivory border border-sand p-5 shadow-sm space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-bold text-charcoal">How IDOX Works (4 Steps)</h2>
+          <p class="text-xs text-olive mt-0.5">No centralized database or bank middleman—Gno.land smart contracts hold funds and enforce every rule.</p>
+        </div>
+        <div class="flex items-center gap-2 text-xs font-semibold">
+          <a href="https://github.com/ehartman85/IDOX/blob/main/docs/OVERVIEW.md" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-sandsoft text-forest border border-sand hover:bg-sand/50">Overview Doc &#8599;</a>
+          <a href="https://github.com/ehartman85/IDOX/blob/main/docs/USE_CASES.md" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-sandsoft text-forest border border-sand hover:bg-sand/50">Use Cases &#8599;</a>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+        <div class="p-3.5 rounded-xl bg-sandsoft/70 border border-sand">
+          <div class="font-bold text-forest">1. Lock the Contract</div>
+          <p class="text-olive mt-1">Pick a template, set milestones and safety limits, and fund a Protected Project Account or Shared Funding Pool.</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-sandsoft/70 border border-sand">
+          <div class="font-bold text-forest">2. Deliver &amp; Submit Proof</div>
+          <p class="text-olive mt-1">A verified builder or startup finishes a step, pins proof (under 5 MB) to IPFS, and signs SubmitProof.</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-sandsoft/70 border border-sand">
+          <div class="font-bold text-forest">3. Automated Proof Check</div>
+          <p class="text-olive mt-1">The off-chain AI checker verifies the bundle against the milestone rubric and proposes release if valid.</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-sandsoft/70 border border-sand">
+          <div class="font-bold text-forest">4. Code-Enforced Payout</div>
+          <p class="text-olive mt-1">Gno.land checks active badges, payout caps, wait times, and the Pause Switch—releasing funds instantly if all pass.</p>
+        </div>
+      </div>
+    </div>
+    <!-- IDOX-HOW-IT-WORKS-END -->
+
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
         <!-- Dynamic Gnoweb & GitHub Links -->
@@ -1321,13 +1377,13 @@
     const SEEDED_VAULTS = [
       {
         id: 1,
-        title: 'Mainnet Pilot: Alachua Rehab',
+        title: 'Startup Launchpad: Open-Source Hardware MVP',
         contractor: 'g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne',
         total_escrowed: 2000000,
         released_amount: 1000000,
         cancelled: false,
         milestones: [
-          { title: 'Tranche 1: Framing', required_badge: 'gc_license', amount: 1000000, status: 'APPROVED', proof_hash: 'ipfs://QmFramingInspect001' },
+          { title: 'Step 1: Architecture & Testnet Deploy', required_badge: 'launchpad_builder', amount: 1000000, status: 'APPROVED', proof_hash: 'ipfs://QmStartupMvpProof001' },
           { title: 'Tranche 2: Rough Electrical', required_badge: 'electrical_master', amount: 1000000, status: 'SUBMITTED', proof_hash: 'ipfs://QmRoughElecInspect002' }
         ]
       },
@@ -1339,7 +1395,7 @@
         released_amount: 2000000,
         cancelled: false,
         milestones: [
-          { title: 'Tranche 1: Framing & Prep', required_badge: 'gc_license', amount: 2000000, status: 'APPROVED', proof_hash: 'ipfs://QmFramingPrep301' },
+          { title: 'Step 1: Prototype & Spec Audit', required_badge: 'launchpad_builder', amount: 2000000, status: 'APPROVED', proof_hash: 'ipfs://QmDaoGrantProof301' },
           { title: 'Tranche 2: HVAC Rough-In', required_badge: 'hvac_master', amount: 2000000, status: 'PENDING', proof_hash: '' }
         ]
       }
@@ -1533,7 +1589,7 @@
     // =========================================================================
     const SEEDED_BOARD = {
       id: 'board-1',
-      gate_rule: 'MASTER_ELEC:FL',
+      gate_rule: 'VERIFIED_BADGE',
       context_ref: 'vault-1',
       posts: [
         { sender: 'g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne', body_or_cid: 'Upgraded Gnoweb UI live on Onyx testnet. Click through to view the thread or reply via Adena.', block_height: 1843250 },
@@ -1551,7 +1607,7 @@
         }
       } catch (_) {}
 
-      document.getElementById('room-gate-badge').textContent = board.gate_rule || 'MASTER_ELEC:FL';
+      document.getElementById('room-gate-badge').textContent = board.gate_rule || 'VERIFIED_BADGE';
       document.getElementById('room-ctx-badge').textContent = board.context_ref || 'vault-1';
       document.getElementById('board-posts-list').innerHTML = (board.posts || []).map(p => {
         const isAgent = p.sender === 'g19vhjvvuzkf483arqmhyqty2zalz7m4cxzw03ep';
@@ -1699,7 +1755,7 @@
       const base = `${net.gnowebBase}/r/g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne`;
       const items = [
         { name: 'idox (Core Escrow)', url: `${base}/idox` },
-        { name: 'idox_creds (Soulbound)', url: `${base}/idox_creds` },
+        { name: 'idox_creds (Verified Badges)', url: `${base}/idox_creds` },
         { name: `${activeNet.id === 'mainnet' ? 'idox_rooms' : 'idox_rooms_v3'} (Boards)`, url: `${base}/${activeNet.id === 'mainnet' ? 'idox_rooms' : 'idox_rooms_v3'}` },
         ...(activeNet.id === 'mainnet' ? [
           { name: 'idox_pools (Credit Pools)', url: `${base}/idox_pools` },
@@ -1806,7 +1862,7 @@
 <script id="idox-param-ux">
 (function () {
   const PRESETS = [
-    "gc_license", "MASTER_ELEC", "electrical_master", "plumbing_master",
+    "launchpad_builder", "grant_recipient", "dao_reviewer", "project_operator", "security_auditor", "gc_license", "MASTER_ELEC",
     "hvac_master", "inspector_building", "dot_carrier", "nabcep_solar",
     "trade_exporter", "cpa_auditor", "dao_reviewer"
   ];
@@ -2435,5 +2491,137 @@
 })();
 </script>
 <!-- IDOX-RELAY-UI-END -->
+<!-- IDOX-POOLS-ARCH-JS-START -->
+<script id="idox-pools-arch-js">
+(function () {
+  const ADDR = "g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne";
+  const RPC = "https://rpc.gno.land:443";
+
+  async function qRender(data) {
+    const url = `${RPC}/abci_query?path=%22vm/qrender%22&data=%22${encodeURIComponent(data)}%22`;
+    const r = await fetch(url);
+    const j = await r.json();
+    const b64 = j?.result?.response?.ResponseBase?.Data;
+    return b64 ? atob(b64) : "";
+  }
+
+  function toGnot(ugnotStr) {
+    const n = Number(String(ugnotStr || "0").replace(/[^0-9.]/g, ""));
+    if (!Number.isFinite(n)) return "0 GNOT";
+    return (n / 1e6).toLocaleString(undefined, { maximumFractionDigits: 4 }) + " GNOT";
+  }
+
+  function parsePoolsMarkdown(md) {
+    const rows = [];
+    for (const line of md.split("\n")) {
+      if (!line.trim().startsWith("| [#")) continue;
+      const cols = line.split("|").map(c => c.trim()).filter(Boolean);
+      if (cols.length < 8) continue;
+      const titleMatch = cols[0].match(/\[([^\]]+)\]/);
+      const seededParts = cols[6].split("/");
+      rows.push({
+        source: "idox_pools",
+        title: titleMatch ? titleMatch[1] : cols[0],
+        vertical: cols[1].replace(/`/g, ""),
+        assetId: cols[2].replace(/`/g, ""),
+        status: cols[3].replace(/\*/g, ""),
+        apr: cols[5],
+        seeded: toGnot(seededParts[0]),
+        target: toGnot(seededParts[1]),
+        risk: cols[7].replace(/\*/g, ""),
+        link: `https://gno.land/r/${ADDR}/idox_pools`
+      });
+    }
+    return rows;
+  }
+
+  window.loadLiveFundingPools = async function () {
+    const grid = document.getElementById("live-funding-pools-grid");
+    if (!grid) return;
+    grid.innerHTML = '<div class="text-xs text-olive">Loading live pools from Gno.land...</div>';
+    try {
+      const [poolsMd, defiRaw] = await Promise.all([
+        qRender(`gno.land/r/${ADDR}/idox_pools:`).catch(() => ""),
+        qRender(`gno.land/r/${ADDR}/idox:json/defi`).catch(() => "")
+      ]);
+      const cards = parsePoolsMarkdown(poolsMd);
+      try {
+        const d = JSON.parse(defiRaw || "{}");
+        const list = Array.isArray(d) ? d : (d.pools || []);
+        for (const p of list) {
+          cards.push({
+            source: "idox (Shared Pool)",
+            title: `#${p.id ?? p.ID ?? ""} ${p.title || p.Title || "Shared Funding Pool"}`.trim(),
+            vertical: p.vertical || p.Vertical || "DAO_BOUNTY",
+            assetId: "Open Shared Pool",
+            status: p.status || p.Status || "ACTIVE",
+            apr: p.apr_bps ? `${(Number(p.apr_bps)/100).toFixed(1)}% Target` : "Pro-Rata Yield",
+            seeded: toGnot(p.funded || p.Funded || 0),
+            target: toGnot(p.target || p.Target || 0),
+            risk: "Rule-Locked",
+            link: `https://gno.land/r/${ADDR}/idox:defi`
+          });
+        }
+      } catch {}
+
+      if (!cards.length) {
+        grid.innerHTML = '<div class="text-xs text-olive">No active pools found on this network yet.</div>';
+        return;
+      }
+      grid.innerHTML = cards.map(c => `
+        <div class="p-4 rounded-xl bg-parchment border border-sand flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sandsoft text-forest border border-sand">${c.status}</span>
+              <span class="text-[11px] font-semibold text-olive">${c.risk}</span>
+            </div>
+            <h3 class="text-sm font-bold text-charcoal mt-2">${c.title}</h3>
+            <div class="text-[11px] text-olive mt-1">Category: <span class="font-mono text-charcoal">${c.vertical}</span></div>
+            <div class="grid grid-cols-2 gap-2 mt-3 text-xs">
+              <div class="p-2 rounded-lg bg-sandsoft/70 border border-sand">
+                <div class="text-[10px] text-olive">Priority / Growth APR</div>
+                <div class="font-bold text-forest mt-0.5">${c.apr}</div>
+              </div>
+              <div class="p-2 rounded-lg bg-sandsoft/70 border border-sand">
+                <div class="text-[10px] text-olive">Funded / Target</div>
+                <div class="font-bold text-charcoal mt-0.5">${c.seeded} / ${c.target}</div>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-2 border-t border-sand/60">
+            <a href="${c.link}" target="_blank" rel="noopener" class="text-[11px] font-semibold text-olive hover:text-charcoal underline">Inspect On-Chain &#8599;</a>
+            <a href="https://launchpad.idox.studio" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-forest text-parchment hover:opacity-90">Fund Pool &#8599;</a>
+          </div>
+        </div>
+      `).join("");
+    } catch {
+      grid.innerHTML = '<div class="text-xs text-olive">Could not reach rpc.gno.land right now. Click Refresh Pools to retry.</div>';
+    }
+  };
+
+  function collapseRpcTester() {
+    const out = document.getElementById("rpc-output");
+    if (!out || out.closest("details")) return;
+    const card = out.closest("div.rounded-2xl, div.rounded-xl");
+    if (!card || !card.parentElement) return;
+    const det = document.createElement("details");
+    det.className = "rounded-2xl bg-ivory border border-sand p-4 shadow-sm";
+    const sum = document.createElement("summary");
+    sum.className = "cursor-pointer text-sm font-bold text-charcoal select-none";
+    sum.textContent = "Developer & Chain Inspector (Live RPC Query Tester)";
+    det.appendChild(sum);
+    card.parentElement.insertBefore(det, card);
+    card.classList.add("mt-3");
+    det.appendChild(card);
+  }
+
+  function boot() {
+    window.loadLiveFundingPools();
+    collapseRpcTester();
+  }
+  document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", boot) : boot();
+})();
+</script>
+<!-- IDOX-POOLS-ARCH-JS-END -->
 </body>
 </html>
