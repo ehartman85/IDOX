@@ -1,106 +1,139 @@
-# Idox
+# IDOX
 
-**AI-Guarded Multi-Vertical Credit, DeFi-Lite Pooled Lending & Verifiable Credential Protocol on Gno.land**
+**Investment into Dreams and Opportunity (X = Experience)**
+*Universal Milestone-Gated Funding, Verifiable Badges & Deterministic AI Guardrails on Gno.land*
 
-**ELi5:** On the internet, people usually hide behind fake names—but in the real world, nobody lends you money or hires you for a big job unless you prove who you are. With Idox ("I dox"), you voluntarily verify your real licenses and track record on-chain, and a rule-locked smart vault pays you out step-by-step as an AI checks your work—without giving the AI or any middleman power to break the rules.
-
----
-
-## Why It's Called "Idox"
-
-In real-world commerce and credit, anonymity breaks trust—you have to put your identity, licenses, and track record on the line to get paid. **Idox** turns voluntary, verifiable on-chain credentials into the key that unlocks automated, AI-audited milestone payouts, while keeping sensitive personal documents gated off-chain rather than dumped in plaintext on a public ledger.
+**ELi5:** Normally, funding a startup, paying out a grant, or enforcing a contract relies on middlemen, paperwork, or someone in a back office deciding when to release money. IDOX replaces that with an open rulebook: funds sit in a smart lockbox, an automated AI checker reviews proof that each step got done, and hard-coded safety rules on the blockchain only unlock the money when every rule and verified badge checks out.
 
 ---
 
-## The Problem
+## Live Portals & On-Chain Deployments
 
-Managing staged project draws—whether a DAO security bounty, AI agent treasury, construction rehab, equipment fleet, or trade PO—requires verifying two things: **Proof of Work** and **Proof of Qualification**. Giving an autonomous AI agent an unrestricted wallet risks hallucinations, prompt injection, or treasury drains. Idox replaces discretionary gatekeeping with deterministic on-chain guardrails, verifiable credentials, and transparent credit rules.
+- **Web Portals:** [Hub (`idox.studio`)](https://idox.studio) · [Grants (`grants.idox.studio`)](https://grants.idox.studio) · [Launchpad (`launchpad.idox.studio`)](https://launchpad.idox.studio) · [DAO Station (`dao.idox.studio`)](https://dao.idox.studio)
+- **Mainnet (`gnoland-1`):** [`gno.land/r/g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne/idox`](https://gno.land/r/g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne/idox)
+- **Onyx Testnet (`onyx-1`):** [`onyx.testnets.gno.land/r/g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne/idox`](https://onyx.testnets.gno.land/r/g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne/idox)
+- **Companion Repos:** [`ehartman85/idox-agent`](https://github.com/ehartman85/idox-agent) · [`ehartman85/idox-mcp`](https://github.com/ehartman85/idox-mcp)
 
 ---
-## Deployments
 
-- **Onyx Testnet (`onyx-1`):** `gno.land/r/g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne/idox` ([Explorer](https://onyx.testnets.gno.land/r/g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne/idox)) · Token realms `idox_token_v2` & `cov_token_v3` live
-- **Mainnet (`gnoland-1`):** Staged and ready for launch with `deploy_mainnet.sh` & `seed_mainnet.sh`
+## Documentation Hub
+
+Start in [`docs/`](docs/README.md) for the full breakdown:
+
+- **[Overview (`docs/OVERVIEW.md`)](docs/OVERVIEW.md)** — What IDOX is, bridging bank-dependent users to sovereign DeFi, and core concepts.
+- **[Use Cases (`docs/USE_CASES.md`)](docs/USE_CASES.md)** — Startup crowdfunding, universal contract templates, DAO/AI coordination, and real-world applications.
+- **[Architecture & Backend (`docs/ARCHITECTURE.md`)](docs/ARCHITECTURE.md)** — Pure packages (`p/`), on-chain realms (`r/`), off-chain Go services, and zero-middleware RPC routes.
+- **[Language Guide (`docs/GLOSSARY.md`)](docs/GLOSSARY.md)** — Everyday user-facing terms mapped to exact on-chain identifiers.
+- **[Realm Registry (`docs/REALM_INDEX.md`)](docs/REALM_INDEX.md)** — Live status across `gnoland-1` and `onyx-1` plus per-realm specs (`docs/realms/`).
+
+---
+
+## One Engine, Built for Anything With a Contract
+
+Any agreement with defined terms, parties, and deliverables can plug into IDOX using semi-populated contract templates and locked `CoreTerms` snapshots:
+
+- **Startup Crowdfunding & Launchpads:** Founders post RFPs and KPIs; community backers fund **Shared Funding Pools** that unlock step-by-step on verified milestones, with bounded scope changes (`ChangeOrder`) drawn from a 10%–15% Reserve Buffer.
+- **DAO Grants, Bounties & AI Firewalls:** Automate routine contributor payouts and give autonomous AI agents a non-custodial spending box enforced deterministically by the GnoVM.
+- **Community, Commissions & Future Regulated Verticals:** Protect vendor deposits, ecological/disaster micro-grants, and service retainers today—with commercial credit, equipment, clean energy, and real-estate rails staged for activation post-funding.
+
+---
 
 ## Architecture
 
+IDOX runs with **no centralized backend server or database**. Deterministic Gno smart contracts hold funds and enforce rules, while lean Go services handle off-chain proof inspection and AI tool integration:
+
 ```text
-+-----------------------------------------------------------------------------+
-|                    Gno.land Realms (Gno 0.9 / gnowork)                      |
-|  [idox + defi_lite.gno]    [idox_creds / idox_pools]   [Render() & APIs]    |
-|  - ProjectVault & draws    - Soulbound GRC721 creds    - /, :defi, :audits  |
-|  - DeFi-Lite multi-LP      - Senior/Junior tranches    - :json/* endpoints  |
-|  - GuardrailPolicy         - Change orders & PCV       - :agent/pending     |
-+--------------------------------------+--------------------------------------+
-                                       ^
-          abci_query (:agent/pending,  |  gnokey / Adena /vm.m_call
-          :json/*)                     |  (AIAuditAndRelease, DeFi pools)
-                                       v
-+-----------------------------------------------------------------------------+
-|                        Off-Chain Go & Web Stack                             |
-|  [idox-agent]  Hardened multimodal LLM auditor (5MB cap, idempotency, 30s)  |
-|  [idox-mcp]    Zero-key stdio MCP server (read-only + unsigned tx builder)  |
-|  [x402/]       Zero-key native GNOT HTTP 402 gateway (gnolang/x402, onyx-1) |
-|  [PORTAL_API]  Next.js + Adena Wallet integration spec (:json/* + MsgCall)  |
-+-----------------------------------------------------------------------------+
++-------------------------------------------------------------------------+
+|                  Gno.land Realms & Pure Packages (Gno 0.9)              |
+|                                                                         |
+|  [idox]                    [idox_creds]               [idox_pools]      |
+|  - ProjectVault & steps    - Soulbound Verified       - CoreTerms       |
+|  - Built-In Safety Rules     Badges (multi-vertical)  - Priority/Growth |
+|  - DeFi-Lite Shared Pools  - Expiration/revocation    - Change orders   |
+|                                                                         |
+|  [idox_rooms & p/rooms]    [idox_appraisal]           [dao_station]     |
+|  - Public boards & E2EE    - Permanent AssetID        - p/dao + p/guard |
+|  - Badge-gated access        work & audit timelines   - Community votes |
++-----------------------------------+-------------------------------------+
+                                    ^
+                     abci_query     |     Adena / gnokey MsgCall
+               (:json/* & :agent)   |     (SubmitProof / AIAuditAndRelease)
+                                    v
++-------------------------------------------------------------------------+
+|              Off-Chain Go Services (idox-agent & idox-mcp)              |
+|                                                                         |
+|  1. Polls :agent/pending & mirrors on-chain safety rules locally        |
+|  2. Fetches IPFS proof bundles (strict 5 MB cap)                        |
+|  3. Evaluates deliverables via Multimodal LLM (Gemini / OpenAI / Ollama)|
+|  4. Fail-closed check -> submits release tx via isolated session key    |
++-------------------------------------------------------------------------+
 ```
 
 ---
-## What's Built & Tested
+## Repository Layout (`ehartman85/IDOX`)
 
-- **Core Escrow + Deterministic Guardrails (`realm/`):** Multi-tranche `ProjectVault` escrows with `MaxSinglePayout`, rolling 24h `DailySpendLimit`, `CooldownBlocks`, `RequireBadgeMatch`, Gno 0.9 `Banker` isolation, and a `Paused` kill-switch.
-- **DeFi-Lite Pooled Credit & Bounties (`realm/defi_lite.gno`):** Permissionless multi-LP credit and bounty pools (`CreateDeFiPool`, `FundDeFiPool`, `RepayDeFiPool`, `ClaimDeFiYield`) supporting categories (`DAO_BOUNTY`, `AI_TREASURY`, `DEFI_CREDIT`), exact pro-rata yield claims, double-claim protection, and live `:defi` / `:json/defi` routes (`8/8` realm tests passing).
-- **Frontend JSON API (`realm/json_routes.gno` & `PORTAL_API.md`):** Deterministic `:json/policy`, `:json/vaults`, `:json/vault/{id}`, `:json/builder/{addr}`, `:json/audits`, and `:json/defi` routes plus Adena Wallet `/vm.m_call` schemas for Next.js portals.
-- **Hardened Go AI Auditor (`agent/`):** Polls `:agent/pending`, mirrors guardrails locally, enforces a 5 MB IPFS cap, applies `(vaultID, milestoneID, proofHash)` idempotency with exponential backoff, sanitizes audit notes, and enforces 30s `gnokey` timeouts (`4/4` Go tests passing).
-- **Zero-Trust MCP Server (`mcp/`):** Key-less Go `stdio` JSON-RPC 2.0 server (`idox-mcp`) exposing read-only realm queries and unsigned `SubmitProof` transaction staging for Gnosh.ai, Claude, or Cursor.
-- **Native GNOT `x402` Gateway (`x402/`):** Zero-key HTTP 402 v2 dossier gateway built on `gnolang/x402` (`exact` scheme, `100000ugnot` on `gno:onyx-1` via `https://facilitator.onyx.testnets.gno.land`) for selective off-chain PII disclosure—keeping settlement single-chain on Gno.land.
+- **`docs/`** — Modular project documentation (`OVERVIEW`, `USE_CASES`, `ARCHITECTURE`, `GLOSSARY`, `REALM_INDEX`, `realms/`)
+- **`p/`** — Reusable pure Gno packages (`p/rooms`, `p/guard`, `p/dao`) with zero IDOX lock-in
+- **`realm/`** — Core `idox` Protected Project Accounts, Built-In Safety Rules, and `DeFi-Lite` shared pools
+- **`creds/`** — Multi-vertical Soulbound GRC721 Verified Badges (`idox_creds`)
+- **`pools/`** — Universal contract-driven funding pools, Priority/Growth tiers, and 3-party draft sign-off (`idox_pools`)
+- **`rooms/`** — Badge-gated community boards and encrypted project chats (`idox_rooms`)
+- **`appraisal/`** — Permanent, transferable `AssetID` / `LocationID` work histories (`idox_appraisal`)
+- **`tokens/`** — `100M $IDOX` utility/rebate token and `7M $COV` decaying burn-to-mint realms (`idox_token`, `cov_token`)
+- **`agent/` & `mcp/`** — Companion specs for `idox-agent` (scoped AI auditor), `idox-mcp` (zero-key MCP bridge), and deferred `x402-gateway`
 
 ---
-## Dual-Token Architecture (`$COV` & `$IDOX`)
 
-- **`$COV` (7,000,000 Hard Cap, `BTC / 3`):** Governance & underwriting asset minted via an asymptotic decaying issuance curve (`QuoteBurnCov`) on verified AtomOne `$ATONE -> $PHOTON` burns, streaming `2/3` pro-rata to `$IDOX` holders and `1/3` to the burn initiator.
-- **`$IDOX` (100,000,000 Fixed Cap, Deflationary via `Burn`):** Multi-vertical credit fuel—operators bond `$IDOX` (`ApplyIdoxOperatorBond`) to lower cash retainage from **10% -> 2%**, and borrowers burn `$IDOX` (`ApplyIdoxFeeRebate`) for fee discounts. Allocation: `25%` Operator Rewards · `20%` GnoSwap LP · `20%` GovDAO Treasury · `15%` Team Vesting/Milestones · `10%` Community Airdrop · `10%` Growth & Security Reserve.
+## Dual-Token Architecture (`$IDOX` & `$COV`)
+
+- **`$IDOX` (100,000,000 Fixed Cap, Deflationary via `Burn`):** Powers protocol fee rebates, operator retainage reductions (dropping cash holdbacks from **10% down to 2%**), and pool incentives.
+- **`$COV` (7,000,000 Hard Cap, `BTC / 3`):** Scarce governance and underwriting asset minted along a decaying curve from verified AtomOne `$ATONE` burns, streaming `2/3` of ongoing burn mints to `$IDOX` holders and `1/3` to the burn initiator.
+
+---
 
 ## Security Model & Candid Trade-Offs
 
-- **Enforced Deterministically Today:** On-chain spend caps, rolling 24h limits, cooldowns, credential gates, banker isolation (`IsUserCall()`), emergency pause, fail-closed multimodal auditing, and zero-key `mcp/` & `x402/` gateways.
-- **Honest Risks & Open Questions:**
-  1. **Cold-Start & Doxxing Friction:** Real-world operators may hesitate to link credentials on-chain, and RWA lenders still require off-chain legal liens and recourse alongside on-chain badges.
-  2. **Off-Chain Reality Trust:** Multimodal LLMs and oracles still inspect off-chain media/IPFS data; staged photos and subjective workmanship disputes require strong inspection tiers and dispute timelocks.
-  3. **Liquidity & Compliance:** Real yield depends on genuine origination volume and low defaults, and commingled RWA debt carries jurisdictional compliance constraints beyond code.
+### Enforced Deterministically On-Chain
+- **Hard Spend Ceilings & Rate Limits:** `MaxSinglePayout`, rolling 24-hour `DailySpendLimit` (~43,200 blocks), `CooldownBlocks`, and a `Paused` emergency stop block unauthorized or rapid-fire payouts even if an AI hallucinates or gets prompt-injected.
+- **Credential & Banker Isolation:** Active Soulbound badge checks enforce role eligibility, `BankerTypeOriginSend` (`IsUserCall()`) isolates deposits, and `BankerTypeRealmSend` disburses only after every check passes.
+- **Fail-Closed Off-Chain Auditing:** `idox-agent` enforces a local `wallet.Guard` policy firewall (`policy.json`), a 5 MB IPFS fetch cap, and rejects low-confidence or malformed LLM outputs.
+
+### Honest Risks & Open Questions
+1. **Oracle & Off-Chain Reality Trust:** Smart contracts enforce money rules deterministically, but off-chain AI still evaluates external media and deliverables. Staged proofs, auditor downtime, and subjective quality disputes remain active engineering challenges.
+2. **Liquidity & Real-World Enforcement:** Structured pools and yield tiers require genuine project volume, healthy draw-liquidity matching, and—for regulated real-world verticals—dedicated legal and compliance frameworks before activation.
+3. **Cold-Start & Onboarding Friction:** Moving everyday founders, contributors, and backers from traditional accounts to self-custody wallets takes intuitive UX and clear defaults, which is why all portals hide raw units (`ugnot`) and contract internals.
 
 ---
-## Repository Layout & Roadmap
+## Quick Start (Local `gnodev`)
 
-### Monorepo (`ehartman85/IDOX`)
-- **`realm/`** — Core `idox` escrow, deterministic guardrails, DeFi-Lite pools (`defi_lite.gno`), and `:json/*` API
-- **`agent/`** — Hardened Go multimodal AI auditor daemon (`idox-agent`)
-- **`mcp/`** — Zero-trust Go stdio MCP server (`idox-mcp`)
-- **`x402/`** — Zero-key native GNOT HTTP 402 v2 dossier gateway (`gnolang/x402` on `gno:onyx-1`)
-- **`PORTAL_API.md`** — Next.js + Adena Wallet integration specification
-- **`creds/`**, **`pools/`**, **`appraisal/`**, **`tokens/`** — v2 Soulbound GRC721 credentials, tranched credit facilities, asset histories, and `100M IDOX` / `7M COV` realms
-
-### Product-Tier Roadmap
-- **v1 + DeFi-Lite *(Shipped on Onyx, Staged for Mainnet)*:** Milestone escrows, DeFi-Lite pooled credit/bounties, `:json/*` API, hardened `idox-agent`, `idox-mcp`, and native GNOT `x402` gateway.
-- **v2 *(Active Build)*:** Multi-domain Soulbound `idox_creds`, Senior/Junior tranched `idox_pools` with 10%–15% contingency sleeves & change orders, `idox_appraisal`, `RejectMilestone`, 24h dispute timelock, and Next.js + Adena portals.
-- **v3 *(Ecosystem & Grants)*:** Reusable pure guardrail package (`p/.../idoxguard`), GovDAO hooks, AtomOne burn-oracle tooling, and full `$IDOX` / `$COV` flywheel.
-
----
-## Quick Start
-
+### 1. Start the Local Gno Chain & Web UI
 ```bash
-# 1. Run local Gno chain & web UI ([http://127.0.0.1:8888/r/edwin/idox](http://127.0.0.1:8888/r/edwin/idox) & :defi)
-cd ~/projects/idox && gnodev
-
-# 2. Run realm (8/8) and Go auditor (4/4) test suites
-(cd ~/projects/idox && gno test -v .)
-(cd ~/projects/idox-agent && go test -v ./...)
-
-# 3. Smoke-test zero-key idox-mcp & native GNOT x402 gateway (Onyx)
-(cd ~/projects/idox-mcp && go build -o idox-mcp .)
-(cd ~/projects/idox-x402-gateway && go build -o idox-x402-gateway . && ./idox-x402-gateway)
+cd ~/projects/idox
+gnodev
 ```
+
+Open `http://127.0.0.1:8888/r/edwin/idox` in your browser for the native Gnoweb dashboard, or `:agent/pending` for the structured proof-checker feed.
+
+### 2. Run Realm & Agent Tests
+```bash
+for dir in realm creds pools rooms appraisal tokens/idox_token tokens/cov_token; do
+  if [ -d "$dir" ]; then
+    echo "=== GNO TEST: $dir ==="
+    (cd "$dir" && gno test -v .)
+  fi
+done
+```
+
+### 3. Build & Run the Off-Chain Auditor (`idox-agent`)
+```bash
+cd ~/idox-agent
+go test -v ./...
+go build -o idox-agent ./cmd/idox-agent
+./idox-agent -once -verbose
+```
+
+---
 
 ## Build Note
 
-Portions of the code, test scaffolding, and documentation were drafted and iterated with AI assistance and reviewed, tested, and verified by the author.
+Portions of the code, test scaffolding, and documentation in this project were drafted and iterated with AI assistance (Gemini Neon) and reviewed, tested, and verified by the author. All on-chain guardrail logic, realm state design, and final submission checks were verified directly before release.
