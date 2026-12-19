@@ -1,6 +1,6 @@
 # IDOX
 
-**Investment into Dreams and Opportunity (X = Experience)**
+**Investment into Dreams Opportunity and Experience**
 *Universal Milestone-Gated Funding, Verifiable Badges & Deterministic AI Guardrails on Gno.land*
 
 **ELi5:** Normally, funding a startup, paying out a grant, or enforcing a contract relies on middlemen, paperwork, or someone in a back office deciding when to release money. IDOX replaces that with an open rulebook: funds sit in a smart lockbox, an automated AI checker reviews proof that each step got done, and hard-coded safety rules on the blockchain only unlock the money when every rule and verified badge checks out.

@@ -1,6 +1,6 @@
 # IDOX Overview
 
-**IDOX** (**I**nvestment into **D**reams and **O**pportunity — where **X** is **Experience**) is a universal, rule-locked funding and verification engine built on **Gno.land**.
+**IDOX** (Investment into Dreams Opportunity and Experience) is a universal, rule-locked funding and verification engine built on **Gno.land**.
 
 ---
 

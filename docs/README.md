@@ -1,6 +1,6 @@
 # IDOX Documentation Hub
 
-Welcome to the documentation for **IDOX** (**I**nvestment into **D**reams and **O**pportunity — **X** = Experience).
+Welcome to the documentation for **IDOX** (Investment into Dreams Opportunity and Experience).
 
 ## Core Guides
 * **[Overview (`OVERVIEW.md`)](OVERVIEW.md)** — What IDOX is, how it bridges bank-dependent users to sovereign DeFi, and core concepts.
