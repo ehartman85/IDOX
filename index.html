@@ -71,46 +71,32 @@
     ::-webkit-scrollbar-track { background: #F6F2E9; }
     ::-webkit-scrollbar-thumb { background: #CFC3AF; border-radius: 9999px; }
   </style>
-<!-- IDOX-INSPECTOR-LAYOUT-FIX-START -->
-<style id="idox-inspector-layout-fix">
-  /* Prevent grid/flex children from blowing out or squeezing into vertical ribbons */
-  details, details > div, #tab-arch .grid > div, #tab-arch .flex > div {
+<!-- IDOX-RPC-DETAILS-FIX-START -->
+<style id="idox-rpc-details-fix">
+  #rpc-inspector-details,
+  #rpc-inspector-details * {
     min-width: 0;
-  }
-  details > summary {
-    white-space: normal;
-    line-height: 1.35;
-    word-break: normal;
-  }
-  /* Keep RPC tester chips, labels, and Run button inside the card */
-  [class*="rpc"], [id*="rpc"], [class*="inspector"], [id*="inspector"] {
-    max-width: 100%;
     box-sizing: border-box;
   }
-  #rpc-presets, .rpc-presets, .preset-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
+  #rpc-inspector-details > summary {
+    writing-mode: horizontal-tb;
+    white-space: normal;
+    width: 100%;
   }
-  #rpc-presets button, #rpc-presets a, .rpc-presets button {
-    white-space: nowrap;
-    flex: 0 0 auto;
+  #rpc-inspector-details button {
+    position: static;
+    float: none;
+    transform: none;
+    flex-shrink: 0;
   }
-  /* Stop floating/clipped Run abci_query buttons from overlapping repo rows */
-  button[title*="abci_query"], [data-action="run-abci"], .run-abci-btn {
-    position: static !important;
-    float: none !important;
-    margin-top: 10px;
-    z-index: auto !important;
-  }
-  pre, code, .query-output, #rpc-output {
+  #rpc-output {
     max-width: 100%;
     overflow-x: auto;
     white-space: pre-wrap;
     word-break: break-word;
   }
 </style>
-<!-- IDOX-INSPECTOR-LAYOUT-FIX-END -->
+<!-- IDOX-RPC-DETAILS-FIX-END -->
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-forest/15 selection:text-forest">
 
@@ -2710,13 +2696,15 @@
     const card = out.closest("div.rounded-2xl, div.rounded-xl");
     if (!card || !card.parentElement) return;
     const det = document.createElement("details");
-    det.className = "rounded-2xl bg-ivory border border-sand p-4 shadow-sm";
+    det.id = "rpc-inspector-details";
+    det.className = "col-span-full w-full min-w-0 rounded-2xl bg-ivory border border-sand p-4 sm:p-5 shadow-sm";
     const sum = document.createElement("summary");
-    sum.className = "cursor-pointer text-sm font-bold text-charcoal select-none";
+    sum.className = "cursor-pointer text-sm font-bold text-charcoal select-none list-none flex items-center justify-between gap-2";
     sum.textContent = "Developer & Chain Inspector (Live RPC Query Tester)";
     det.appendChild(sum);
     card.parentElement.insertBefore(det, card);
-    card.classList.add("mt-3");
+    card.classList.remove("lg:col-span-7");
+    card.classList.add("mt-3", "w-full", "min-w-0");
     det.appendChild(card);
   }
 
