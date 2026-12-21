@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "idox": {
+      "command": "/home/idox/idox-mcp/idox-mcp",
+      "args": [
+        "-rpc", "http://127.0.0.1:26657",
+        "-chain-id", "dev"
+      ]
+    }
+  }
+}

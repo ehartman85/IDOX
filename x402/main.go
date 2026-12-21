@@ -9,6 +9,8 @@ import (
 	"net/http"
 	"time"
 
+	"idox-x402-gateway/middleware"
+
 	gnoexact "github.com/gnolang/x402/server/exact"
 	x402 "github.com/x402-foundation/x402/go/v2"
 	x402http "github.com/x402-foundation/x402/go/v2/http"
@@ -40,6 +42,9 @@ func main() {
 	facURL := flag.String("facilitator", "https://facilitator.onyx.testnets.gno.land", "x402 facilitator URL")
 	rpcURL := flag.String("rpc", "https://rpc.onyx.testnets.gno.land:443", "Onyx RPC URL")
 	pkg := flag.String("pkg", "gno.land/r/g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne/idox", "Idox realm path")
+	credsPkg := flag.String("creds-pkg", "gno.land/r/g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne/idox_creds", "idox_creds realm path")
+	credType := flag.String("cred-type", "MASTER_ELEC", "required soulbound credential type")
+	jurisdiction := flag.String("jurisdiction", "FL", "required credential jurisdiction")
 	flag.Parse()
 
 	mux := http.NewServeMux()
@@ -64,16 +69,22 @@ func main() {
 				Price:   x402.AssetAmount{Asset: "ugnot", Amount: "100000"},
 				Network: "gno:onyx-1",
 			}},
-			Description: "Idox verified on-chain builder & vault dossier (Onyx testnet)",
+			Description: "Idox soulbound-gated on-chain dossier (Onyx testnet)",
 		},
 	}
 
-	handler := nethttpmw.X402Payment(nethttpmw.Config{
+	x402Handler := nethttpmw.X402Payment(nethttpmw.Config{
 		Routes:      routes,
 		Facilitator: x402http.NewHTTPFacilitatorClient(&x402http.FacilitatorConfig{URL: *facURL}),
 		Schemes:     []nethttpmw.SchemeConfig{{Network: "gno:onyx-1", Server: gnoexact.NewExactGnoScheme()}},
 	})(mux)
 
-	log.Printf("idox-x402-gateway listening on %s (gno:onyx-1 -> %s)", *addr, *payTo)
+	creds := &middleware.GnoCredChecker{
+		RPCURL:    *rpcURL,
+		CredsPath: *credsPkg,
+	}
+	handler := middleware.SoulboundPreGate(creds, *credType, *jurisdiction)(x402Handler)
+
+	log.Printf("idox-x402-gateway listening on %s (soulbound %s:%s + gno:onyx-1 -> %s)", *addr, *credType, *jurisdiction, *payTo)
 	log.Fatal(http.ListenAndServe(*addr, handler))
 }
