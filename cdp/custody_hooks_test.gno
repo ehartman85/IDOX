@@ -226,3 +226,66 @@ func TestReserveWaterfallAndUnwindModes(t *testing.T) {
 		t.Fatalf("unexpected frozen decision: %+v", decFrozen)
 	}
 }
+
+func TestReserveWaterfallStatefulMultiEpochBankRun(t *testing.T) {
+	policy := ReserveWaterfallPolicy{
+		Mode:                UnwindNormal,
+		EpochBlocks:         100,
+		MaxEpochDrawBps:     2000, // 20% per epoch
+		ThrottleDrawBps:     500,  // 5% per epoch when throttled
+		MaxSingleDraw:       150_000,
+		CooldownBlocks:      10,
+		FalloutSleeveCap:    80_000,
+		AllowGRC20Liquidate: true,
+	}
+
+	st := NewReserveWaterfallState(policy, 1_000_000, 1000)
+
+	// 1. Block 1000: Normal draw succeeds in full (100k); balance -> 900k
+	d1 := st.RequestDraw(1000, 100_000, false, 0)
+	if d1.Allowed != 100_000 || d1.Queued != 0 || !d1.LiquidateGRC20 || st.ReserveBalance != 900_000 {
+		t.Fatalf("draw 1 mismatch: dec=%+v bal=%d", d1, st.ReserveBalance)
+	}
+
+	// 2. Block 1005: Inside 10-block cooldown -> fully queued, balance unchanged
+	d2 := st.RequestDraw(1005, 50_000, false, 0)
+	if d2.Allowed != 0 || d2.Queued != 50_000 || d2.Reason != "cooldown_active" || st.ReserveBalance != 900_000 {
+		t.Fatalf("draw 2 cooldown mismatch: dec=%+v bal=%d", d2, st.ReserveBalance)
+	}
+
+	// 3. Block 1015: Bank-run spike (400k queued demand vs 80k remaining epoch budget)
+	// Auto-escalates to UnwindQueue: pro-rata 20k fill, GRC20 liquidation disabled, balance -> 880k
+	d3 := st.RequestDraw(1015, 100_000, false, 400_000)
+	if st.Policy.Mode != UnwindQueue || d3.Allowed != 20_000 || d3.Queued != 80_000 || d3.LiquidateGRC20 {
+		t.Fatalf("draw 3 bank-run escalation mismatch: mode=%d dec=%+v", st.Policy.Mode, d3)
+	}
+	if st.ReserveBalance != 880_000 {
+		t.Fatalf("expected balance 880000 after draw 3, got %d", st.ReserveBalance)
+	}
+
+	// 4. Block 1100: New epoch rolls over, but UnwindQueue stays latched (fail-closed)
+	st.AdvanceBlock(1100)
+	if st.EpochDrawn != 0 || st.Policy.Mode != UnwindQueue {
+		t.Fatalf("expected epoch reset with latched UnwindQueue, got drawn=%d mode=%d", st.EpochDrawn, st.Policy.Mode)
+	}
+
+	// Gov/admin steps down to UnwindThrottle: 5% of 880k = 44k allowed, GRC20 liquidation still off
+	st.SetMode(UnwindThrottle)
+	d4 := st.RequestDraw(1100, 100_000, false, 0)
+	if d4.Allowed != 44_000 || d4.Queued != 56_000 || d4.LiquidateGRC20 || st.ReserveBalance != 836_000 {
+		t.Fatalf("draw 4 throttled epoch mismatch: dec=%+v bal=%d", d4, st.ReserveBalance)
+	}
+
+	// 5. Block 1115: Return to UnwindNormal, test post-IBC fallout sleeve isolation cap (80k hard cap)
+	st.SetMode(UnwindNormal)
+	d5 := st.RequestDraw(1115, 100_000, true, 0)
+	if d5.Allowed != 80_000 || d5.Queued != 20_000 || st.FalloutDrawn != 80_000 || st.ReserveBalance != 756_000 {
+		t.Fatalf("draw 5 fallout cap mismatch: dec=%+v fallout=%d bal=%d", d5, st.FalloutDrawn, st.ReserveBalance)
+	}
+
+	// 6. Block 1130: Fallout sleeve exhausted -> 0 allowed even though main reserve has 756k
+	d6 := st.RequestDraw(1130, 50_000, true, 0)
+	if d6.Allowed != 0 || d6.Queued != 50_000 || st.ReserveBalance != 756_000 {
+		t.Fatalf("draw 6 fallout exhaustion mismatch: dec=%+v bal=%d", d6, st.ReserveBalance)
+	}
+}

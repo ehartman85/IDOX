@@ -160,3 +160,116 @@ func EvaluateReserveDraw(policy ReserveWaterfallPolicy, req ReserveDrawRequest) 
 		Reason:         reason,
 	}
 }
+
+// ReserveWaterfallState tracks live reserve balances, epoch outflow budgets,
+// cooldown heights, and fail-closed UnwindMode escalations across blocks.
+type ReserveWaterfallState struct {
+	Policy           ReserveWaterfallPolicy
+	ReserveBalance   int64
+	EpochStartHeight int64
+	EpochDrawn       int64
+	FalloutDrawn     int64
+	LastDrawHeight   int64
+	HasDrawn         bool
+	TotalAllowed     int64
+	TotalQueued      int64
+	TotalRejected    int64
+}
+
+func NewReserveWaterfallState(policy ReserveWaterfallPolicy, initialBalance, startHeight int64) *ReserveWaterfallState {
+	if initialBalance < 0 {
+		initialBalance = 0
+	}
+	return &ReserveWaterfallState{
+		Policy:           policy,
+		ReserveBalance:   initialBalance,
+		EpochStartHeight: startHeight,
+	}
+}
+
+// DepositReserve credits reserve inflows (e.g. pcvInsuranceRes or fee splits).
+func (s *ReserveWaterfallState) DepositReserve(amount int64) {
+	if amount > 0 {
+		s.ReserveBalance += amount
+	}
+}
+
+// SetMode explicitly updates the UnwindMode (governance/admin recovery or freeze).
+func (s *ReserveWaterfallState) SetMode(mode UnwindMode) {
+	s.Policy.Mode = mode
+}
+
+// AdvanceBlock rolls the epoch window forward when EpochBlocks have elapsed.
+// Fail-closed: an escalated UnwindMode never auto-relaxes without explicit SetMode.
+func (s *ReserveWaterfallState) AdvanceBlock(currentHeight int64) {
+	if s.Policy.EpochBlocks > 0 && currentHeight-s.EpochStartHeight >= s.Policy.EpochBlocks {
+		s.EpochStartHeight = currentHeight
+		s.EpochDrawn = 0
+	}
+}
+
+// RequestDraw evaluates and applies a reserve draw at currentHeight.
+// If queued epoch demand exceeds remaining epoch budget while in UnwindNormal
+// or UnwindThrottle, it automatically escalates to UnwindQueue (disabling GRC20 dumps).
+func (s *ReserveWaterfallState) RequestDraw(
+	currentHeight int64,
+	requested int64,
+	isFalloutSleeve bool,
+	totalQueuedClaims int64,
+) ReserveDrawDecision {
+	s.AdvanceBlock(currentHeight)
+
+	blocksSinceLast := s.Policy.CooldownBlocks
+	if s.HasDrawn {
+		blocksSinceLast = currentHeight - s.LastDrawHeight
+		if blocksSinceLast < 0 {
+			blocksSinceLast = 0
+		}
+	}
+
+	// Auto-escalate to pro-rata queue if aggregate demand exceeds remaining epoch capacity.
+	if (s.Policy.Mode == UnwindNormal || s.Policy.Mode == UnwindThrottle) && totalQueuedClaims > 0 {
+		capBps := s.Policy.MaxEpochDrawBps
+		if s.Policy.Mode == UnwindThrottle {
+			if s.Policy.ThrottleDrawBps > 0 {
+				capBps = s.Policy.ThrottleDrawBps
+			} else {
+				capBps = capBps / 2
+			}
+		}
+		epochRemaining := (s.ReserveBalance*capBps)/10000 - s.EpochDrawn
+		if epochRemaining < 0 {
+			epochRemaining = 0
+		}
+		if totalQueuedClaims > epochRemaining {
+			s.Policy.Mode = UnwindQueue
+		}
+	}
+
+	req := ReserveDrawRequest{
+		Requested:           requested,
+		ReserveBalance:      s.ReserveBalance,
+		EpochDrawnSoFar:     s.EpochDrawn,
+		FalloutDrawnSoFar:   s.FalloutDrawn,
+		IsFalloutSleeve:     isFalloutSleeve,
+		BlocksSinceLastDraw: blocksSinceLast,
+		TotalQueuedClaims:   totalQueuedClaims,
+	}
+
+	dec := EvaluateReserveDraw(s.Policy, req)
+
+	if dec.Allowed > 0 {
+		s.ReserveBalance -= dec.Allowed
+		s.EpochDrawn += dec.Allowed
+		if isFalloutSleeve {
+			s.FalloutDrawn += dec.Allowed
+		}
+		s.LastDrawHeight = currentHeight
+		s.HasDrawn = true
+	}
+	s.TotalAllowed += dec.Allowed
+	s.TotalQueued += dec.Queued
+	s.TotalRejected += dec.Rejected
+
+	return dec
+}
