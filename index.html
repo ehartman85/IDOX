@@ -2800,16 +2800,17 @@
           <input id="rb-dox-x" placeholder="X Handle (e.g. @yourhandle)" class="px-3 py-2 rounded-xl bg-white border border-[#DCE5E0]" />
         </div>
         <div class="flex flex-wrap items-center gap-2 mt-3 text-xs">
-          <button type="button" id="rb-dox-send" class="px-3.5 py-2 rounded-xl bg-[#A65E38] text-white font-semibold">Send 6-Digit Code</button>
-          <input id="rb-dox-code" placeholder="6-digit code" class="w-36 px-3 py-2 rounded-xl bg-white border border-[#DCE5E0] font-mono" />
-          <button type="button" id="rb-dox-verify" class="px-3.5 py-2 rounded-xl bg-[#1D3C2E] text-white font-semibold">Verify Code</button>
+          <button type="button" id="rb-dox-send" style="background:#A65E38;color:#FFFFFF;border:none;cursor:pointer;" class="px-4 py-2 rounded-xl font-semibold shadow-sm">1. Send Verification Email</button>
+          <span class="text-[#5B7266] px-1">→</span>
+          <input id="rb-dox-code" placeholder="Enter 6-digit code" class="w-40 px-3 py-2 rounded-xl bg-white border border-[#DCE5E0] font-mono" />
+          <button type="button" id="rb-dox-verify" style="background:#1D3C2E;color:#FFFFFF;border:none;cursor:pointer;" class="px-4 py-2 rounded-xl font-semibold shadow-sm">2. Verify Code</button>
         </div>
         <div id="rb-dox-status" class="text-xs text-[#1D3C2E] mt-2"></div>
       </details>
 
-      <div id="rb-admin-box" style="display:none" class="rounded-xl border border-[#A65E38]/40 bg-[#FAF7F2] p-4 space-y-2.5">
+      <div id="rb-admin-box" style="display:none" style="background:#FAF7F2;border:1px solid rgba(166,94,56,0.35);" class="rounded-xl p-4 space-y-2.5">
         <div class="flex items-center justify-between">
-          <strong class="text-xs uppercase tracking-wide text-[#A65E38]">Admin Mint Queue (${PROFILE_CFG.label})</strong>
+          <strong style="color:#A65E38;" class="text-xs uppercase tracking-wide">Admin Mint Queue · ${PROFILE_CFG.label}</strong>
           <button type="button" id="rb-admin-refresh" class="text-xs underline text-[#1D3C2E]">Refresh Queue</button>
         </div>
         <div id="rb-admin-list" class="space-y-2"></div>
@@ -2857,6 +2858,9 @@
       if (!connectedAddr) return setStatus("rb-dox-status", "Connect Adena first.", true);
       const email = (el("rb-dox-email").value || "").trim();
       if (!email.includes("@")) return setStatus("rb-dox-status", "Enter a valid email address.", true);
+      const btn = el("rb-dox-send");
+      if (btn) { btn.disabled = true; btn.textContent = "Sending…"; }
+      setStatus("rb-dox-status", `Sending 6-digit verification code to ${email}…`, false);
       try {
         const r = await fetch(`${RELAY}/api/dox/request-otp`, {
           method: "POST",
@@ -2877,6 +2881,7 @@
           setStatus("rb-dox-status", `6-digit code sent via ${j.delivery}! ${j.is_gnomail ? "GnoMail detected — eligible for #1–#420 Soulbound Gnome NFT." : "Eligible for Doxxed Glow."}`, false);
         }
       } catch { setStatus("rb-dox-status", "Could not reach relay.idox.studio", true); }
+      finally { if (btn) { btn.disabled = false; btn.textContent = "1. Send Verification Email"; } }
     };
     el("rb-dox-verify").onclick = async () => {
       if (!connectedAddr) return setStatus("rb-dox-status", "Connect Adena first.", true);
