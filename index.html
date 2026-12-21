@@ -243,7 +243,7 @@
       <div class="flex flex-wrap items-center gap-2">
         <span id="banner-status-pill" class="px-2 py-0.5 rounded-full bg-forest text-parchment font-mono text-[10px] font-bold uppercase">gnoland-1 · LIVE</span>
         <span id="banner-message" class="text-charcoal">
-          Core <code class="font-mono font-semibold text-forest">idox</code> realm is live on Mainnet. Full 6-package stack (<code class="font-mono">idox</code>, <code class="font-mono">idox_creds</code>, <code class="font-mono">p/rooms</code>, <code class="font-mono">idox_rooms</code>, <code class="font-mono">idox_pools</code>, <code class="font-mono">idox_appraisal</code>) is live on Mainnet.
+          Core <code class="font-mono font-semibold text-forest">idox</code> realm is live on Mainnet. Full mainnet stack (<code class="font-mono">idox</code>, <code class="font-mono">idox_creds</code>, <code class="font-mono">p/rooms</code>, <code class="font-mono">idox_rooms</code>, <code class="font-mono">idox_pools</code>, <code class="font-mono">idox_pools_router</code>, <code class="font-mono">idox_appraisal</code>, <code class="font-mono">dao_station</code>, <code class="font-mono">multisig</code>, <code class="font-mono">dao_boards</code>) is live on Mainnet.
         </span>
       </div>
       <a
@@ -1327,7 +1327,7 @@
 
       const msgEl = document.getElementById('banner-message');
       if (net.id === 'mainnet') {
-        msgEl.innerHTML = `Core <code class="font-mono font-semibold text-forest">idox</code> realm is <strong>${realmStatus}</strong> on Mainnet (<code class="font-mono">gnoland-1</code>). Full 5-realm stack (<code class="font-mono">idox</code>, <code class="font-mono">idox_creds</code>, <code class="font-mono">idox_rooms</code>, <code class="font-mono">idox_pools</code>, <code class="font-mono">idox_appraisal</code>) is deployed on Mainnet.`;
+        msgEl.innerHTML = `Core <code class="font-mono font-semibold text-forest">idox</code> realm is <strong>${realmStatus}</strong> on Mainnet (<code class="font-mono">gnoland-1</code>). Full mainnet suite (<code class="font-mono">idox</code>, <code class="font-mono">idox_creds</code>, <code class="font-mono">idox_rooms</code>, <code class="font-mono">idox_pools</code>, <code class="font-mono">idox_pools_router</code>, <code class="font-mono">idox_appraisal</code>, <code class="font-mono">dao_station</code>, <code class="font-mono">multisig</code>, <code class="font-mono">dao_boards</code>) is live on Mainnet.`;
       } else {
         msgEl.innerHTML = `Connected to <strong>Onyx Testnet</strong> (<code class="font-mono">onyx-1</code>). Core <code class="font-mono font-semibold text-forest">idox</code>, <code class="font-mono">idox_creds</code>, and <code class="font-mono">idox_rooms_v3</code> are live for full end-to-end testing.`;
       }
@@ -2916,6 +2916,165 @@
   } else {
     window.loadIdoxCDP();
   }
+})();
+</script>
+
+
+<script id="idox-cred-gate">
+(function () {
+  const ADMIN = "g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne";
+  let previewUserView = false;
+
+  function getConnectedAddr() {
+    if (typeof window.connectedAddress === "string" && window.connectedAddress) return window.connectedAddress;
+    if (typeof state !== "undefined" && state && state.walletAddress) return state.walletAddress;
+    const text = document.body ? document.body.innerText : "";
+    if (text.includes(ADMIN.slice(0, 10)) && text.includes(ADMIN.slice(-6))) return ADMIN;
+    return "";
+  }
+
+  function isIssuerAuthorized() {
+    if (previewUserView) return false;
+    const text = document.body ? document.body.innerText : "";
+    if (text.includes("Demo Mode: ON")) return true;
+    return getConnectedAddr() === ADMIN;
+  }
+
+  function ensureRequestCard(mintCard) {
+    let reqCard = document.getElementById("idox-request-verification-card");
+    if (reqCard) return reqCard;
+
+    reqCard = document.createElement("div");
+    reqCard.id = "idox-request-verification-card";
+    reqCard.className = mintCard.className;
+    reqCard.innerHTML = `
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-bold text-charcoal">Request Verification (Soulbound Badge)</h2>
+          <p class="text-xs text-olive">Only authorized issuers (<code class="font-mono text-forest">adminAddr</code> / DAO verifiers) can mint badges on-chain. Submit your details below to stage a verification dossier.</p>
+        </div>
+        <span class="px-2.5 py-1 rounded-full bg-forest-soft text-forest font-mono text-[11px] font-bold">Operator / Borrower View</span>
+      </div>
+      <form id="idox-req-verify-form" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
+        <div class="sm:col-span-2">
+          <label class="block font-semibold text-charcoal mb-1">Your Gno Address (g1...)</label>
+          <input id="rv-addr" type="text" placeholder="Connect Adena or paste g1..." required class="w-full px-3 py-2 rounded-xl bg-parchment border border-sand font-mono text-charcoal" />
+        </div>
+        <div>
+          <label class="block font-semibold text-charcoal mb-1">Vertical / Domain</label>
+          <select id="rv-domain" class="w-full px-3 py-2 rounded-xl bg-parchment border border-sand font-mono text-charcoal">
+            <option value="universal">universal</option>
+            <option value="construction">construction</option>
+            <option value="equipment_fleet">equipment_fleet</option>
+            <option value="clean_energy">clean_energy</option>
+            <option value="trade_finance">trade_finance</option>
+            <option value="commercial_credit">commercial_credit</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-semibold text-charcoal mb-1">Role</label>
+          <select id="rv-role" class="w-full px-3 py-2 rounded-xl bg-parchment border border-sand font-mono text-charcoal">
+            <option value="contractor">contractor</option>
+            <option value="operator">operator</option>
+            <option value="inspector">inspector</option>
+            <option value="auditor">auditor</option>
+            <option value="underwriter">underwriter</option>
+            <option value="supplier">supplier</option>
+            <option value="carrier">carrier</option>
+            <option value="borrower">borrower</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-semibold text-charcoal mb-1">Credential / License Type</label>
+          <input id="rv-type" list="rv-type-presets" type="text" placeholder="e.g. MASTER_ELEC, cpa_auditor, dao_reviewer" required class="w-full px-3 py-2 rounded-xl bg-parchment border border-sand font-mono text-charcoal" />
+          <datalist id="rv-type-presets">
+            <option value="MASTER_ELEC"></option>
+            <option value="gc_license"></option>
+            <option value="plumbing_master"></option>
+            <option value="inspector_building"></option>
+            <option value="dot_carrier"></option>
+            <option value="epa_certified"></option>
+            <option value="nabcep_solar"></option>
+            <option value="trade_exporter"></option>
+            <option value="cpa_auditor"></option>
+            <option value="dao_reviewer"></option>
+          </datalist>
+        </div>
+        <div>
+          <label class="block font-semibold text-charcoal mb-1">Jurisdiction</label>
+          <input id="rv-jur" type="text" value="GLOBAL" required class="w-full px-3 py-2 rounded-xl bg-parchment border border-sand font-mono text-charcoal" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block font-semibold text-charcoal mb-1">Evidence / License Dossier CID (IPFS or URL)</label>
+          <input id="rv-cid" type="text" placeholder="ipfs://Qm... (hashed off-chain, never stored as plaintext PII)" required class="w-full px-3 py-2 rounded-xl bg-parchment border border-sand font-mono text-charcoal" />
+        </div>
+        <div class="sm:col-span-2 flex flex-wrap items-center justify-between gap-2 pt-1">
+          <button type="submit" class="px-4 py-2 rounded-xl bg-forest text-parchment font-semibold hover:opacity-90 transition">Copy Verification Request Payload</button>
+          <span id="rv-status" class="font-mono text-[11px] text-olive">Connect admin wallet or enable Demo Mode to open Issuer Console.</span>
+        </div>
+      </form>
+    `;
+
+    mintCard.parentElement.insertBefore(reqCard, mintCard);
+
+    reqCard.querySelector("#idox-req-verify-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payload = {
+        action: "request_credential_verification",
+        owner: reqCard.querySelector("#rv-addr").value.trim(),
+        domain: reqCard.querySelector("#rv-domain").value,
+        role: reqCard.querySelector("#rv-role").value,
+        cred_type: reqCard.querySelector("#rv-type").value.trim(),
+        jurisdiction: reqCard.querySelector("#rv-jur").value.trim(),
+        dossier_ref: reqCard.querySelector("#rv-cid").value.trim(),
+      };
+      const json = JSON.stringify(payload, null, 2);
+      try {
+        await navigator.clipboard.writeText(json);
+        reqCard.querySelector("#rv-status").textContent = "Copied verification request JSON to clipboard.";
+      } catch (_) {
+        reqCard.querySelector("#rv-status").textContent = "Request staged (clipboard unavailable): " + payload.cred_type;
+      }
+    });
+
+    return reqCard;
+  }
+
+  function ensureAdminToggle(mintCard) {
+    if (document.getElementById("idox-issuer-preview-toggle")) return;
+    const btn = document.createElement("button");
+    btn.id = "idox-issuer-preview-toggle";
+    btn.type = "button";
+    btn.className = "px-2.5 py-1 rounded-lg bg-parchment border border-sand font-mono text-[11px] text-olive hover:text-charcoal";
+    btn.textContent = "Preview User View";
+    btn.onclick = () => {
+      previewUserView = !previewUserView;
+      syncGate();
+    };
+    const header = mintCard.querySelector("div");
+    if (header) header.appendChild(btn);
+  }
+
+  function syncGate() {
+    const form = document.querySelector('form[onsubmit="handleMintDomainCredential(event)"]');
+    if (!form || !form.parentElement) return;
+    const mintCard = form.parentElement;
+    const reqCard = ensureRequestCard(mintCard);
+    ensureAdminToggle(mintCard);
+
+    const addrInput = reqCard.querySelector("#rv-addr");
+    const connected = getConnectedAddr();
+    if (addrInput && connected && !addrInput.value) addrInput.value = connected;
+
+    const authorized = isIssuerAuthorized();
+    mintCard.style.display = authorized ? "" : "none";
+    reqCard.style.display = authorized ? "none" : "";
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    syncGate();
+    setInterval(syncGate, 1500);
+  });
 })();
 </script>
 
