@@ -761,6 +761,71 @@
     <!-- TAB 4: DEFI-LITE POOLS & TOKENOMICS                                 -->
     <!-- =================================================================== -->
     <section id="tab-defi" class="tab-panel hidden space-y-6">
+
+<div id="idox-cdp-panel" style="margin:0 0 24px 0;padding:20px;border-radius:14px;border:1px solid rgba(20,61,43,0.18);background:var(--card, rgba(255,255,255,0.88));box-shadow:0 4px 16px rgba(0,0,0,0.04);">
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;">
+    <div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <h3 style="margin:0;font-size:1.15rem;">Self-Repaying LP Vaults ($IXC CDP)</h3>
+        <span style="font-size:0.72rem;font-weight:600;padding:3px 9px;border-radius:999px;background:rgba(20,61,43,0.12);color:#143d2b;">LIVE ON ONYX (onyx-1)</span>
+        <span id="cdp-pause-pill" style="font-size:0.72rem;font-weight:600;padding:3px 9px;border-radius:999px;background:rgba(16,185,129,0.14);color:#065f46;">ACTIVE</span>
+      </div>
+      <p style="margin:4px 0 0 0;font-size:0.86rem;opacity:0.78;">Lock full-range GnoSwap LP positions, mint $IXC or draw native GNOT credit, and route 50% of LP yield to auto-repay debt + 50% to PCV reserves.</p>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <a href="https://onyx.testnets.gno.land/r/g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne/idox_cdp" target="_blank" rel="noopener" style="font-size:0.8rem;padding:6px 12px;border-radius:8px;border:1px solid rgba(20,61,43,0.22);text-decoration:none;color:inherit;">Gnoweb ↗</a>
+      <button type="button" onclick="window.loadIdoxCDP && window.loadIdoxCDP()" style="font-size:0.8rem;padding:6px 12px;border-radius:8px;border:none;background:#143d2b;color:#fff;cursor:pointer;">Refresh Live Data</button>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px;">
+    <div style="padding:12px 14px;border-radius:10px;background:rgba(20,61,43,0.05);border:1px solid rgba(20,61,43,0.1);">
+      <div style="font-size:0.74rem;opacity:0.72;">Total $IXC Debt</div>
+      <div id="cdp-kpi-debt" style="font-size:1.2rem;font-weight:700;margin-top:4px;">—</div>
+    </div>
+    <div style="padding:12px 14px;border-radius:10px;background:rgba(20,61,43,0.05);border:1px solid rgba(20,61,43,0.1);">
+      <div style="font-size:0.74rem;opacity:0.72;">Auto-Repaid by LP Yield</div>
+      <div id="cdp-kpi-repaid" style="font-size:1.2rem;font-weight:700;margin-top:4px;color:#047857;">—</div>
+    </div>
+    <div style="padding:12px 14px;border-radius:10px;background:rgba(20,61,43,0.05);border:1px solid rgba(20,61,43,0.1);">
+      <div style="font-size:0.74rem;opacity:0.72;">PCV Insurance Reserve</div>
+      <div id="cdp-kpi-pcv" style="font-size:1.2rem;font-weight:700;margin-top:4px;">—</div>
+    </div>
+    <div style="padding:12px 14px;border-radius:10px;background:rgba(20,61,43,0.05);border:1px solid rgba(20,61,43,0.1);">
+      <div style="font-size:0.74rem;opacity:0.72;">Native Pool Liquidity</div>
+      <div id="cdp-kpi-pool" style="font-size:1.2rem;font-weight:700;margin-top:4px;">—</div>
+    </div>
+  </div>
+
+  <div style="overflow-x:auto;margin-bottom:14px;">
+    <table style="width:100%;border-collapse:collapse;font-size:0.84rem;">
+      <thead>
+        <tr style="text-align:left;border-bottom:1px solid rgba(20,61,43,0.16);opacity:0.75;">
+          <th style="padding:8px 6px;">Vault</th>
+          <th style="padding:8px 6px;">LP Pair</th>
+          <th style="padding:8px 6px;">Collateral</th>
+          <th style="padding:8px 6px;">$IXC Debt</th>
+          <th style="padding:8px 6px;">GNOT Debt</th>
+          <th style="padding:8px 6px;">Auto-Repaid</th>
+          <th style="padding:8px 6px;">Health (CR)</th>
+          <th style="padding:8px 6px;">Status</th>
+        </tr>
+      </thead>
+      <tbody id="cdp-vaults-body">
+        <tr><td colspan="8" style="padding:12px 6px;opacity:0.7;">Loading live vaults from Onyx...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:10px;border-top:1px solid rgba(20,61,43,0.1);">
+    <span style="font-size:0.78rem;font-weight:600;opacity:0.78;">Onyx Adena Quick Actions (Vault #1):</span>
+    <button type="button" onclick="window.cdpAdenaCall('BorrowIXC', ['1', '5000000'], '')" style="font-size:0.78rem;padding:6px 10px;border-radius:8px;border:1px solid rgba(20,61,43,0.25);background:transparent;cursor:pointer;">Borrow 5 IXC</button>
+    <button type="button" onclick="window.cdpAdenaCall('RepayIXC', ['1', '5000000'], '')" style="font-size:0.78rem;padding:6px 10px;border-radius:8px;border:1px solid rgba(20,61,43,0.25);background:transparent;cursor:pointer;">Repay 5 IXC</button>
+    <button type="button" onclick="window.cdpAdenaCall('DepositPoolLiquidity', ['1000000'], '1000000ugnot')" style="font-size:0.78rem;padding:6px 10px;border-radius:8px;border:1px solid rgba(20,61,43,0.25);background:transparent;cursor:pointer;">Add 1 GNOT Pool Liquidity</button>
+    <span id="cdp-action-msg" style="font-size:0.78rem;opacity:0.8;margin-left:auto;"></span>
+  </div>
+</div>
+
     <!-- IDOX-LIVE-POOLS-HTML-START -->
     <div id="live-funding-pools-panel" class="rounded-2xl bg-ivory border border-sand p-5 shadow-sm space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
@@ -2623,5 +2688,115 @@
 })();
 </script>
 <!-- IDOX-POOLS-ARCH-JS-END -->
+
+<script>
+(function() {
+  const CDP_RPC = "https://rpc.onyx.testnets.gno.land:443";
+  const CDP_PKG = "gno.land/r/g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne/idox_cdp";
+
+  async function queryCDP(route) {
+    const res = await fetch(CDP_RPC, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 1,
+        method: "abci_query",
+        params: { path: "vm/qrender", data: btoa(CDP_PKG + ":" + route) }
+      })
+    });
+    const j = await res.json();
+    const raw = j && j.result && j.result.response && j.result.response.ResponseBase && j.result.response.ResponseBase.Data;
+    if (!raw) throw new Error("Empty ABCI response for " + route);
+    return JSON.parse(atob(raw));
+  }
+
+  function fmt6(v) {
+    return (Number(v || 0) / 1e6).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  window.loadIdoxCDP = async function() {
+    const tbody = document.getElementById("cdp-vaults-body");
+    try {
+      const [stats, vData] = await Promise.all([queryCDP("json/cdp"), queryCDP("json/vaults")]);
+      document.getElementById("cdp-kpi-debt").textContent = fmt6(stats.total_ixc_debt) + " IXC";
+      document.getElementById("cdp-kpi-repaid").textContent = fmt6(stats.total_auto_repaid) + " IXC";
+      document.getElementById("cdp-kpi-pcv").textContent = fmt6(stats.pcv_insurance_reserve) + " IXC";
+      document.getElementById("cdp-kpi-pool").textContent = fmt6(stats.available_pool_ugnot) + " / " + fmt6(stats.pool_liquidity_ugnot) + " GNOT";
+
+      const pill = document.getElementById("cdp-pause-pill");
+      if (stats.paused) {
+        pill.textContent = "PAUSED";
+        pill.style.background = "rgba(220,38,38,0.14)";
+        pill.style.color = "#991b1b";
+      } else {
+        pill.textContent = "ACTIVE";
+        pill.style.background = "rgba(16,185,129,0.14)";
+        pill.style.color = "#065f46";
+      }
+
+      const list = (vData && vData.vaults) || [];
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="8" style="padding:12px 6px;opacity:0.7;">No active vaults yet.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.map(function(v) {
+        const totalDebt = Number(v.ixc_debt || 0) + Number(v.native_debt_ugnot || 0);
+        const cr = totalDebt > 0 ? ((Number(v.collateral_value || 0) / totalDebt) * 100).toFixed(1) + "%" : "∞";
+        const status = v.liquidated ? "Liquidated" : (v.staked ? "Staked · Full-Range" : "Active");
+        return '<tr style="border-bottom:1px solid rgba(20,61,43,0.08);">' +
+          '<td style="padding:8px 6px;font-weight:600;">#' + v.id + '</td>' +
+          '<td style="padding:8px 6px;">' + v.pool_pair + '</td>' +
+          '<td style="padding:8px 6px;">$' + fmt6(v.collateral_value) + '</td>' +
+          '<td style="padding:8px 6px;">' + fmt6(v.ixc_debt) + ' IXC</td>' +
+          '<td style="padding:8px 6px;">' + fmt6(v.native_debt_ugnot) + ' GNOT</td>' +
+          '<td style="padding:8px 6px;color:#047857;">' + fmt6(v.auto_repaid_total) + ' IXC</td>' +
+          '<td style="padding:8px 6px;font-weight:600;">' + cr + '</td>' +
+          '<td style="padding:8px 6px;">' + status + '</td>' +
+        '</tr>';
+      }).join("");
+    } catch (err) {
+      if (tbody) tbody.innerHTML = '<tr><td colspan="8" style="padding:12px 6px;color:#991b1b;">Could not fetch Onyx CDP state: ' + err.message + '</td></tr>';
+    }
+  };
+
+  window.cdpAdenaCall = async function(func, args, send) {
+    const msgEl = document.getElementById("cdp-action-msg");
+    if (!window.adena) {
+      msgEl.textContent = "Install or unlock Adena Wallet (switched to onyx-1) to sign.";
+      return;
+    }
+    try {
+      const acct = await window.adena.GetAccount();
+      const caller = acct && acct.data && acct.data.address;
+      if (!caller) {
+        msgEl.textContent = "Connect Adena Wallet first.";
+        return;
+      }
+      msgEl.textContent = "Awaiting Adena signature for " + func + "...";
+      const res = await window.adena.DoContract({
+        messages: [{
+          type: "/vm.m_call",
+          value: { caller: caller, send: send || "", pkg_path: CDP_PKG, func: func, args: args }
+        }],
+        gasFee: 1000000,
+        gasWanted: 20000000,
+        memo: "IDOX CDP: " + func
+      });
+      msgEl.textContent = res && res.status === "success" ? "Confirmed! Refreshing..." : ("Adena: " + ((res && res.message) || "cancelled"));
+      if (res && res.status === "success") setTimeout(window.loadIdoxCDP, 2500);
+    } catch (e) {
+      msgEl.textContent = "Error: " + e.message;
+    }
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", window.loadIdoxCDP);
+  } else {
+    window.loadIdoxCDP();
+  }
+})();
+</script>
+
 </body>
 </html>
