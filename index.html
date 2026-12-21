@@ -1065,27 +1065,26 @@
         <!-- Dynamic Gnoweb & GitHub Links -->
         <div class="lg:col-span-5 space-y-4">
           <div class="ivory-card rounded-2xl p-5 space-y-3 text-xs">
-            <div id="idox-arch-top-pair" class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start min-w-0">
-  <div class="min-w-0"><div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-2">
               <h2 class="text-sm font-bold text-charcoal">Live Gnoweb Realms</h2>
-              <span id="arch-net-badge" class="px-2 py-0.5 rounded bg-forest-soft text-forest font-mono text-[10px] font-bold">gnoland-1</span>
-            </div></div>
-  <div class="min-w-0"><div class="ivory-card rounded-2xl p-5 space-y-3 text-xs">
+              <span id="arch-net-badge" class="px-2 py-0.5 rounded bg-forest-soft text-forest font-mono text-[10px] font-bold shrink-0">gnoland-1</span>
+            </div>
+            <div id="arch-gnoweb-links" class="space-y-2 font-mono"></div>
+          </div>
+
+          <div class="ivory-card rounded-2xl p-5 space-y-3 text-xs">
             <h2 class="text-sm font-bold text-charcoal">Open-Source Repositories</h2>
             <div class="space-y-2 font-mono">
-              <a href="https://github.com/ehartman85/IDOX" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-2.5 rounded-xl bg-parchment hover:bg-sandsoft border border-sand text-charcoal">
-                <span>ehartman85/IDOX</span><span class="text-forest">GitHub ↗</span>
+              <a href="https://github.com/ehartman85/IDOX" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-parchment hover:bg-sandsoft border border-sand text-charcoal">
+                <span class="truncate">ehartman85/IDOX</span><span class="text-forest whitespace-nowrap shrink-0">GitHub ↗</span>
               </a>
-              <a href="https://github.com/ehartman85/idox-agent" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-2.5 rounded-xl bg-parchment hover:bg-sandsoft border border-sand text-charcoal">
-                <span>ehartman85/idox-agent</span><span class="text-forest">GitHub ↗</span>
+              <a href="https://github.com/ehartman85/idox-agent" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-parchment hover:bg-sandsoft border border-sand text-charcoal">
+                <span class="truncate">ehartman85/idox-agent</span><span class="text-forest whitespace-nowrap shrink-0">GitHub ↗</span>
               </a>
-              <a href="https://github.com/ehartman85/idox-mcp" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-2.5 rounded-xl bg-parchment hover:bg-sandsoft border border-sand text-charcoal">
-                <span>ehartman85/idox-mcp</span><span class="text-forest">GitHub ↗</span>
+              <a href="https://github.com/ehartman85/idox-mcp" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-parchment hover:bg-sandsoft border border-sand text-charcoal">
+                <span class="truncate">ehartman85/idox-mcp</span><span class="text-forest whitespace-nowrap shrink-0">GitHub ↗</span>
               </a>
             </div>
-          </div></div>
-</div>
-            <div id="arch-gnoweb-links" class="space-y-2 font-mono"></div>
           </div>
 
           
@@ -2137,7 +2136,10 @@
     ["r/" + A + "/idox_appraisal", "Asset Appraisal Ledger"],
     ["p/" + A + "/dao", "DAO Engine (Pure)"],
     ["p/" + A + "/guard", "Treasury Firewall (Pure)"],
-    ["r/" + A + "/dao_station", "DAO Station Realm"]
+    ["r/" + A + "/idox_pools_router", "Pools CSV Router"],
+    ["r/" + A + "/dao_station", "DAO Station Realm"],
+    ["r/" + A + "/multisig", "Shared Multisig Wallets"],
+    ["r/" + A + "/dao_boards", "DAO Community Boards"]
   ];
   const ONYX = [
     ["r/" + A + "/idox", "Core Escrow (Onyx)"],
