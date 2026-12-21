@@ -719,10 +719,10 @@
                   <option value="dao_reviewer">dao_reviewer (DAO Reviewer)</option>
                   <option value="project_operator">project_operator (General Operator)</option>
                   <option value="security_auditor">security_auditor (Security / QA)</option>
-                  <option value="gc_license">gc_license (Regulated Vertical)</option>
-                  <option value="MASTER_ELEC">MASTER_ELEC (Regulated Vertical)</option>
-                  <option value="plumbing_master">plumbing_master</option>
-                  <option value="inspector_building">inspector_building</option>
+                  
+                  
+                  
+                  
                   <option value="dot_carrier">dot_carrier</option>
                   <option value="epa_certified">epa_certified</option>
                   <option value="nabcep_solar">nabcep_solar</option>
@@ -2974,19 +2974,17 @@
           </select>
         </div>
         <div>
-          <label class="block font-semibold text-charcoal mb-1">Credential / License Type</label>
-          <input id="rv-type" list="rv-type-presets" type="text" placeholder="e.g. MASTER_ELEC, cpa_auditor, dao_reviewer" required class="w-full px-3 py-2 rounded-xl bg-parchment border border-sand font-mono text-charcoal" />
+          <label class="block font-semibold text-charcoal mb-1">Credential Type</label>
+          <input id="rv-type" list="rv-type-presets" type="text" placeholder="e.g. dao_reviewer, grant_reviewer, cpa_auditor" required class="w-full px-3 py-2 rounded-xl bg-parchment border border-sand font-mono text-charcoal" />
           <datalist id="rv-type-presets">
-            <option value="MASTER_ELEC"></option>
-            <option value="gc_license"></option>
-            <option value="plumbing_master"></option>
-            <option value="inspector_building"></option>
-            <option value="dot_carrier"></option>
-            <option value="epa_certified"></option>
-            <option value="nabcep_solar"></option>
-            <option value="trade_exporter"></option>
-            <option value="cpa_auditor"></option>
             <option value="dao_reviewer"></option>
+            <option value="grant_reviewer"></option>
+            <option value="grant_applicant"></option>
+            <option value="launchpad_founder"></option>
+            <option value="cpa_auditor"></option>
+            <option value="underwriter_verified"></option>
+            <option value="escrow_arbiter"></option>
+            <option value="operator_verified"></option>
           </datalist>
         </div>
         <div>
@@ -2994,7 +2992,7 @@
           <input id="rv-jur" type="text" value="GLOBAL" required class="w-full px-3 py-2 rounded-xl bg-parchment border border-sand font-mono text-charcoal" />
         </div>
         <div class="sm:col-span-2">
-          <label class="block font-semibold text-charcoal mb-1">Evidence / License Dossier CID (IPFS or URL)</label>
+          <label class="block font-semibold text-charcoal mb-1">Verification Dossier CID (IPFS or URL)</label>
           <input id="rv-cid" type="text" placeholder="ipfs://Qm... (hashed off-chain, never stored as plaintext PII)" required class="w-full px-3 py-2 rounded-xl bg-parchment border border-sand font-mono text-charcoal" />
         </div>
         <div class="sm:col-span-2 flex flex-wrap items-center justify-between gap-2 pt-1">
