@@ -71,6 +71,46 @@
     ::-webkit-scrollbar-track { background: #F6F2E9; }
     ::-webkit-scrollbar-thumb { background: #CFC3AF; border-radius: 9999px; }
   </style>
+<!-- IDOX-INSPECTOR-LAYOUT-FIX-START -->
+<style id="idox-inspector-layout-fix">
+  /* Prevent grid/flex children from blowing out or squeezing into vertical ribbons */
+  details, details > div, #tab-arch .grid > div, #tab-arch .flex > div {
+    min-width: 0;
+  }
+  details > summary {
+    white-space: normal;
+    line-height: 1.35;
+    word-break: normal;
+  }
+  /* Keep RPC tester chips, labels, and Run button inside the card */
+  [class*="rpc"], [id*="rpc"], [class*="inspector"], [id*="inspector"] {
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  #rpc-presets, .rpc-presets, .preset-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  #rpc-presets button, #rpc-presets a, .rpc-presets button {
+    white-space: nowrap;
+    flex: 0 0 auto;
+  }
+  /* Stop floating/clipped Run abci_query buttons from overlapping repo rows */
+  button[title*="abci_query"], [data-action="run-abci"], .run-abci-btn {
+    position: static !important;
+    float: none !important;
+    margin-top: 10px;
+    z-index: auto !important;
+  }
+  pre, code, .query-output, #rpc-output {
+    max-width: 100%;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+</style>
+<!-- IDOX-INSPECTOR-LAYOUT-FIX-END -->
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-forest/15 selection:text-forest">
 
