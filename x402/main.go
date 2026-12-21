@@ -73,16 +73,19 @@ func main() {
 		},
 	}
 
-	x402Handler := nethttpmw.X402Payment(nethttpmw.Config{
-		Routes:      routes,
-		Facilitator: x402http.NewHTTPFacilitatorClient(&x402http.FacilitatorConfig{URL: *facURL}),
-		Schemes:     []nethttpmw.SchemeConfig{{Network: "gno:onyx-1", Server: gnoexact.NewExactGnoScheme()}},
-	})(mux)
-
 	creds := &middleware.GnoCredChecker{
 		RPCURL:    *rpcURL,
 		CredsPath: *credsPkg,
 	}
+
+	boundMux := middleware.PayerBindingGate(creds, *credType, *jurisdiction)(mux)
+
+	x402Handler := nethttpmw.X402Payment(nethttpmw.Config{
+		Routes:      routes,
+		Facilitator: x402http.NewHTTPFacilitatorClient(&x402http.FacilitatorConfig{URL: *facURL}),
+		Schemes:     []nethttpmw.SchemeConfig{{Network: "gno:onyx-1", Server: gnoexact.NewExactGnoScheme()}},
+	})(boundMux)
+
 	handler := middleware.SoulboundPreGate(creds, *credType, *jurisdiction)(x402Handler)
 
 	log.Printf("idox-x402-gateway listening on %s (soulbound %s:%s + gno:onyx-1 -> %s)", *addr, *credType, *jurisdiction, *payTo)
