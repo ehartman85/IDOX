@@ -1063,19 +1063,13 @@
 
         <!-- Right Column: Open-Source Repositories -->
         <div class="lg:col-span-6 ivory-card rounded-2xl p-5 space-y-3 text-xs min-w-0">
-          <h2 class="text-sm font-bold text-charcoal">Open-Source Repositories</h2>
-          <div class="space-y-2 font-mono">
-            <a href="https://github.com/ehartman85/IDOX" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-parchment hover:bg-sandsoft border border-sand text-charcoal">
-              <span class="truncate">ehartman85/IDOX</span><span class="text-forest whitespace-nowrap shrink-0">GitHub ↗</span>
-            </a>
-            <a href="https://github.com/ehartman85/idox-agent" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-parchment hover:bg-sandsoft border border-sand text-charcoal">
-              <span class="truncate">ehartman85/idox-agent</span><span class="text-forest whitespace-nowrap shrink-0">GitHub ↗</span>
-            </a>
-            <a href="https://github.com/ehartman85/idox-mcp" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-parchment hover:bg-sandsoft border border-sand text-charcoal">
-              <span class="truncate">ehartman85/idox-mcp</span><span class="text-forest whitespace-nowrap shrink-0">GitHub ↗</span>
-            </a>
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-bold text-charcoal">Open-Source Repositories</h2>
+            <span class="px-2 py-0.5 rounded bg-forest-soft text-forest font-mono text-[10px] font-bold shrink-0">8 Repos</span>
           </div>
+          <div id="arch-github-repos" class="space-y-2 font-mono"></div>
         </div>
+
 
         <!-- Interactive Live RPC Query Tester -->
         <div class="lg:col-span-7 ivory-card rounded-2xl p-5 sm:p-6 space-y-4">
@@ -2137,9 +2131,14 @@
     ["r/" + A + "/cov_token_v3", "$COV Token"]
   ];
   const REPOS = [
-    "ehartman85/idox-grants",
-    "ehartman85/idox-launchpad",
-    "ehartman85/idox-dao"
+    ["ehartman85/IDOX", "Core Realms, CDP Custody & Hub"],
+    ["ehartman85/idox-dao-station", "DAO Engine, Guard & Treasury"],
+    ["ehartman85/idox-agent", "Scoped AI Auditor Daemon"],
+    ["ehartman85/idox-mcp", "Multi-Realm MCP Server (Go)"],
+    ["ehartman85/idox-grants", "Grants & RFP Portal"],
+    ["ehartman85/idox-launchpad", "Tranched Credit Launchpad"],
+    ["ehartman85/idox-dao", "DAO Tooling Station UI"],
+    ["ehartman85/gnoland-atone-tracker", "Gno & AtomOne Pulse Tracker"]
   ];
   function renderRealms() {
     const box = document.getElementById("arch-gnoweb-links");
@@ -2155,17 +2154,15 @@
       </a>`
     ).join("");
   }
-  function addRepos() {
-    const mcp = document.querySelector('a[href="https://github.com/ehartman85/idox-mcp"]');
-    if (!mcp) return;
-    REPOS.forEach(r => {
-      const url = "https://github.com/" + r;
-      if (document.querySelector(`a[href="${url}"]`)) return;
-      const a = mcp.cloneNode(true);
-      a.href = url;
-      a.querySelector("span").textContent = r;
-      mcp.parentElement.appendChild(a);
-    });
+    function addRepos() {
+    const box = document.getElementById("arch-github-repos");
+    if (!box) return;
+    box.innerHTML = REPOS.map(([r, desc]) =>
+      `<a href="https://github.com/${r}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-parchment hover:bg-sandsoft border border-sand text-charcoal">
+        <span class="truncate"><strong>${r}</strong> <span class="text-olive">· ${desc}</span></span>
+        <span class="text-forest whitespace-nowrap shrink-0">GitHub ↗</span>
+      </a>`
+    ).join("");
   }
   function syncRoomLabel() {
     const isOnyx = (document.getElementById("arch-net-badge")?.textContent || "").includes("onyx");
