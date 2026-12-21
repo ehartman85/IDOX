@@ -4,6 +4,7 @@ import (
 	"chain"
 	"chain/runtime"
 	"strconv"
+	"strings"
 
 	"gno.land/p/nt/avl/v0"
 	"gno.land/p/nt/ufmt/v0"
@@ -192,9 +193,18 @@ func mustVault(id uint64) *Vault {
 }
 
 func Render(path string) string {
+	if path == "json/cdp" {
+		return renderCDPJSON()
+	}
+	if path == "json/vaults" {
+		return renderVaultsJSON()
+	}
+	if strings.HasPrefix(path, "json/vault/") {
+		return renderVaultJSON(strings.TrimPrefix(path, "json/vault/"))
+	}
 	return ufmt.Sprintf(
-		"# IDOX CDP — Self-Repaying LP Vaults ($IXC)\n\n- **Total $IXC Debt:** %d\n- **Auto-Repaid by LP Yield:** %d\n- **PCV Insurance Reserve:** %d\n- **Paused:** %t\n",
-		totalDebt, totalAutoRepaid, pcvInsuranceRes, guard.Paused,
+		"# IDOX CDP — Self-Repaying LP Vaults ($IXC)\n\n- **Total $IXC Debt:** %d\n- **Auto-Repaid by LP Yield:** %d\n- **PCV Insurance Reserve:** %d\n- **Native Pool Liquidity:** %d ugnot (%d available)\n- **Paused:** %t\n",
+		totalDebt, totalAutoRepaid, pcvInsuranceRes, poolLiquidity, AvailablePoolLiquidity(), guard.Paused,
 	)
 }
 

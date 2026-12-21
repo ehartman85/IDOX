@@ -60,3 +60,18 @@ func TestCDPLifecycleYieldAutoRepayAndLiquidation(cur realm, t *testing.T) {
 		t.Fatal("unexpected Render() output")
 	}
 }
+
+func TestCDPJSONRoutes(cur realm, t *testing.T) {
+	if got := Render("json/cdp"); !strings.Contains(got, `"pcv_insurance_reserve":`) {
+		t.Fatalf("unexpected json/cdp output: %s", got)
+	}
+	if got := Render("json/vaults"); !strings.Contains(got, `"vaults":[`) {
+		t.Fatalf("unexpected json/vaults output: %s", got)
+	}
+	if got := Render("json/vault/1"); !strings.Contains(got, `"pool_pair":"GNS/wugnot"`) {
+		t.Fatalf("unexpected json/vault/1 output: %s", got)
+	}
+	if got := Render("json/vault/999"); !strings.Contains(got, `"error":"vault not found"`) {
+		t.Fatalf("expected not-found error, got: %s", got)
+	}
+}
