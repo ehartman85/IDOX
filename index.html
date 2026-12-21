@@ -1065,10 +1065,11 @@
         <div class="lg:col-span-6 ivory-card rounded-2xl p-5 space-y-3 text-xs min-w-0">
           <div class="flex items-center justify-between gap-2">
             <h2 class="text-sm font-bold text-charcoal">Open-Source Repositories</h2>
-            <span class="px-2 py-0.5 rounded bg-forest-soft text-forest font-mono text-[10px] font-bold shrink-0">8 Repos</span>
+            <span class="px-2 py-0.5 rounded bg-forest-soft text-forest font-mono text-[10px] font-bold shrink-0">9 Repos</span>
           </div>
           <div id="arch-github-repos" class="space-y-2 font-mono"></div>
         </div>
+
 
 
         <!-- Interactive Live RPC Query Tester -->
@@ -2131,14 +2132,15 @@
     ["r/" + A + "/cov_token_v3", "$COV Token"]
   ];
   const REPOS = [
-    ["ehartman85/IDOX", "Core Realms, CDP Custody & Hub"],
-    ["ehartman85/idox-dao-station", "DAO Engine, Guard & Treasury"],
-    ["ehartman85/idox-agent", "Scoped AI Auditor Daemon"],
-    ["ehartman85/idox-mcp", "Multi-Realm MCP Server (Go)"],
+    ["ehartman85/IDOX", "Core Realms, Escrow, RWA & Credentials"],
+    ["ehartman85/idox-dao-station", "DAO Tooling Station, Guard & Treasury"],
+    ["ehartman85/idox-agent", "Autonomous Go AI Auditor Daemon"],
+    ["ehartman85/idox-mcp", "Zero-Key Go MCP Server for Gno.land"],
     ["ehartman85/idox-grants", "Grants & RFP Portal"],
     ["ehartman85/idox-launchpad", "Tranched Credit Launchpad"],
     ["ehartman85/idox-dao", "DAO Tooling Station UI"],
-    ["ehartman85/gnoland-atone-tracker", "Gno & AtomOne Pulse Tracker"]
+    ["ehartman85/gnoland-atone-tracker", "Gno.land & AtomOne Ecosystem Tracker"],
+    ["ehartman85/chains", "Chain Registry & Network Endpoints"]
   ];
   function renderRealms() {
     const box = document.getElementById("arch-gnoweb-links");
