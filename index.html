@@ -97,6 +97,12 @@
   }
 </style>
 <!-- IDOX-RPC-DETAILS-FIX-END -->
+<!-- IDOX-ARCH-PAIR-CSS-START -->
+<style id="idox-arch-pair-css">
+  #idox-arch-top-pair { grid-column: 1 / -1; width: 100%; }
+  #rpc-inspector-details { grid-column: 1 / -1; width: 100%; margin-top: 1.25rem; }
+</style>
+<!-- IDOX-ARCH-PAIR-CSS-END -->
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-forest/15 selection:text-forest">
 
@@ -1041,14 +1047,12 @@
         <!-- Dynamic Gnoweb & GitHub Links -->
         <div class="lg:col-span-5 space-y-4">
           <div class="ivory-card rounded-2xl p-5 space-y-3 text-xs">
-            <div class="flex items-center justify-between">
+            <div id="idox-arch-top-pair" class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start min-w-0">
+  <div class="min-w-0"><div class="flex items-center justify-between">
               <h2 class="text-sm font-bold text-charcoal">Live Gnoweb Realms</h2>
               <span id="arch-net-badge" class="px-2 py-0.5 rounded bg-forest-soft text-forest font-mono text-[10px] font-bold">gnoland-1</span>
-            </div>
-            <div id="arch-gnoweb-links" class="space-y-2 font-mono"></div>
-          </div>
-
-          <div class="ivory-card rounded-2xl p-5 space-y-3 text-xs">
+            </div></div>
+  <div class="min-w-0"><div class="ivory-card rounded-2xl p-5 space-y-3 text-xs">
             <h2 class="text-sm font-bold text-charcoal">Open-Source Repositories</h2>
             <div class="space-y-2 font-mono">
               <a href="https://github.com/ehartman85/IDOX" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-2.5 rounded-xl bg-parchment hover:bg-sandsoft border border-sand text-charcoal">
@@ -1061,7 +1065,12 @@
                 <span>ehartman85/idox-mcp</span><span class="text-forest">GitHub ↗</span>
               </a>
             </div>
+          </div></div>
+</div>
+            <div id="arch-gnoweb-links" class="space-y-2 font-mono"></div>
           </div>
+
+          
         </div>
 
         <!-- Interactive Live RPC Query Tester -->
