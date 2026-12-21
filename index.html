@@ -1062,32 +1062,29 @@
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-        <!-- Dynamic Gnoweb & GitHub Links -->
-        <div class="lg:col-span-5 space-y-4">
-          <div class="ivory-card rounded-2xl p-5 space-y-3 text-xs">
-            <div class="flex items-center justify-between gap-2">
-              <h2 class="text-sm font-bold text-charcoal">Live Gnoweb Realms</h2>
-              <span id="arch-net-badge" class="px-2 py-0.5 rounded bg-forest-soft text-forest font-mono text-[10px] font-bold shrink-0">gnoland-1</span>
-            </div>
-            <div id="arch-gnoweb-links" class="space-y-2 font-mono"></div>
+        <!-- Left Column: Live Gnoweb Realms -->
+        <div class="lg:col-span-6 ivory-card rounded-2xl p-5 space-y-3 text-xs min-w-0">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-bold text-charcoal">Live Gnoweb Realms</h2>
+            <span id="arch-net-badge" class="px-2 py-0.5 rounded bg-forest-soft text-forest font-mono text-[10px] font-bold shrink-0">gnoland-1</span>
           </div>
+          <div id="arch-gnoweb-links" class="space-y-2 font-mono"></div>
+        </div>
 
-          <div class="ivory-card rounded-2xl p-5 space-y-3 text-xs">
-            <h2 class="text-sm font-bold text-charcoal">Open-Source Repositories</h2>
-            <div class="space-y-2 font-mono">
-              <a href="https://github.com/ehartman85/IDOX" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-parchment hover:bg-sandsoft border border-sand text-charcoal">
-                <span class="truncate">ehartman85/IDOX</span><span class="text-forest whitespace-nowrap shrink-0">GitHub ↗</span>
-              </a>
-              <a href="https://github.com/ehartman85/idox-agent" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-parchment hover:bg-sandsoft border border-sand text-charcoal">
-                <span class="truncate">ehartman85/idox-agent</span><span class="text-forest whitespace-nowrap shrink-0">GitHub ↗</span>
-              </a>
-              <a href="https://github.com/ehartman85/idox-mcp" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-parchment hover:bg-sandsoft border border-sand text-charcoal">
-                <span class="truncate">ehartman85/idox-mcp</span><span class="text-forest whitespace-nowrap shrink-0">GitHub ↗</span>
-              </a>
-            </div>
+        <!-- Right Column: Open-Source Repositories -->
+        <div class="lg:col-span-6 ivory-card rounded-2xl p-5 space-y-3 text-xs min-w-0">
+          <h2 class="text-sm font-bold text-charcoal">Open-Source Repositories</h2>
+          <div class="space-y-2 font-mono">
+            <a href="https://github.com/ehartman85/IDOX" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-parchment hover:bg-sandsoft border border-sand text-charcoal">
+              <span class="truncate">ehartman85/IDOX</span><span class="text-forest whitespace-nowrap shrink-0">GitHub ↗</span>
+            </a>
+            <a href="https://github.com/ehartman85/idox-agent" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-parchment hover:bg-sandsoft border border-sand text-charcoal">
+              <span class="truncate">ehartman85/idox-agent</span><span class="text-forest whitespace-nowrap shrink-0">GitHub ↗</span>
+            </a>
+            <a href="https://github.com/ehartman85/idox-mcp" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-parchment hover:bg-sandsoft border border-sand text-charcoal">
+              <span class="truncate">ehartman85/idox-mcp</span><span class="text-forest whitespace-nowrap shrink-0">GitHub ↗</span>
+            </a>
           </div>
-
-          
         </div>
 
         <!-- Interactive Live RPC Query Tester -->
@@ -2726,10 +2723,11 @@
     if (!card || !card.parentElement) return;
     const det = document.createElement("details");
     det.id = "rpc-inspector-details";
+    det.open = true;
     det.className = "col-span-full w-full min-w-0 rounded-2xl bg-ivory border border-sand p-4 sm:p-5 shadow-sm";
     const sum = document.createElement("summary");
     sum.className = "cursor-pointer text-sm font-bold text-charcoal select-none list-none flex items-center justify-between gap-2";
-    sum.textContent = "Developer & Chain Inspector (Live RPC Query Tester)";
+    sum.innerHTML = '<span>Developer &amp; Chain Inspector (Live RPC Query Tester)</span><span class="text-xs font-mono text-olive">Toggle ▾</span>';
     det.appendChild(sum);
     card.parentElement.insertBefore(det, card);
     card.classList.remove("lg:col-span-7");
