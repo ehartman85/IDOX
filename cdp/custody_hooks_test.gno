@@ -113,3 +113,28 @@ func TestCustodyLifecycleMockRouting(cur realm, t *testing.T) {
 		t.Fatalf("expected position 9001 released to %s", owner)
 	}
 }
+
+func TestComputeEvenSplitRoundingAndBounds(t *testing.T) {
+	// Even split
+	even := ComputeEvenSplit("ugns", 1_000_000)
+	if even.TotalHarvested != 1_000_000 || even.RepayAmount != 500_000 || even.ReserveAmount != 500_000 {
+		t.Fatalf("unexpected even split: %+v", even)
+	}
+
+	// Odd split: conservation holds, remainder stays in reserve
+	odd := ComputeEvenSplit("ugnot", 1_000_001)
+	if odd.RepayAmount != 500_000 || odd.ReserveAmount != 500_001 {
+		t.Fatalf("unexpected odd split: %+v", odd)
+	}
+	if odd.RepayAmount+odd.ReserveAmount != odd.TotalHarvested {
+		t.Fatalf("conservation mismatch: %+v", odd)
+	}
+
+	// Zero and negative harvests clamp cleanly to zero
+	for _, amt := range []int64{0, -1, -500_000} {
+		got := ComputeEvenSplit("uixc", amt)
+		if got.TotalHarvested != 0 || got.RepayAmount != 0 || got.ReserveAmount != 0 {
+			t.Fatalf("expected zeroed split for %d, got %+v", amt, got)
+		}
+	}
+}
