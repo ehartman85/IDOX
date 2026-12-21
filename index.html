@@ -2455,143 +2455,471 @@
 <!-- IDOX-RELAY-UI-START -->
 <script id="idox-relay-ui">
 (function () {
-  const RELAY = "http://127.0.0.1:8092";
-  const ADDR_KEY = "idox_relay_addr";
-  const SESS_KEY = "idox_relay_session";
+  const RELAY = "https://relay.idox.studio";
+  const ADMIN_ADDR = "g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne";
+
+  // Flip PROFILE_CFG to gnoland-1 / idox_profile once mainnet deploy clears GPAS
+  const PROFILE_CFG = {
+    chainId: "onyx-1",
+    label: "Onyx (onyx-1)",
+    rpcUrl: "https://rpc.onyx.testnets.gno.land:443",
+    pkg: "gno.land/r/g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne/idox_profile_v2"
+  };
+  const PULSE_CFG = {
+    rpcUrl: "https://rpc.gno.land:443",
+    pkg: "gno.land/r/g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne/pulse_badges"
+  };
+  const BOARDS = [
+    { slug: "general", name: "General" },
+    { slug: "idox-grants", name: "Grants & RFPs" },
+    { slug: "idox-launchpad", name: "Launchpad & Pools" },
+    { slug: "idox-dao", name: "DAO & Guardrails" }
+  ];
+
+  const ADDR_KEY = "idox_studio_addr";
+  const SESS_KEY = "idox_studio_session";
+  let activeBoard = "general";
+  let connectedAddr = localStorage.getItem(ADDR_KEY) || "";
+  let claimsCache = [];
+  const replyParent = {};
+  const avatarCache = new Map();
 
   const el = (id) => document.getElementById(id);
   const esc = (s) => String(s || "").replace(/[&<>"']/g, (m) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
-  const setStatus = (msg, err) => {
-    const b = el("rb-status");
+  const shortAddr = (a) => a && a.length > 14 ? a.slice(0, 8) + "…" + a.slice(-4) : (a || "");
+
+  function setStatus(id, msg, err) {
+    const b = el(id);
     if (!b) return;
     b.textContent = msg;
     b.className = err ? "text-xs text-red-700 font-medium" : "text-xs text-[#1D3C2E] font-medium";
-  };
+  }
+
+  function getOrCreateSession() {
+    let s = localStorage.getItem(SESS_KEY);
+    if (!s) {
+      const rand = crypto.getRandomValues(new Uint8Array(12));
+      s = "idox-" + Array.from(rand, (b) => b.toString(16).padStart(2, "0")).join("");
+      localStorage.setItem(SESS_KEY, s);
+    }
+    return s;
+  }
+
+  async function qrender(rpcUrl, fullPath) {
+    const res = await fetch(rpcUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "abci_query", params: { path: "vm/qrender", data: btoa(fullPath) } })
+    });
+    const j = await res.json();
+    const raw = j?.result?.response?.ResponseBase?.Data;
+    return raw ? atob(raw) : "";
+  }
+
+  async function resolvePulseAvatar(addr) {
+    if (!addr) return "";
+    if (avatarCache.has(addr)) return avatarCache.get(addr);
+    try {
+      const metaRaw = await qrender(PULSE_CFG.rpcUrl, `${PULSE_CFG.pkg}:json/wallet/${addr}`);
+      const meta = JSON.parse(metaRaw || "{}");
+      if (meta.has_minted && meta.token_id) {
+        const svg = await qrender(PULSE_CFG.rpcUrl, `${PULSE_CFG.pkg}:svg/${meta.token_id}`);
+        if (svg && svg.includes("<svg")) {
+          avatarCache.set(addr, svg);
+          return svg;
+        }
+      }
+    } catch {}
+    const fallback = `<img src="${RELAY}/api/badge-svg?addr=${encodeURIComponent(addr)}" alt="" class="w-full h-full object-cover"/>`;
+    avatarCache.set(addr, fallback);
+    return fallback;
+  }
+
+  async function hydrateAvatars() {
+    const slots = document.querySelectorAll("[data-rb-avatar]");
+    const seen = new Set();
+    slots.forEach((n) => seen.add(n.getAttribute("data-rb-avatar")));
+    for (const addr of seen) {
+      const html = await resolvePulseAvatar(addr);
+      document.querySelectorAll(`[data-rb-avatar="${addr}"]`).forEach((n) => { n.innerHTML = html; });
+    }
+  }
+
+  async function adenaCall(fnName, args, memo) {
+    if (!window.adena) throw new Error("Adena Wallet not detected.");
+    await window.adena.AddEstablish("IDOX Studio");
+    const acct = await window.adena.GetAccount();
+    const caller = acct?.data?.address;
+    if (!caller) throw new Error("Unlock Adena Wallet first.");
+    const res = await window.adena.DoContract({
+      messages: [{ type: "/vm.m_call", value: { caller, send: "", pkg_path: PROFILE_CFG.pkg, func: fnName, args } }],
+      gasFee: 100000,
+      gasWanted: 10000000,
+      memo: memo || "IDOX Studio"
+    });
+    if (res?.status && res.status !== "success") throw new Error(res.message || "Transaction rejected");
+    return res;
+  }
+
+  async function connectAdena() {
+    try {
+      if (!window.adena) return setStatus("rb-status", "Install Adena Wallet to sign in and verify.", true);
+      await window.adena.AddEstablish("IDOX Studio");
+      const acct = await window.adena.GetAccount();
+      const addr = acct?.data?.address || "";
+      if (!addr) return setStatus("rb-status", "Could not read Adena account.", true);
+      connectedAddr = addr;
+      localStorage.setItem(ADDR_KEY, addr);
+      updateWalletBar();
+      await Promise.all([loadMember(), loadMyDoxClaim(), loadAdminQueue()]);
+      setStatus("rb-status", `Connected ${shortAddr(addr)}`, false);
+    } catch (e) {
+      setStatus("rb-status", e.message || "Adena connection failed", true);
+    }
+  }
+
+  function updateWalletBar() {
+    const lbl = el("rb-wallet-label");
+    if (lbl) lbl.textContent = connectedAddr ? `Wallet: ${shortAddr(connectedAddr)}` : "Not connected";
+    const adm = el("rb-admin-box");
+    if (adm) adm.style.display = connectedAddr === ADMIN_ADDR ? "block" : "none";
+  }
+
+  async function loadMember() {
+    if (!connectedAddr) return;
+    try {
+      const r = await fetch(`${RELAY}/api/member/${encodeURIComponent(connectedAddr)}`);
+      const j = await r.json();
+      if (!r.ok) {
+        el("rb-pfp-meta").textContent = `No Member Pass found on ${PROFILE_CFG.label} yet — claim once below.`;
+        el("rb-pass-actions").style.display = "flex";
+        return;
+      }
+      const m = j.member || {};
+      el("rb-pfp-svg").innerHTML = j.svg || "";
+      el("rb-gnome-svg").innerHTML = j.gnome_svg || `<span class="text-[10px] text-[#8DA598] text-center px-1">420 Cap</span>`;
+      el("rb-pfp-meta").textContent = `${m.handle} · Stage ${m.stage} (${m.stage_name}) · ${m.posts} posts${m.doxxed ? " · DOXXED GLOW" : ""}${m.gnome_mint_id ? ` · Gnome #${m.gnome_mint_id}/420` : ""}`;
+      el("rb-pass-actions").style.display = "flex";
+    } catch {
+      el("rb-pfp-meta").textContent = "Could not reach relay.idox.studio";
+    }
+  }
 
   function renderReplies(tid, replies, parentId = 0, depth = 0) {
     const kids = (replies || []).filter((r) => (r.parent_id || 0) === parentId);
     if (!kids.length) return "";
     return kids.map((rp) => `
       <div class="${depth ? "ml-4 pl-3 border-l-2 border-[#DCE5E0]" : ""} space-y-1.5 mt-2">
-        <div class="text-xs bg-white/80 rounded-lg px-3 py-2 border border-[#DCE5E0]/70">
-          <div class="flex items-center justify-between gap-2">
-            <strong class="text-[#14261E]">${esc(rp.handle)}</strong>
-            <button type="button" onclick="window.__idoxSetParent(${tid},${rp.id},'${esc(rp.handle)}')" class="text-[11px] text-[#1D3C2E] underline">Thread reply</button>
+        <div class="text-xs bg-white/90 rounded-lg px-3 py-2 border border-[#DCE5E0]/80 flex gap-2.5 items-start">
+          <div data-rb-avatar="${esc(rp.author)}" class="w-7 h-7 rounded-full overflow-hidden shrink-0 border border-[#DCE5E0] bg-[#F1F5F3]"></div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-2">
+              <strong class="text-[#14261E]">${esc(rp.handle || shortAddr(rp.author))}</strong>
+              <button type="button" onclick="window.__idoxSetParent(${tid},${rp.id})" class="text-[11px] text-[#1D3C2E] underline">Reply</button>
+            </div>
+            <p class="text-[#4A6356] mt-0.5 break-words">${esc(rp.body)}</p>
           </div>
-          <p class="text-[#4A6356] mt-0.5">${esc(rp.body)}</p>
         </div>
         ${renderReplies(tid, replies, rp.id, depth + 1)}
       </div>`).join("");
   }
-
-  async function loadMember() {
-    const addr = (el("rb-addr")?.value || "").trim();
-    if (!addr) return;
-    localStorage.setItem(ADDR_KEY, addr);
-    try {
-      const r = await fetch(`${RELAY}/api/member/${encodeURIComponent(addr)}`);
-      const j = await r.json();
-      if (!r.ok) { el("rb-pfp-meta").textContent = j.error || "Pass not found on Onyx"; return; }
-      const m = j.member || {};
-      el("rb-pfp-svg").innerHTML = j.svg || "";
-      el("rb-gnome-svg").innerHTML = j.gnome_svg || "";
-      el("rb-pfp-meta").textContent = `${m.handle} · Stage ${m.stage} (${m.stage_name}) · ${m.posts} posts${m.doxxed ? " · DOXXED GLOW" : ""}${m.gnome_mint_id ? ` · Gnome #${m.gnome_mint_id}/420` : ""}`;
-    } catch { el("rb-pfp-meta").textContent = "Relay offline (:8092)"; }
-  }
   async function loadThreads() {
-    const board = (el("rb-board")?.value || "general").trim();
     const box = el("rb-threads");
     if (!box) return;
     try {
-      const r = await fetch(`${RELAY}/api/boards?board=${encodeURIComponent(board)}`);
+      const r = await fetch(`${RELAY}/api/boards?board=${encodeURIComponent(activeBoard)}`);
       const threads = (await r.json()).threads || [];
       box.innerHTML = threads.length ? threads.map((t) => `
-        <div class="rounded-xl p-4 bg-[#F7FAF8] border border-[#DCE5E0] space-y-2">
-          <div class="flex justify-between gap-2"><strong class="text-sm text-[#14261E]">#${t.id} ${esc(t.title)}</strong><span class="text-[11px] text-[#5B7266]">${esc(t.handle)}</span></div>
-          <p class="text-xs text-[#14261E]">${esc(t.body)}</p>
-          <div class="text-[11px] px-2.5 py-1.5 rounded-lg bg-[#E7F0EB] text-[#1D3C2E]"><strong>Memory:</strong> ${esc(t.summary)}</div>
-          <div class="pl-3 border-l-2 border-[#1D3C2E]/30">${renderReplies(t.id, t.replies, 0, 0)}</div>
-          <div id="rb-target-${t.id}" class="hidden text-[11px] text-[#1D3C2E] flex items-center gap-2">
-            <span>Replying to <strong id="rb-target-lbl-${t.id}"></strong></span>
-            <button type="button" onclick="window.__idoxClearParent(${t.id})" class="underline">Reset to root</button>
+        <div class="rounded-xl p-4 bg-[#F7FAF8] border border-[#DCE5E0] space-y-2.5">
+          <div class="flex items-start gap-2.5">
+            <div data-rb-avatar="${esc(t.author)}" class="w-9 h-9 rounded-full overflow-hidden shrink-0 border border-[#DCE5E0] bg-white"></div>
+            <div class="flex-1 min-w-0">
+              <div class="flex justify-between gap-2"><strong class="text-sm text-[#14261E]">#${t.id} ${esc(t.title)}</strong><span class="text-[11px] text-[#5B7266]">${esc(t.handle || shortAddr(t.author))}</span></div>
+              <p class="text-xs text-[#14261E] mt-1 break-words">${esc(t.body)}</p>
+            </div>
           </div>
+          <div class="text-[11px] px-2.5 py-1.5 rounded-lg bg-[#E7F0EB] text-[#1D3C2E]"><strong>Catch Me Up:</strong> ${esc(t.summary)}</div>
+          <div>${renderReplies(t.id, t.replies || [])}</div>
+          <div id="rb-parent-pill-${t.id}" class="text-[11px] text-[#1D3C2E] hidden"></div>
           <div class="flex gap-2 pt-1">
             <input id="rb-rep-${t.id}" placeholder="Write a zero-gas reply..." class="flex-1 px-3 py-1.5 rounded-lg bg-white border border-[#DCE5E0] text-xs" />
             <button type="button" onclick="window.__idoxReply(${t.id})" class="px-3 py-1.5 rounded-lg bg-[#1D3C2E] text-white text-xs font-semibold">Reply</button>
           </div>
-        </div>`).join("") : '<div class="text-xs text-[#5B7266]">No threads yet. Start the first one above.</div>';
-    } catch { box.innerHTML = '<div class="text-xs text-amber-800">Start idox-relay on :8092 to load zero-gas threads.</div>'; }
+        </div>`).join("") : '<div class="text-xs text-[#5B7266] py-2">No threads on this board yet. Start the first conversation above.</div>';
+      hydrateAvatars();
+    } catch {
+      box.innerHTML = '<div class="text-xs text-amber-800">Could not load threads from relay.idox.studio.</div>';
+    }
   }
 
-  window.__idoxSetParent = (tid, pid, handle) => {
-    const inp = el(`rb-rep-${tid}`);
-    if (!inp) return;
-    inp.dataset.parentId = String(pid);
-    el(`rb-target-${tid}`).classList.remove("hidden");
-    el(`rb-target-lbl-${tid}`).textContent = `@${handle} (#${pid})`;
-    inp.focus();
+  async function loadMyDoxClaim() {
+    if (!connectedAddr) return;
+    try {
+      const r = await fetch(`${RELAY}/api/dox/claims?wallet=${encodeURIComponent(connectedAddr)}`);
+      const j = await r.json();
+      const c = j.claim;
+      if (!c) return;
+      const badge = c.is_gnomail ? "GnoMail Soulbound Gnome (#1–#420) + Doxxed Glow" : "Doxxed Glow";
+      const txt = c.status === "minted"
+        ? `Verified & Minted (${badge})${c.tx_hash ? " · TX: " + c.tx_hash.slice(0, 12) + "…" : ""}`
+        : `Email verified (${badge}) — queued for on-chain mint!`;
+      setStatus("rb-dox-status", txt, false);
+    } catch {}
+  }
+
+  async function loadAdminQueue() {
+    if (connectedAddr !== ADMIN_ADDR) return;
+    const listEl = el("rb-admin-list");
+    if (!listEl) return;
+    try {
+      const r = await fetch(`${RELAY}/api/dox/claims`);
+      const j = await r.json();
+      claimsCache = (j.claims || []).sort((a, b) => (b.verified_at || 0) - (a.verified_at || 0));
+      const pending = claimsCache.filter((c) => c.status !== "minted");
+      listEl.innerHTML = pending.length ? pending.map((c, idx) => {
+        const origIdx = claimsCache.indexOf(c);
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-[#DCE5E0] text-xs">
+            <div class="space-y-0.5">
+              <div><strong class="text-[#14261E]">${esc(c.display_name || "Unnamed")}</strong> <span class="text-[#5B7266]">(${esc(c.org_name || "Independent")} · @${esc(c.x_handle || "-")})</span></div>
+              <div class="font-mono text-[11px] text-[#4A6356]">${esc(c.wallet)} · ${c.is_gnomail ? "GNOMAIL #/420" : "Dox Glow"} · ${esc(c.method)}</div>
+            </div>
+            <button type="button" onclick="window.__idoxApproveDox(${origIdx})" class="px-3 py-1.5 rounded-lg bg-[#1D3C2E] text-white font-semibold">Approve &amp; Mint (${PROFILE_CFG.chainId})</button>
+          </div>`;
+      }).join("") : '<div class="text-xs text-[#5B7266]">No pending GnoMail / Dox verification claims.</div>';
+    } catch {
+      listEl.innerHTML = '<div class="text-xs text-red-700">Failed to load admin queue.</div>';
+    }
+  }
+
+  window.__idoxPickBoard = (slug) => {
+    activeBoard = slug;
+    renderBoardTabs();
+    loadThreads();
   };
+
+  window.__idoxSetParent = (tid, rid) => {
+    replyParent[tid] = rid;
+    const p = el(`rb-parent-pill-${tid}`);
+    if (p) {
+      p.classList.remove("hidden");
+      p.innerHTML = `Replying to comment #${rid} <button type="button" onclick="window.__idoxClearParent(${tid})" class="underline ml-1">cancel</button>`;
+    }
+    el(`rb-rep-${tid}`)?.focus();
+  };
+
   window.__idoxClearParent = (tid) => {
-    const inp = el(`rb-rep-${tid}`);
-    if (!inp) return;
-    delete inp.dataset.parentId;
-    el(`rb-target-${tid}`).classList.add("hidden");
+    delete replyParent[tid];
+    const p = el(`rb-parent-pill-${tid}`);
+    if (p) { p.classList.add("hidden"); p.innerHTML = ""; }
   };
+
   window.__idoxReply = async (threadId) => {
     const inp = el(`rb-rep-${threadId}`);
     const body = (inp?.value || "").trim();
-    const author = (el("rb-addr")?.value || "").trim();
-    const session_key = (el("rb-sess")?.value || "").trim();
-    if (!body || !author || !session_key) return setStatus("Enter wallet, session key, and reply text.", true);
-    localStorage.setItem(SESS_KEY, session_key);
-    const parent_id = Number(inp.dataset.parentId || 0);
-    const r = await fetch(`${RELAY}/api/reply`, { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ thread_id:threadId, parent_id, author, session_key, body }) });
-    if (r.ok) { inp.value = ""; window.__idoxClearParent(threadId); setStatus("Reply posted (0 gas).", false); loadThreads(); }
-    else { setStatus((await r.json()).error || "Reply failed", true); }
+    if (!connectedAddr) return setStatus("rb-status", "Connect Adena first to reply.", true);
+    if (!body) return setStatus("rb-status", "Write a reply message first.", true);
+    const sess = getOrCreateSession();
+    try {
+      const r = await fetch(`${RELAY}/api/reply`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ thread_id: threadId, parent_id: replyParent[threadId] || 0, author: connectedAddr, session_key: sess, sessionKey: sess, body })
+      });
+      const j = await r.json();
+      if (!r.ok) return setStatus("rb-status", j.error || "Reply failed — claim pass or authorize browser.", true);
+      inp.value = "";
+      window.__idoxClearParent(threadId);
+      setStatus("rb-status", "Reply posted (0 gas).", false);
+      loadThreads();
+    } catch { setStatus("rb-status", "Relay request failed.", true); }
   };
+
+  window.__idoxApproveDox = async (idx) => {
+    const c = claimsCache[idx];
+    if (!c) return;
+    try {
+      setStatus("rb-admin-status", `Opening Adena to mint for ${shortAddr(c.wallet)}…`, false);
+      const res = await adenaCall("VerifyDox", [c.wallet, c.display_name || "", c.org_name || "", c.x_handle || "", c.email_hash || "", c.is_gnomail ? "true" : "false"], "IDOX VerifyDox");
+      const txHash = res?.data?.hash || "";
+      await fetch(`${RELAY}/api/dox/mark-minted`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ wallet: c.wallet, tx_hash: txHash })
+      });
+      setStatus("rb-admin-status", `Minted on ${PROFILE_CFG.chainId}!`, false);
+      loadAdminQueue();
+      loadMember();
+    } catch (e) { setStatus("rb-admin-status", e.message || "Mint failed", true); }
+  };
+
+  function renderBoardTabs() {
+    const wrap = el("rb-board-tabs");
+    if (!wrap) return;
+    wrap.innerHTML = BOARDS.map((b) => `
+      <button type="button" onclick="window.__idoxPickBoard('${b.slug}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${b.slug === activeBoard ? "bg-[#1D3C2E] text-white shadow-sm" : "bg-[#F1F5F3] text-[#4A6356] hover:text-[#14261E]"}">${b.name}</button>
+    `).join("");
+  }
 
   function mount() {
     const tab = document.getElementById("tab-boards") || document.querySelector('[data-tab="boards"]')?.closest("section,div");
     if (!tab || el("idox-relay-panel")) return;
     const panel = document.createElement("div");
     panel.id = "idox-relay-panel";
-    panel.className = "bg-white rounded-2xl p-5 border border-[#DCE5E0] border-t-4 border-t-[#1D3C2E] space-y-4 mb-5";
+    panel.className = "bg-white rounded-2xl p-5 border border-[#DCE5E0] border-t-4 border-t-[#1D3C2E] space-y-5 mb-6";
     panel.innerHTML = `
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
-          <div id="rb-pfp-svg" class="w-14 h-14 rounded-full overflow-hidden border border-[#DCE5E0] bg-[#F7FAF8] flex items-center justify-center"></div>
-          <div id="rb-gnome-svg" class="w-14 h-14 rounded-full overflow-hidden border border-[#DCE5E0] bg-[#183126] flex items-center justify-center"></div>
-          <div><h2 class="text-base font-bold text-[#14261E]">Zero-Gas Threaded Boards &amp; Evolving Pass</h2><p id="rb-pfp-meta" class="text-xs text-[#5B7266]">Sign in once with your Member Pass session key to chat without popups.</p></div>
+          <div id="rb-pfp-svg" class="w-14 h-14 rounded-full overflow-hidden border border-[#DCE5E0] bg-[#F7FAF8] flex items-center justify-center shrink-0"></div>
+          <div id="rb-gnome-svg" class="w-14 h-14 rounded-full overflow-hidden border border-[#DCE5E0] bg-[#183126] flex items-center justify-center shrink-0"></div>
+          <div>
+            <h2 class="text-base font-bold text-[#14261E]">IDOX Community Boards &amp; Evolving Pass</h2>
+            <p id="rb-pfp-meta" class="text-xs text-[#5B7266]">Connect Adena once to chat with zero gas, evolve your Sri Yantra PFP, and verify GnoMail.</p>
+          </div>
         </div>
-        <button type="button" id="rb-sync" class="px-3 py-1.5 rounded-lg bg-[#E7F0EB] text-[#1D3C2E] text-xs font-semibold">Sync PFP Level-Ups</button>
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="rb-wallet-label" class="text-xs font-mono text-[#4A6356]">Not connected</span>
+          <button type="button" id="rb-connect" class="px-3.5 py-2 rounded-xl bg-[#1D3C2E] text-white text-xs font-semibold">Connect Adena</button>
+        </div>
       </div>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs">
-        <input id="rb-addr" placeholder="Wallet (g1...)" class="px-3 py-2 rounded-xl bg-[#F7FAF8] border border-[#DCE5E0]" />
-        <input id="rb-sess" placeholder="Session key (e.g. session-init-v1)" class="px-3 py-2 rounded-xl bg-[#F7FAF8] border border-[#DCE5E0]" />
-        <div class="flex gap-2"><input id="rb-board" value="general" class="px-3 py-2 rounded-xl bg-[#F7FAF8] border border-[#DCE5E0] w-full" /><button type="button" id="rb-load" class="px-3 py-2 rounded-xl bg-[#F1F5F3] border border-[#DCE5E0] font-semibold">Load</button></div>
+
+      <div id="rb-pass-actions" class="hidden flex-wrap items-center gap-2 p-3 rounded-xl bg-[#F7FAF8] border border-[#DCE5E0] text-xs">
+        <input id="rb-handle" placeholder="Choose handle (new pass)" class="px-3 py-1.5 rounded-lg bg-white border border-[#DCE5E0]" />
+        <button type="button" id="rb-claim-pass" class="px-3 py-1.5 rounded-lg bg-[#1D3C2E] text-white font-semibold">Claim Member Pass (Sign Once)</button>
+        <button type="button" id="rb-rotate-sess" class="px-3 py-1.5 rounded-lg bg-[#E7F0EB] text-[#1D3C2E] font-semibold">Authorize This Browser</button>
+        <button type="button" id="rb-sync" class="px-3 py-1.5 rounded-lg bg-white border border-[#DCE5E0] text-[#14261E] font-semibold">Sync PFP Level-Ups</button>
       </div>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs">
-        <input id="rb-title" placeholder="New thread topic..." class="px-3 py-2 rounded-xl bg-[#F7FAF8] border border-[#DCE5E0]" />
-        <input id="rb-body" placeholder="Start a conversation (0 gas)..." class="md:col-span-2 px-3 py-2 rounded-xl bg-[#F7FAF8] border border-[#DCE5E0]" />
+
+      <details class="rounded-xl border border-[#DCE5E0] bg-[#FAF7F2] p-4">
+        <summary class="cursor-pointer text-sm font-bold text-[#14261E]">Verify GnoMail &amp; Claim Soulbound Gnome NFT (#1–#420) + Doxxed Glow</summary>
+        <p class="text-xs text-[#5B7266] mt-1">Verify any email for the emerald-gold Doxxed Glow, or use <strong>@gnomail.io</strong> / <strong>@gno.email</strong> / <strong>@gno.mail</strong> to claim a unique Soulbound Gnome NFT (420 cap). Raw emails are never stored on-chain.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3 text-xs">
+          <input id="rb-dox-email" placeholder="Email (e.g. you@gnomail.io)" class="px-3 py-2 rounded-xl bg-white border border-[#DCE5E0]" />
+          <input id="rb-dox-name" placeholder="Display Name" class="px-3 py-2 rounded-xl bg-white border border-[#DCE5E0]" />
+          <input id="rb-dox-org" placeholder="Organization / Project" class="px-3 py-2 rounded-xl bg-white border border-[#DCE5E0]" />
+          <input id="rb-dox-x" placeholder="X Handle (e.g. @yourhandle)" class="px-3 py-2 rounded-xl bg-white border border-[#DCE5E0]" />
+        </div>
+        <div class="flex flex-wrap items-center gap-2 mt-3 text-xs">
+          <button type="button" id="rb-dox-send" class="px-3.5 py-2 rounded-xl bg-[#A65E38] text-white font-semibold">Send 6-Digit Code</button>
+          <input id="rb-dox-code" placeholder="6-digit code" class="w-36 px-3 py-2 rounded-xl bg-white border border-[#DCE5E0] font-mono" />
+          <button type="button" id="rb-dox-verify" class="px-3.5 py-2 rounded-xl bg-[#1D3C2E] text-white font-semibold">Verify Code</button>
+        </div>
+        <div id="rb-dox-status" class="text-xs text-[#1D3C2E] mt-2"></div>
+      </details>
+
+      <div id="rb-admin-box" style="display:none" class="rounded-xl border border-[#A65E38]/40 bg-[#FAF7F2] p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <strong class="text-xs uppercase tracking-wide text-[#A65E38]">Admin Mint Queue (${PROFILE_CFG.label})</strong>
+          <button type="button" id="rb-admin-refresh" class="text-xs underline text-[#1D3C2E]">Refresh Queue</button>
+        </div>
+        <div id="rb-admin-list" class="space-y-2"></div>
+        <div id="rb-admin-status" class="text-xs"></div>
       </div>
-      <div class="flex flex-wrap items-center gap-3">
-        <button type="button" id="rb-create" class="px-4 py-2 rounded-xl bg-[#1D3C2E] text-white text-xs font-semibold">Start Thread</button>
-        <span id="rb-status" class="text-xs text-[#5B7266]"></span>
-      </div>
-      <div id="rb-threads" class="space-y-3"></div>`;
+
+      <div class="space-y-3">
+        <div id="rb-board-tabs" class="flex flex-wrap gap-2"></div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs">
+          <input id="rb-title" placeholder="New thread title..." class="px-3 py-2 rounded-xl bg-[#F7FAF8] border border-[#DCE5E0]" />
+          <input id="rb-body" placeholder="Start a discussion (0 gas)..." class="md:col-span-2 px-3 py-2 rounded-xl bg-[#F7FAF8] border border-[#DCE5E0]" />
+        </div>
+        <div class="flex items-center gap-3">
+          <button type="button" id="rb-create" class="px-4 py-2 rounded-xl bg-[#1D3C2E] text-white text-xs font-semibold">Start Thread</button>
+          <span id="rb-status" class="text-xs text-[#5B7266]"></span>
+        </div>
+        <div id="rb-threads" class="space-y-3"></div>
+      </div>`;
     tab.prepend(panel);
-    el("rb-addr").value = localStorage.getItem(ADDR_KEY) || "g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne";
-    el("rb-sess").value = localStorage.getItem(SESS_KEY) || "session-init-v1";
-    el("rb-load").onclick = () => { loadMember(); loadThreads(); };
-    el("rb-sync").onclick = async () => { const r = await fetch(`${RELAY}/api/sync`, {method:"POST"}); setStatus("Synced: " + JSON.stringify(await r.json()), false); loadMember(); };
-    el("rb-create").onclick = async () => {
-      const payload = { board:el("rb-board").value.trim()||"general", author:el("rb-addr").value.trim(), sessionKey:el("rb-sess").value.trim(), title:el("rb-title").value.trim(), body:el("rb-body").value.trim() };
-      if (!payload.title || !payload.body) return setStatus("Add both a thread topic and opening message.", true);
-      const r = await fetch(`${RELAY}/api/threads`, { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload) });
-      if (r.ok) { el("rb-title").value = ""; el("rb-body").value = ""; setStatus("Thread created (0 gas).", false); loadThreads(); loadMember(); }
-      else { setStatus((await r.json()).error || "Failed", true); }
+
+    el("rb-connect").onclick = connectAdena;
+    el("rb-admin-refresh").onclick = loadAdminQueue;
+    el("rb-sync").onclick = async () => {
+      const r = await fetch(`${RELAY}/api/sync`, { method: "POST" });
+      const j = await r.json();
+      setStatus("rb-status", j.error || "Synced activity to profile realm.", !r.ok);
+      loadMember();
     };
-    loadMember(); loadThreads();
+    el("rb-claim-pass").onclick = async () => {
+      const handle = (el("rb-handle").value || "").trim();
+      if (handle.length < 2) return setStatus("rb-status", "Enter a 2–24 character handle first.", true);
+      try {
+        await adenaCall("ClaimMemberPass", [handle, getOrCreateSession()], "Claim IDOX Member Pass");
+        setStatus("rb-status", "Member Pass claimed! Zero-gas boards unlocked.", false);
+        loadMember();
+      } catch (e) { setStatus("rb-status", e.message, true); }
+    };
+    el("rb-rotate-sess").onclick = async () => {
+      try {
+        await adenaCall("RotateSessionKey", [getOrCreateSession()], "Authorize Browser Session");
+        setStatus("rb-status", "This browser is now authorized for zero-gas posting.", false);
+      } catch (e) { setStatus("rb-status", e.message, true); }
+    };
+    el("rb-dox-send").onclick = async () => {
+      if (!connectedAddr) return setStatus("rb-dox-status", "Connect Adena first.", true);
+      const email = (el("rb-dox-email").value || "").trim();
+      if (!email.includes("@")) return setStatus("rb-dox-status", "Enter a valid email address.", true);
+      try {
+        const r = await fetch(`${RELAY}/api/dox/request-otp`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            wallet: connectedAddr,
+            email,
+            display_name: el("rb-dox-name").value.trim(),
+            org_name: el("rb-dox-org").value.trim(),
+            x_handle: el("rb-dox-x").value.trim()
+          })
+        });
+        const j = await r.json();
+        if (!r.ok) return setStatus("rb-dox-status", j.error || "Failed to request code", true);
+        if (j.delivery === "inbound_only") {
+          setStatus("rb-dox-status", `Send an email from ${email} to ${j.inbound_to} with subject ${j.inbound_code}`, false);
+        } else {
+          setStatus("rb-dox-status", `6-digit code sent via ${j.delivery}! ${j.is_gnomail ? "GnoMail detected — eligible for #1–#420 Soulbound Gnome NFT." : "Eligible for Doxxed Glow."}`, false);
+        }
+      } catch { setStatus("rb-dox-status", "Could not reach relay.idox.studio", true); }
+    };
+    el("rb-dox-verify").onclick = async () => {
+      if (!connectedAddr) return setStatus("rb-dox-status", "Connect Adena first.", true);
+      const code = (el("rb-dox-code").value || "").trim();
+      if (!code) return setStatus("rb-dox-status", "Enter your 6-digit code.", true);
+      try {
+        const r = await fetch(`${RELAY}/api/dox/verify-otp`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ wallet: connectedAddr, code })
+        });
+        const j = await r.json();
+        if (!r.ok) return setStatus("rb-dox-status", j.error || "Verification failed", true);
+        setStatus("rb-dox-status", j.claim?.is_gnomail ? "GnoMail verified! Queued for your Soulbound Gnome NFT (#1–#420)." : "Email verified! Queued for your Doxxed Glow.", false);
+        loadAdminQueue();
+      } catch { setStatus("rb-dox-status", "Verification request failed.", true); }
+    };
+    el("rb-create").onclick = async () => {
+      if (!connectedAddr) return setStatus("rb-status", "Connect Adena first to start a thread.", true);
+      const title = (el("rb-title").value || "").trim();
+      const body = (el("rb-body").value || "").trim();
+      if (!title || !body) return setStatus("rb-status", "Enter both a thread title and message.", true);
+      const sess = getOrCreateSession();
+      try {
+        const r = await fetch(`${RELAY}/api/threads`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ board: activeBoard, author: connectedAddr, sessionKey: sess, session_key: sess, title, body })
+        });
+        const j = await r.json();
+        if (!r.ok) return setStatus("rb-status", j.error || "Thread failed — claim pass or authorize browser.", true);
+        el("rb-title").value = "";
+        el("rb-body").value = "";
+        setStatus("rb-status", "Thread started (0 gas).", false);
+        loadThreads();
+        loadMember();
+      } catch { setStatus("rb-status", "Relay request failed.", true); }
+    };
+
+    renderBoardTabs();
+    updateWalletBar();
+    loadThreads();
+    if (connectedAddr) { loadMember(); loadMyDoxClaim(); loadAdminQueue(); }
   }
   document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", mount) : mount();
 })();
