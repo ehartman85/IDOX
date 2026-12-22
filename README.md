@@ -1,6 +1,6 @@
 # IDOX
 
-**Investment into Dreams and Opportunity (X = Experience)**
+**Investment into Dreams and Opportunity Experience**
 *Rule-Locked Milestone Funding, Deterministic AI Guardrails, Verifiable Badges & Modular DAO Tooling on Gno.land*
 
 **ELi5:** Paying out grants, coordinating open-source bounties, or letting an AI agent manage a shared project budget usually forces a bad trade-off: slow manual approvals or handing over too much trust. IDOX replaces discretionary gatekeeping with an open rulebook on Gno.land. Project funds sit in a deterministic smart vault that unlocks step-by-step only when two conditions pass: **verified proof of completed work** and an **active non-transferable role badge**—protected by hard-coded spending ceilings and an instant pause switch that neither an AI nor any single operator can bypass.

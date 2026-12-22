@@ -3,25 +3,24 @@
 - **On-Chain Paths (`gnoland-1` Mainnet):**
   - `gno.land/p/g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne/dao` (`LIVE` — block 2339947)
   - `gno.land/p/g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne/guard` (`LIVE` — block 2339950)
-  - `gno.land/r/g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne/dao_station` (`LIVE` — gnoland-1 Mainnet)
-  - Local Workspace Extras: `r/.../multisig` & `r/.../dao_boards` (`gnodev` tested)
-- **Owner Portal:** `dao.idox.studio` (`~/idox-dao-station/web/index.html`)
+  - `gno.land/r/g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne/dao_station` (`LIVE` — enabled block 2364948)
+  - `gno.land/r/g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne/multisig` (`LIVE` — block 2340217)
+  - `gno.land/r/g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne/dao_boards` (`LIVE` — block 2340197)
+- **Owner Portal:** `dao.idox.studio` (`ehartman85/idox-dao-station`)
 
-## 1. Plain-English Purpose (For Everyday Users)
-`dao_station` is the **Community Voting & Shared Wallet hub**. Groups use it to vote on funding proposals, protect shared funds with automatic **Built-In Safety Rules**, spin up **Shared Wallets** that require multiple team members to click Approve, and review AI-drafted actions in plain English before signing.
+## 1. Plain-English Purpose
+`dao_station` is the **Community Voting & Shared Wallet hub**. Teams vote on funding proposals, protect shared treasuries with automatic **Built-In Safety Rules**, create M-of-N **Shared Wallets**, and inspect AI-drafted actions in plain English before signing.
 
-## 2. What Is Built & Verified
-- **Proposals & Safety Caps (`p/dao`, `p/guard`, `r/dao_station`):** `CreateProposal`, `Vote`, `Finalize`, `Execute` with quorum, timelock, single-payout caps, rolling spend limits, cooldowns, and pause switch (`:json/guard`, `:json/gate`, `:json/proposals`).
+## 2. What Is Built & Verified (Live on Mainnet)
+- **Proposals & Safety Caps (`p/dao`, `p/guard`, `r/dao_station`):** `CreateProposal`, `Vote`, `Finalize`, `Execute` with quorum, timelock, single-payout cap, rolling spend cap, cooldowns, and pause switch (`:json/guard`, `:json/gate`, `:json/proposals`).
 - **Shared Wallets (`r/multisig`):** On-demand M-of-N wallet factory (`CreateMultisig`, `Propose`, `Approve`, `Execute`).
-- **Open Community Boards (`r/dao_boards`):** Reuses `p/rooms` with `OpenGate` (`CreateRoom`, `PostPublic`, `:json/rooms`, `:json/room/<id>`).
-- **AI Assistant Bridge (`idox-mcp`):** 11-tool MCP server (`idox_list_proposals`, `idox_get_proposal`, `idox_build_proposal_tx`, `idox_build_vote_tx`, `idox_get_dao_guard` + 6 core IDOX tools) paired with the plain-English signer tab.
+- **Open Community Boards (`r/dao_boards`):** Reuses `p/rooms` with `OpenGate` (`general` room seeded on mainnet).
+- **AI Assistant Bridge (`idox-mcp`):** Zero-key MCP tools paired with the plain-English signer tab on `dao.idox.studio`.
 
-## 3. Remaining Work (Strict Checklist)
-- [x] **Watch GPAS Activation for `r/dao_station`:** Flip `dao.idox.studio` from GPAS banner to live once enabled on `gnoland-1`.
-- [ ] **Deploy `r/multisig` & `r/dao_boards` to `gnoland-1`:** When ready to move Shared Wallets and open DAO forums from `gnodev` to mainnet.
-- [ ] **Wire `dao.idox.studio` Custom Domain:** Confirm GitHub Pages CNAME (`dao.idox.studio`) is live alongside `grants` and `launchpad`.
+## 3. Remaining Work
+- [ ] **Wire `SetSoulboundGate`:** Connect `dao_station` voter gating to `idox_creds` when transitioning out of allowlist mode.
+- [ ] **Evaluate `dao_station_v2` Rollout:** Decide when to promote local `launch_spec.gno` features to mainnet.
 
 ## 4. Scope Lock — Do Not Build Into `dao_station`
-- **Do not route routine milestone payouts through multisig** — keep routine step payouts automated in `idox` / `idox_pools`, and reserve Shared Wallets for setup, disputes, and pause authority.
-- **No token-weighted `$COV` / `$IDOX` voting yet** until token realms launch on mainnet.
+- **Keep routine milestone payouts in `idox`** — reserve Shared Wallets for setup, disputes, and pause authority.
 - **No badge-gated private project chats here** — those live in `idox_rooms`.
