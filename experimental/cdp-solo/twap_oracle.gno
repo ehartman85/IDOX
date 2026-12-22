@@ -105,6 +105,16 @@ func (o *GnoSwapTWAPOracle) TWAPTick(poolPair string) (int32, error) {
 	if o.reader == nil {
 		return 0, errors.New("pool reader not configured")
 	}
+	spotTick, err := o.reader.GetSpotTick(poolPair)
+	if err != nil {
+		return 0, err
+	}
+	return o.TWAPTickWithSpot(poolPair, spotTick)
+}
+
+// TWAPTickWithSpot computes the block-weighted TWAP tick using a caller-supplied spot tick,
+// avoiding redundant cross-realm GetSlot0Tick lookups when Slot0 was already fetched.
+func (o *GnoSwapTWAPOracle) TWAPTickWithSpot(poolPair string, spotTick int32) (int32, error) {
 	r, ok := o.rings[poolPair]
 	if !ok || r.Count < 2 {
 		return 0, errors.New("insufficient TWAP observations")
@@ -134,10 +144,6 @@ func (o *GnoSwapTWAPOracle) TWAPTick(poolPair string) (int32, error) {
 	span := latest.Height - anchor.Height
 	twapTick := int32((latest.TickCumulative - anchor.TickCumulative) / span)
 
-	spotTick, err := o.reader.GetSpotTick(poolPair)
-	if err != nil {
-		return 0, err
-	}
 	drift := spotTick - twapTick
 	if drift < 0 {
 		drift = -drift
