@@ -333,10 +333,7 @@
         </button>
       </div>
       <div id="idox-qs-cards" class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
-        <button type="button" onclick="switchTab('defi')" class="text-left p-3.5 rounded-xl bg-sandsoft/70 hover:bg-sandsoft border border-sand transition-colors">
-          <div class="text-xs font-bold text-forest">1. Back a Project or Startup</div>
-          <div class="text-[11px] text-olive mt-1">Browse Shared Funding Pools, check Priority/Growth tiers, or launch into <span class="underline">launchpad.idox.studio</span>.</div>
-        </button>
+        
         <button type="button" onclick="switchTab('creds')" class="text-left p-3.5 rounded-xl bg-sandsoft/70 hover:bg-sandsoft border border-sand transition-colors">
           <div class="text-xs font-bold text-forest">2. Do Work &amp; Get Paid</div>
           <div class="text-[11px] text-olive mt-1">Verify your role badge, submit milestone proof under 5 MB, and receive instant code-enforced payouts.</div>
@@ -353,9 +350,7 @@
       <button data-tab="escrow" onclick="switchTab('escrow')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-forest text-parchment shadow-sm">
         1. Project Accounts
       </button>
-      <button data-tab="defi" onclick="switchTab('defi')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-olive hover:text-charcoal">
-        2. Funding Pools
-      </button>
+      
       <button data-tab="creds" onclick="switchTab('creds')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-olive hover:text-charcoal">
         3. Verified Badges
       </button>
@@ -422,11 +417,11 @@
         <div id="vaults-container" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
       </div>
 
-      <!-- Hardened Escrow Lifecycle Actions -->
+      <!-- Project Vault Actions -->
       <div class="ivory-card rounded-2xl p-5 sm:p-6 space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-sand pb-3.5">
           <div>
-            <h2 class="text-base font-bold text-charcoal">Hardened Escrow Lifecycle Actions</h2>
+            <h2 class="text-base font-bold text-charcoal">Project Vault Actions</h2>
             <p class="text-xs text-olive mt-0.5">Dispatches live Adena <code class="font-mono text-forest">/vm.m_call</code> transactions to <code id="escrow-target-path" class="font-mono text-charcoal">gno.land/r/g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne/idox</code> (or logs in Demo Mode).</p>
           </div>
           <div class="flex flex-wrap gap-1.5 text-[11px] font-mono">
@@ -684,7 +679,7 @@
           <div class="ivory-card rounded-2xl p-5 space-y-3">
             <h2 class="text-base font-bold text-charcoal">Non-Transferable Verified Badges</h2>
             <p class="text-xs text-olive leading-relaxed">
-              Credentials minted in <code class="font-mono text-forest">idox_creds</code> cannot be transferred (<code class="font-mono">TransferFrom</code> panics). Both <code class="font-mono">idox</code> escrow payouts and <code class="font-mono">idox_rooms_v3</code> project boards verify active, non-expired licenses at the GnoVM level.
+              Credentials minted in <code class="font-mono text-forest">idox_creds</code> cannot be transferred (<code class="font-mono">TransferFrom</code> panics). Both <code class="font-mono">idox</code> vault payouts and <code class="font-mono">idox_rooms_v3</code> project boards verify active, non-expired licenses at the GnoVM level.
             </p>
           </div>
 
@@ -835,158 +830,8 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- TAB 4: DEFI-LITE POOLS & TOKENOMICS                                 -->
     <!-- =================================================================== -->
-    <section id="tab-defi" class="tab-panel hidden space-y-6">
-
-
-
-    <!-- IDOX-LIVE-POOLS-HTML-START -->
-    <div id="live-funding-pools-panel" class="rounded-2xl bg-ivory border border-sand p-5 shadow-sm space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 class="text-base font-bold text-charcoal">Live Shared Funding Pools</h2>
-          <p class="text-xs text-olive mt-0.5">Community-backed pools on Gno.land with Priority &amp; Growth risk tiers and locked contract terms.</p>
-        </div>
-        <div class="flex items-center gap-2">
-          <button type="button" onclick="window.loadLiveFundingPools && window.loadLiveFundingPools()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-sandsoft text-forest border border-sand hover:bg-sand/50">Refresh Pools</button>
-          <a href="https://launchpad.idox.studio" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-forest text-parchment hover:opacity-90">Open Launchpad &#8599;</a>
-        </div>
-      </div>
-      <div id="live-funding-pools-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="text-xs text-olive">Loading live pools from Gno.land...</div>
-      </div>
-    </div>
-    <!-- IDOX-LIVE-POOLS-HTML-END -->
-
-
-      <!-- 4-Step Visual Workflow -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 text-xs">
-        <div class="ivory-card rounded-2xl p-4 space-y-1.5">
-          <div class="font-mono text-[10px] font-bold text-forest uppercase">Step 1 · Capitalize</div>
-          <div class="font-bold text-charcoal">Sponsors Fund Milestone Pool</div>
-          <p class="text-olive leading-relaxed">Sponsors and communities commit GNOT into rule-locked milestone funding pools.</p>
-        </div>
-        <div class="ivory-card rounded-2xl p-4 space-y-1.5">
-          <div class="font-mono text-[10px] font-bold text-terra uppercase">Step 2 · Align</div>
-          <div class="font-bold text-charcoal">Operator Bonds $IDOX</div>
-          <p class="text-olive leading-relaxed">Bonding $IDOX drops cash retainage holdbacks from <strong>10% → 2%</strong> and unlocks fee rebates.</p>
-        </div>
-        <div class="ivory-card rounded-2xl p-4 space-y-1.5">
-          <div class="font-mono text-[10px] font-bold text-forest uppercase">Step 3 · Verify</div>
-          <div class="font-bold text-charcoal">AI Audits &amp; Unlocks Draw</div>
-          <p class="text-olive leading-relaxed">Automated Proof Checker verifies deliverables + Verified Badge; Built-In Safety Rules release milestone payouts.</p>
-        </div>
-        <div class="ivory-card rounded-2xl p-4 space-y-1.5">
-          <div class="font-mono text-[10px] font-bold text-terra uppercase">Step 4 · Compound</div>
-          <div class="font-bold text-charcoal">Milestone Settlement &amp; Protocol Loop</div>
-          <p class="text-olive leading-relaxed">Verified milestones settle transparently on Gno.land with deterministic on-chain accounting.</p>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <!-- Interactive LP Yield & Retainage Calculator -->
-        <div class="lg:col-span-7 ivory-card rounded-2xl p-5 sm:p-6 space-y-5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-base font-bold text-charcoal">Interactive Pool &amp; Reserve Split Simulator</h2>
-            <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-forest-soft border border-forest/20 text-xs font-semibold text-forest cursor-pointer">
-              <input id="calc-idox-bond" type="checkbox" checked onchange="updateDefiCalc()" class="accent-forest w-4 h-4" />
-              $IDOX Operator Bond Active
-            </label>
-          </div>
-
-          <div class="space-y-4 text-xs">
-            <div>
-              <div class="flex justify-between font-medium mb-1">
-                <span class="text-olive">Pool Size (GNOT)</span>
-                <span id="calc-size-val" class="font-mono font-bold text-charcoal">50,000 GNOT</span>
-              </div>
-              <input id="calc-size" type="range" min="5000" max="500000" step="5000" value="50000" oninput="updateDefiCalc()" class="w-full accent-forest" />
-            </div>
-
-            <div>
-              <div class="flex justify-between font-medium mb-1">
-                <span class="text-olive">Allocation Rate (bps)</span>
-                <span id="calc-apr-val" class="font-mono font-bold text-charcoal">800 bps (8.00%)</span>
-              </div>
-              <input id="calc-apr" type="range" min="300" max="1800" step="50" value="800" oninput="updateDefiCalc()" class="w-full accent-forest" />
-            </div>
-
-            <div>
-              <div class="flex justify-between font-medium mb-1">
-                <span class="text-olive">Senior / Junior Split</span>
-                <span id="calc-split-val" class="font-mono font-bold text-charcoal">70% Senior / 30% Junior</span>
-              </div>
-              <input id="calc-split" type="range" min="50" max="90" step="5" value="70" oninput="updateDefiCalc()" class="w-full accent-terra" />
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs pt-2 border-t border-sand">
-            <div class="p-3 rounded-xl bg-parchment border border-sand">
-              <div class="text-olive text-[11px]">Cash Retainage</div>
-              <div id="calc-retainage" class="font-mono text-base font-bold text-forest mt-0.5">2.0%</div>
-              <div id="calc-retainage-note" class="font-mono text-[10px] text-olive">Saved 8% via $IDOX</div>
-            </div>
-            <div class="p-3 rounded-xl bg-parchment border border-sand">
-              <div class="text-olive text-[11px]">Origination Rebate</div>
-              <div id="calc-rebate" class="font-mono text-base font-bold text-terra mt-0.5">-25 bps</div>
-              <div class="font-mono text-[10px] text-olive">Fee discount</div>
-            </div>
-            <div class="p-3 rounded-xl bg-forest-soft/70 border border-forest/20">
-              <div class="text-forest text-[11px] font-semibold">Priority Tier Split</div>
-              <div id="calc-senior-yield" class="font-mono text-base font-bold text-charcoal mt-0.5">2,240 GNOT</div>
-              <div id="calc-senior-apr" class="font-mono text-[10px] text-olive">6.40% rate</div>
-            </div>
-            <div class="p-3 rounded-xl bg-terra-soft/70 border border-terra/20">
-              <div class="text-terra text-[11px] font-semibold">Community Tier Split</div>
-              <div id="calc-junior-yield" class="font-mono text-base font-bold text-charcoal mt-0.5">1,760 GNOT</div>
-              <div id="calc-junior-apr" class="font-mono text-[10px] text-olive">11.73% rate</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Dual-Token Overview + CreateDeFiPool Form -->
-        <div class="lg:col-span-5 space-y-5">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
-            <div class="ivory-card rounded-2xl p-4 space-y-1.5 border-t-4 border-t-forest">
-              <div class="font-mono text-sm font-bold text-forest">$IDOX · 100M Cap</div>
-              <p class="text-olive leading-relaxed">Protocol utility &amp; bonding fuel. Drops retainage 10%→2%, unlocks fee rebates, and receives <strong>66.67% (2/3)</strong> of minted $COV pro-rata.</p>
-            </div>
-            <div class="ivory-card rounded-2xl p-4 space-y-1.5 border-t-4 border-t-terra">
-              <div class="font-mono text-sm font-bold text-terra">$COV · 7M Hard Cap</div>
-              <p class="text-olive leading-relaxed">Scarce underwriting asset minted via AtomOne <code class="font-mono">ATONE→PHOTON</code> decaying burn curve. Streams <strong>1/3</strong> to burner, <strong>2/3</strong> to $IDOX holders.</p>
-            </div>
-          </div>
-
-          <div class="ivory-card rounded-2xl p-5 space-y-4">
-            <h3 class="text-sm font-bold text-charcoal">CreateDeFiPool (idox)</h3>
-            <form onsubmit="handleCreateDeFiPool(event)" class="space-y-3 text-xs">
-              <div>
-                <label class="block font-semibold text-charcoal mb-1">Pool Title</label>
-                <input id="dp-title" type="text" value="Gno DAO Open-Source Audit Sprint" required class="w-full px-3 py-2 rounded-xl bg-parchment border border-sand text-charcoal" />
-              </div>
-              <div class="grid grid-cols-3 gap-2.5">
-                <div>
-                  <label class="block font-semibold text-charcoal mb-1">Vertical</label>
-                  <input id="dp-vertical" type="text" value="DAO_BOUNTY" required class="w-full px-3 py-2 rounded-xl bg-parchment border border-sand font-mono text-charcoal" />
-                </div>
-                <div>
-                  <label class="block font-semibold text-charcoal mb-1">Funding Target (live GNOT preview below)</label>
-                  <input id="dp-target" type="number" value="5000000" required class="w-full px-3 py-2 rounded-xl bg-parchment border border-sand font-mono text-charcoal" />
-                </div>
-                <div>
-                  <label class="block font-semibold text-charcoal mb-1">Split Rate (bps)</label>
-                  <input id="dp-apr" type="number" value="800" required class="w-full px-3 py-2 rounded-xl bg-parchment border border-sand font-mono text-charcoal" />
-                </div>
-              </div>
-              <button type="submit" class="w-full py-2.5 rounded-xl bg-forest hover:bg-forest-dark text-parchment font-semibold transition-colors">
-                Execute CreateDeFiPool
-              </button>
-            </form>
-          </div>
-        </div>
-      </div>
-    </section>
+    
 
     <!-- =================================================================== -->
     <!-- TAB 5: ARCHITECTURE & LIVE RPC TESTER                               -->
@@ -1536,7 +1381,7 @@
             </div>
             <div class="text-right font-mono text-xs">
               <div class="font-bold text-forest">${fmtGnot(v.released_amount)} / ${fmtGnot(v.total_escrowed)}</div>
-              <div class="text-[10px] text-olive">Released / Escrowed</div>
+              <div class="text-[10px] text-olive">Released / Locked</div>
             </div>
           </div>
           <div class="space-y-2">
@@ -1780,6 +1625,7 @@
     // 8. TAB 4: DEFI-LITE CALCULATOR & CreateDeFiPool
     // =========================================================================
     function updateDefiCalc() {
+      if (!document.getElementById('calc-apr')) return;
       const size = Number(document.getElementById('calc-size').value);
       const aprBps = Number(document.getElementById('calc-apr').value);
       const seniorPct = Number(document.getElementById('calc-split').value);
@@ -2197,69 +2043,7 @@
 </script>
 <!-- IDOX-TICKER-FIX-END -->
 <!-- IDOX-TOKENOMICS-UI-START -->
-<script id="idox-tokenomics-ui">
-(function () {
-  const IDOX_ROWS = [
-    ["Builder & Operator Milestone Rewards", "25%", "25,000,000"],
-    ["GnoSwap Liquidity & LP Incentives", "20%", "20,000,000"],
-    ["GovDAO Treasury & Protocol Ops", "20%", "20,000,000"],
-    ["Dev Team (10% cliff+linear, 5% milestones)", "15%", "15,000,000"],
-    ["LP-Gated Community Airdrop", "10%", "10,000,000"],
-    ["Multi-Vertical Growth & Security Reserve", "10%", "10,000,000"]
-  ];
-  const COV_ROWS = [
-    ["$GNS Stakers", "33%", "Ecosystem alignment"],
-    ["IDOX Treasury", "32%", "Protocol reserves & ops"],
-    ["$IDOX Holders (O(1) accumulator)", "25%", "Pro-rata protocol accumulator"],
-    ["$ATONE Burn Initiator", "10%", "Direct burn rebate"]
-  ];
-  function rowHtml(rows) {
-    return rows.map(([k, p, d]) =>
-      `<div class="flex items-center justify-between gap-2 py-1 border-b border-sand/60 last:border-0">
-        <span class="text-charcoal">${k}</span>
-        <span class="font-mono font-bold text-forest shrink-0">${p} <span class="text-olive font-normal">(${d})</span></span>
-      </div>`
-    ).join("");
-  }
-  function cardMarkup() {
-    return `<div class="flex flex-wrap items-center justify-between gap-2">
-      <div><h2 class="text-base font-bold text-charcoal">Dual-Token How It Works ($IDOX &amp; $COV)</h2>
-      <p class="text-xs text-olive">Synced to finalized 100M $IDOX &amp; 7M $COV (4-way burn split) parameters</p></div>
-      <span class="px-2.5 py-1 rounded-full bg-forest-soft text-forest font-mono text-[10px] font-bold">v2 TOKENOMICS</span>
-    </div>
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-      <div class="rounded-xl p-4 bg-parchment border border-sand space-y-2">
-        <div class="flex justify-between items-center"><strong class="text-sm text-charcoal">$IDOX — Protocol Fuel</strong><span class="font-mono font-bold text-forest">100,000,000 Cap</span></div>
-        <p class="text-[11px] text-olive">Deflationary via Burn · Bond to cut retainage 10% → 2% · Burn for up to 50 bps fee rebate &amp; x402 lookups.</p>
-        <div class="pt-1">${rowHtml(IDOX_ROWS)}</div>
-      </div>
-      <div class="rounded-xl p-4 bg-parchment border border-sand space-y-2">
-        <div class="flex justify-between items-center"><strong class="text-sm text-charcoal">$COV — Covenant</strong><span class="font-mono font-bold text-forest">7,000,000 Cap (BTC/3)</span></div>
-        <p class="text-[11px] text-olive">Asymptotic decaying curve (QuoteBurnCov) · 1/1/3 COV genesis drop + 15-day ≥100 PHOTON half-claim.</p>
-        <div class="pt-1">${rowHtml(COV_ROWS)}</div>
-      </div>
-    </div>`;
-  }
-  function mountTokenomics() {
-    const tab = document.getElementById("tab-defi");
-    if (!tab) return;
-    tab.querySelectorAll(":scope > div").forEach(el => {
-      if (el.id === "live-idox-pools" || el.id === "idox-v2-tokenomics") return;
-      if (/66\.6|7,000,000\s*IDOX|2\/3.*IDOX/i.test(el.textContent || "")) el.classList.add("hidden");
-    });
-    let box = document.getElementById("idox-v2-tokenomics");
-    if (!box) {
-      box = document.createElement("div");
-      box.id = "idox-v2-tokenomics";
-      box.className = "ivory-card rounded-2xl p-5 border-t-4 border-t-forest space-y-4";
-      const pools = document.getElementById("live-idox-pools");
-      pools ? pools.insertAdjacentElement("afterend", box) : tab.appendChild(box);
-    }
-    box.innerHTML = cardMarkup();
-  }
-  document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", mountTokenomics) : mountTokenomics();
-})();
-</script>
+
 <!-- IDOX-TOKENOMICS-UI-END -->
 <script id="idox-ux-guard">
 (function () {
