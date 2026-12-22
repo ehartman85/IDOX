@@ -233,7 +233,7 @@
       <div class="flex flex-wrap items-center gap-2">
         <span id="banner-status-pill" class="px-2 py-0.5 rounded-full bg-forest text-parchment font-mono text-[10px] font-bold uppercase">gnoland-1 · LIVE</span>
         <span id="banner-message" class="text-charcoal">
-          Core <code class="font-mono font-semibold text-forest">idox</code> realm is live on Mainnet. Full mainnet stack (<code class="font-mono">idox</code>, <code class="font-mono">idox_creds</code>, <code class="font-mono">p/rooms</code>, <code class="font-mono">idox_rooms</code>, <code class="font-mono">idox_pools</code>, <code class="font-mono">idox_pools_router</code>, <code class="font-mono">idox_appraisal</code>, <code class="font-mono">dao_station</code>, <code class="font-mono">multisig</code>, <code class="font-mono">dao_boards</code>) is live on Mainnet.
+          Core <code class="font-mono font-semibold text-forest">idox</code> realm is live on Mainnet. Core coordination &amp; DAO suite (<code class="font-mono">idox</code>, <code class="font-mono">idox_creds</code>, <code class="font-mono">p/rooms</code>, <code class="font-mono">idox_rooms</code>, <code class="font-mono">dao_station</code>, <code class="font-mono">multisig</code>, <code class="font-mono">dao_boards</code>) is live on Mainnet.
         </span>
       </div>
       <a
@@ -318,7 +318,7 @@
         <div class="ivory-card rounded-2xl p-4">
           <div class="text-xs text-olive font-medium">MaxSinglePayout</div>
           <div id="pol-max-single" class="font-mono text-lg font-bold text-charcoal mt-1">5.00 GNOT</div>
-          <div class="font-mono text-[10px] text-olive mt-0.5">Per-tranche VM ceiling</div>
+          <div class="font-mono text-[10px] text-olive mt-0.5">Per-milestone VM ceiling</div>
         </div>
 
         <div class="ivory-card rounded-2xl p-4 lg:col-span-2">
@@ -374,7 +374,7 @@
             <button data-action="CreateVaultCSV" onclick="selectEscrowAction('CreateVaultCSV')" class="escrow-act-btn px-2.5 py-1.5 rounded-lg font-semibold bg-forest text-parchment">CreateVaultCSV</button>
             <button data-action="SubmitProof" onclick="selectEscrowAction('SubmitProof')" class="escrow-act-btn px-2.5 py-1.5 rounded-lg font-semibold bg-sandsoft text-olive hover:text-charcoal">SubmitProof</button>
             <button data-action="RejectMilestone" onclick="selectEscrowAction('RejectMilestone')" class="escrow-act-btn px-2.5 py-1.5 rounded-lg font-semibold bg-sandsoft text-olive hover:text-charcoal">RejectMilestone</button>
-            <button data-action="SwapContractor" onclick="selectEscrowAction('SwapContractor')" class="escrow-act-btn px-2.5 py-1.5 rounded-lg font-semibold bg-sandsoft text-olive hover:text-charcoal">SwapContractor</button>
+            <button data-action="SwapContractor" onclick="selectEscrowAction('SwapContractor')" class="escrow-act-btn px-2.5 py-1.5 rounded-lg font-semibold bg-sandsoft text-olive hover:text-charcoal">Reassign Builder</button>
             <button data-action="CancelVault" onclick="selectEscrowAction('CancelVault')" class="escrow-act-btn px-2.5 py-1.5 rounded-lg font-semibold bg-terra-soft text-terra hover:bg-terra hover:text-parchment">CancelVault</button>
             <button data-action="SetGuardrailPolicy" onclick="selectEscrowAction('SetGuardrailPolicy')" class="escrow-act-btn px-2.5 py-1.5 rounded-lg font-semibold bg-sandsoft text-olive hover:text-charcoal">SetGuardrailPolicy</button>
           </div>
@@ -387,12 +387,12 @@
             <input id="cv-title" type="text" value="" placeholder="e.g. Startup MVP Launch or DAO Grant Sprint" required class="w-full px-3 py-2 rounded-xl bg-parchment border border-sand text-charcoal focus:outline-none focus:border-forest" />
           </div>
           <div>
-            <label class="block font-semibold text-charcoal mb-1">Contractor Address (g1...)</label>
+            <label class="block font-semibold text-charcoal mb-1">Builder / Contributor Address (g1...)</label>
             <input id="cv-contractor" type="text" value="g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne" required class="w-full px-3 py-2 rounded-xl bg-parchment border border-sand font-mono text-charcoal focus:outline-none focus:border-forest" />
           </div>
           <div>
             <label class="block font-semibold text-charcoal mb-1">Milestone Titles (CSV / Pipe)</label>
-            <input id="cv-titles" type="text" value="Step 1: Architecture & Testnet Deploy,Tranche 2: Rough Electrical" required class="w-full px-3 py-2 rounded-xl bg-parchment border border-sand font-mono text-charcoal focus:outline-none focus:border-forest" />
+            <input id="cv-titles" type="text" value="Step 1: Architecture & Testnet Deploy,Step 2: Security Audit & Release" required class="w-full px-3 py-2 rounded-xl bg-parchment border border-sand font-mono text-charcoal focus:outline-none focus:border-forest" />
           </div>
           <div>
             <label class="block font-semibold text-charcoal mb-1">Required Badges (CSV)</label>
@@ -462,16 +462,16 @@
             <input id="sc-pid" type="number" value="1" min="1" required class="w-full px-3 py-2 rounded-xl bg-parchment border border-sand font-mono text-charcoal" />
           </div>
           <div>
-            <label class="block font-semibold text-charcoal mb-1">New Contractor Address (g1...)</label>
+            <label class="block font-semibold text-charcoal mb-1">New Builder / Contributor Address (g1...)</label>
             <input id="sc-addr" type="text" value="g19vhjvvuzkf483arqmhyqty2zalz7m4cxzw03ep" required class="w-full px-3 py-2 rounded-xl bg-parchment border border-sand font-mono text-charcoal" />
           </div>
           <div>
             <label class="block font-semibold text-charcoal mb-1">Swap Reason</label>
-            <input id="sc-reason" type="text" value="Original contractor delayed; reassigned to licensed backup" required class="w-full px-3 py-2 rounded-xl bg-parchment border border-sand text-charcoal" />
+            <input id="sc-reason" type="text" value="Original contributor reassigned; updated to verified backup builder" required class="w-full px-3 py-2 rounded-xl bg-parchment border border-sand text-charcoal" />
           </div>
           <div class="md:col-span-3 flex justify-end">
             <button type="submit" class="px-5 py-2.5 rounded-xl bg-forest hover:bg-forest-dark text-parchment font-semibold transition-colors">
-              Execute SwapContractor
+              Execute Builder Reassignment
             </button>
           </div>
         </form>
@@ -479,7 +479,7 @@
         <!-- Action 5: CancelVault -->
         <form id="form-CancelVault" onsubmit="handleCancelVault(event)" class="escrow-form hidden space-y-4 text-xs">
           <div class="p-3 rounded-xl bg-terra-soft/75 border border-terra/30 text-terra">
-            <strong>Safe Automatic Refund:</strong> Cancels pending tranches and refunds all unreleased <code class="font-mono">ugnot</code> directly back to the Vault Sponsor. Already-approved milestones are never clawed back.
+            <strong>Safe Automatic Refund:</strong> Cancels pending milestones and refunds all unreleased <code class="font-mono">ugnot</code> directly back to the Vault Sponsor. Already-approved milestones are never clawed back.
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
@@ -636,8 +636,8 @@
                   <span class="font-mono text-xs font-bold text-forest">dao_reviewer</span>
                   <span class="px-2 py-0.5 rounded-full bg-forest-soft text-forest font-mono text-[10px] font-bold">ACTIVE</span>
                 </div>
-                <div class="text-xs text-charcoal font-medium mt-1">Licensed General Contractor · US-FL</div>
-                <div class="font-mono text-[10px] text-olive mt-0.5">Owner: g1stjp...8mne · Role: contractor</div>
+                <div class="text-xs text-charcoal font-medium mt-1">Verified Core Builder · GLOBAL</div>
+                <div class="font-mono text-[10px] text-olive mt-0.5">Owner: g1stjp...8mne · Role: builder</div>
               </div>
               <span class="font-mono text-[10px] px-2 py-1 rounded bg-sandsoft text-olive">SOULBOUND</span>
             </div>
@@ -661,7 +661,7 @@
                   <span class="px-2 py-0.5 rounded-full bg-forest-soft text-forest font-mono text-[10px] font-bold">ACTIVE</span>
                 </div>
                 <div class="text-xs text-charcoal font-medium mt-1">Master Plumber License · US-FL</div>
-                <div class="font-mono text-[10px] text-olive mt-0.5">Owner: g1stjp...8mne · Role: contractor</div>
+                <div class="font-mono text-[10px] text-olive mt-0.5">Owner: g1stjp...8mne · Role: builder</div>
               </div>
               <span class="font-mono text-[10px] px-2 py-1 rounded bg-sandsoft text-olive">SOULBOUND</span>
             </div>
@@ -687,11 +687,9 @@
             <div>
               <label class="block font-semibold text-charcoal mb-1">arg2: Domain</label>
               <select id="mc-domain" onchange="updateMintCredPreview()" class="w-full px-3 py-2 rounded-xl bg-parchment border border-sand font-mono text-charcoal">
-                <option value="construction">construction</option>
                 <option value="trade_finance">trade_finance</option>
                 <option value="equipment_fleet">equipment_fleet</option>
                 <option value="clean_energy">clean_energy</option>
-                <option value="commercial_credit">commercial_credit</option>
                 <option value="universal">universal</option>
               </select>
             </div>
@@ -699,14 +697,12 @@
             <div>
               <label class="block font-semibold text-charcoal mb-1">arg3: Role (Strict 8-Role Enum)</label>
               <select id="mc-role" onchange="updateMintCredPreview()" class="w-full px-3 py-2 rounded-xl bg-parchment border border-sand font-mono text-charcoal">
-                <option value="contractor">contractor</option>
                 <option value="operator">operator</option>
                 <option value="inspector">inspector</option>
                 <option value="auditor">auditor</option>
                 <option value="underwriter">underwriter</option>
                 <option value="supplier">supplier</option>
                 <option value="carrier">carrier</option>
-                <option value="borrower">borrower</option>
               </select>
             </div>
 
@@ -809,8 +805,8 @@
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 text-xs">
         <div class="ivory-card rounded-2xl p-4 space-y-1.5">
           <div class="font-mono text-[10px] font-bold text-forest uppercase">Step 1 · Capitalize</div>
-          <div class="font-bold text-charcoal">LPs Fund Tranche Pool</div>
-          <p class="text-olive leading-relaxed">Lenders deposit GNOT into Senior (priority) or Junior (higher yield) credit pools.</p>
+          <div class="font-bold text-charcoal">Sponsors Fund Milestone Pool</div>
+          <p class="text-olive leading-relaxed">Sponsors and communities commit GNOT into rule-locked milestone funding pools.</p>
         </div>
         <div class="ivory-card rounded-2xl p-4 space-y-1.5">
           <div class="font-mono text-[10px] font-bold text-terra uppercase">Step 2 · Align</div>
@@ -824,8 +820,8 @@
         </div>
         <div class="ivory-card rounded-2xl p-4 space-y-1.5">
           <div class="font-mono text-[10px] font-bold text-terra uppercase">Step 4 · Compound</div>
-          <div class="font-bold text-charcoal">Pro-Rata Yield &amp; $COV Loop</div>
-          <p class="text-olive leading-relaxed">Repayments stream yield to LPs while AtomOne burns stream 2/3 $COV to $IDOX holders.</p>
+          <div class="font-bold text-charcoal">Milestone Settlement &amp; Protocol Loop</div>
+          <p class="text-olive leading-relaxed">Verified milestones settle transparently on Gno.land with deterministic on-chain accounting.</p>
         </div>
       </div>
 
@@ -833,7 +829,7 @@
         <!-- Interactive LP Yield & Retainage Calculator -->
         <div class="lg:col-span-7 ivory-card rounded-2xl p-5 sm:p-6 space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-base font-bold text-charcoal">Interactive LP Yield &amp; Retainage Calculator</h2>
+            <h2 class="text-base font-bold text-charcoal">Interactive Pool &amp; Reserve Split Simulator</h2>
             <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-forest-soft border border-forest/20 text-xs font-semibold text-forest cursor-pointer">
               <input id="calc-idox-bond" type="checkbox" checked onchange="updateDefiCalc()" class="accent-forest w-4 h-4" />
               $IDOX Operator Bond Active
@@ -851,7 +847,7 @@
 
             <div>
               <div class="flex justify-between font-medium mb-1">
-                <span class="text-olive">Target APR (bps)</span>
+                <span class="text-olive">Allocation Rate (bps)</span>
                 <span id="calc-apr-val" class="font-mono font-bold text-charcoal">800 bps (8.00%)</span>
               </div>
               <input id="calc-apr" type="range" min="300" max="1800" step="50" value="800" oninput="updateDefiCalc()" class="w-full accent-forest" />
@@ -878,14 +874,14 @@
               <div class="font-mono text-[10px] text-olive">Fee discount</div>
             </div>
             <div class="p-3 rounded-xl bg-forest-soft/70 border border-forest/20">
-              <div class="text-forest text-[11px] font-semibold">Senior LP Yield</div>
+              <div class="text-forest text-[11px] font-semibold">Priority Tier Split</div>
               <div id="calc-senior-yield" class="font-mono text-base font-bold text-charcoal mt-0.5">2,240 GNOT</div>
-              <div id="calc-senior-apr" class="font-mono text-[10px] text-olive">6.40% APR</div>
+              <div id="calc-senior-apr" class="font-mono text-[10px] text-olive">6.40% rate</div>
             </div>
             <div class="p-3 rounded-xl bg-terra-soft/70 border border-terra/20">
-              <div class="text-terra text-[11px] font-semibold">Junior LP Yield</div>
+              <div class="text-terra text-[11px] font-semibold">Community Tier Split</div>
               <div id="calc-junior-yield" class="font-mono text-base font-bold text-charcoal mt-0.5">1,760 GNOT</div>
-              <div id="calc-junior-apr" class="font-mono text-[10px] text-olive">11.73% APR</div>
+              <div id="calc-junior-apr" class="font-mono text-[10px] text-olive">11.73% rate</div>
             </div>
           </div>
         </div>
@@ -908,7 +904,7 @@
             <form onsubmit="handleCreateDeFiPool(event)" class="space-y-3 text-xs">
               <div>
                 <label class="block font-semibold text-charcoal mb-1">Pool Title</label>
-                <input id="dp-title" type="text" value="Gno DAO Audit Sprint Credit" required class="w-full px-3 py-2 rounded-xl bg-parchment border border-sand text-charcoal" />
+                <input id="dp-title" type="text" value="Gno DAO Open-Source Audit Sprint" required class="w-full px-3 py-2 rounded-xl bg-parchment border border-sand text-charcoal" />
               </div>
               <div class="grid grid-cols-3 gap-2.5">
                 <div>
@@ -920,7 +916,7 @@
                   <input id="dp-target" type="number" value="5000000" required class="w-full px-3 py-2 rounded-xl bg-parchment border border-sand font-mono text-charcoal" />
                 </div>
                 <div>
-                  <label class="block font-semibold text-charcoal mb-1">APR (bps)</label>
+                  <label class="block font-semibold text-charcoal mb-1">Split Rate (bps)</label>
                   <input id="dp-apr" type="number" value="800" required class="w-full px-3 py-2 rounded-xl bg-parchment border border-sand font-mono text-charcoal" />
                 </div>
               </div>
@@ -1077,8 +1073,7 @@
         realmPath: 'gno.land/r/g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne/idox',
         credsRealmPath: 'gno.land/r/g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne/idox_creds',
         roomsRealmPath: 'gno.land/r/g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne/idox_rooms',
-        poolsRealmPath: 'gno.land/r/g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne/idox_pools',
-        appraisalRealmPath: 'gno.land/r/g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne/idox_appraisal'
+        poolsRealmPath: 'gno.land/r/g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne/idox_pools'
       },
       onyx: {
         id: 'onyx',
@@ -1228,7 +1223,7 @@
 
       const msgEl = document.getElementById('banner-message');
       if (net.id === 'mainnet') {
-        msgEl.innerHTML = `Core <code class="font-mono font-semibold text-forest">idox</code> realm is <strong>${realmStatus}</strong> on Mainnet (<code class="font-mono">gnoland-1</code>). Full mainnet suite (<code class="font-mono">idox</code>, <code class="font-mono">idox_creds</code>, <code class="font-mono">idox_rooms</code>, <code class="font-mono">idox_pools</code>, <code class="font-mono">idox_pools_router</code>, <code class="font-mono">idox_appraisal</code>, <code class="font-mono">dao_station</code>, <code class="font-mono">multisig</code>, <code class="font-mono">dao_boards</code>) is live on Mainnet.`;
+        msgEl.innerHTML = `Core <code class="font-mono font-semibold text-forest">idox</code> realm is <strong>${realmStatus}</strong> on Mainnet (<code class="font-mono">gnoland-1</code>). Core coordination &amp; DAO suite (<code class="font-mono">idox</code>, <code class="font-mono">idox_creds</code>, <code class="font-mono">idox_rooms</code>, <code class="font-mono">dao_station</code>, <code class="font-mono">multisig</code>, <code class="font-mono">dao_boards</code>) is live on Mainnet.`;
       } else {
         msgEl.innerHTML = `Connected to <strong>Onyx Testnet</strong> (<code class="font-mono">onyx-1</code>). Core <code class="font-mono font-semibold text-forest">idox</code>, <code class="font-mono">idox_creds</code>, and <code class="font-mono">idox_rooms_v3</code> are live for full end-to-end testing.`;
       }
@@ -1403,19 +1398,19 @@
         cancelled: false,
         milestones: [
           { title: 'Step 1: Architecture & Testnet Deploy', required_badge: 'launchpad_builder', amount: 1000000, status: 'APPROVED', proof_hash: 'ipfs://QmStartupMvpProof001' },
-          { title: 'Tranche 2: Rough Electrical', required_badge: 'electrical_master', amount: 1000000, status: 'SUBMITTED', proof_hash: 'ipfs://QmRoughElecInspect002' }
+          { title: 'Step 2: Security Audit & Verification', required_badge: 'security_auditor', amount: 1000000, status: 'SUBMITTED', proof_hash: 'ipfs://QmAuditReportProof002' }
         ]
       },
       {
         id: 2,
-        title: 'Maple Ave HVAC & Rehab Demo',
+        title: 'Gno Ecosystem Tooling Grant Demo',
         contractor: 'g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne',
         total_escrowed: 4000000,
         released_amount: 2000000,
         cancelled: false,
         milestones: [
           { title: 'Step 1: Prototype & Spec Audit', required_badge: 'launchpad_builder', amount: 2000000, status: 'APPROVED', proof_hash: 'ipfs://QmDaoGrantProof301' },
-          { title: 'Tranche 2: HVAC Rough-In', required_badge: 'hvac_master', amount: 2000000, status: 'PENDING', proof_hash: '' }
+          { title: 'Step 2: Mainnet Integration & Docs', required_badge: 'core_builder', amount: 2000000, status: 'PENDING', proof_hash: '' }
         ]
       }
     ];
@@ -1478,7 +1473,7 @@
                 <span class="px-2 py-0.5 rounded bg-forest text-parchment font-mono text-[10px] font-bold">VAULT #${v.id}</span>
                 <h3 class="text-sm font-bold text-charcoal">${v.title}</h3>
               </div>
-              <div class="font-mono text-[11px] text-olive mt-1">Contractor: ${shortAddr(v.contractor)}</div>
+              <div class="font-mono text-[11px] text-olive mt-1">Builder: ${shortAddr(v.contractor)}</div>
             </div>
             <div class="text-right font-mono text-xs">
               <div class="font-bold text-forest">${fmtGnot(v.released_amount)} / ${fmtGnot(v.total_escrowed)}</div>
@@ -1747,9 +1742,9 @@
       document.getElementById('calc-retainage-note').textContent = bondActive ? 'Saved 8% via $IDOX' : 'Standard holdback';
       document.getElementById('calc-rebate').textContent = bondActive ? '-25 bps' : '0 bps';
       document.getElementById('calc-senior-yield').textContent = `${Math.round(seniorYield).toLocaleString()} GNOT`;
-      document.getElementById('calc-senior-apr').textContent = `${seniorApr.toFixed(2)}% APR`;
+      document.getElementById('calc-senior-apr').textContent = `${seniorApr.toFixed(2)}% rate`;
       document.getElementById('calc-junior-yield').textContent = `${Math.round(juniorYield).toLocaleString()} GNOT`;
-      document.getElementById('calc-junior-apr').textContent = `${juniorApr.toFixed(2)}% APR`;
+      document.getElementById('calc-junior-apr').textContent = `${juniorApr.toFixed(2)}% rate`;
     }
 
     function handleCreateDeFiPool(e) {
@@ -1777,8 +1772,6 @@
         { name: 'idox_creds (Verified Badges)', url: `${base}/idox_creds` },
         { name: `${activeNet.id === 'mainnet' ? 'idox_rooms' : 'idox_rooms_v3'} (Boards)`, url: `${base}/${activeNet.id === 'mainnet' ? 'idox_rooms' : 'idox_rooms_v3'}` },
         ...(activeNet.id === 'mainnet' ? [
-          { name: 'idox_pools (Credit Pools)', url: `${base}/idox_pools` },
-          { name: 'idox_appraisal (Asset Appraisal)', url: `${base}/idox_appraisal` },
         ] : []),
         { name: 'idox_token_v2 ($IDOX)', url: `${base}/idox_token_v2` },
         { name: 'cov_token_v3 ($COV)', url: `${base}/cov_token_v3` }
@@ -1882,11 +1875,11 @@
 (function () {
   const PRESETS = [
     "launchpad_builder", "grant_recipient", "dao_reviewer", "project_operator", "security_auditor",
-    "hvac_master", "inspector_building", "dot_carrier", "nabcep_solar",
+    "core_builder", "inspector_building", "dot_carrier", "nabcep_solar",
     "trade_exporter", "cpa_auditor", "dao_reviewer"
   ];
   const HELP = {
-    "cv-contractor": "Contractor/operator g1... address that submits proofs and receives payouts.",
+    "cv-contractor": "Builder/contributor g1... address that submits proofs and receives payouts.",
     "cv-titles": "Milestone names (comma/pipe). Must match Badges and Allocations count.",
     "cv-badges": "Exact credential IDs required per milestone (case-sensitive). Blank = no badge.",
     "cv-allocs": "Payout per milestone in ugnot (1 GNOT = 1,000,000 ugnot).",
@@ -1897,7 +1890,7 @@
     "mc-domain": "Industry vertical scope (fixed 6-domain list enforced on-chain).",
     "mc-role": "Protocol role (strict 8-role allowlist; unlisted roles revert).",
     "mc-type": "Exact-match license/badge key checked by vaults and rooms.",
-    "mc-jur": "Region or authority code (e.g., FL, US-FL-ALACHUA, GLOBAL)."
+    "mc-jur": "Region or scope code (e.g., GLOBAL, US, EU)."
   });
   const fmtGnot = (u) => {
     const n = Number(u);
@@ -2004,7 +1997,7 @@
       const sO = o.length > 14 ? o.slice(0, 8) + "..." + o.slice(-4) : o || "recipient";
       const v = (ct.value || "").trim() || "(unset)";
       const tag = PRESETS.includes(v) ? "Preset" : "Custom Exact-Match";
-      box.innerHTML = `<strong>Summary:</strong> Mints Soulbound <strong>${v}</strong> (${tag}) for <code class="font-mono">${sO}</code> as <strong>${document.getElementById("mc-role")?.value || "contractor"}</strong> in <strong>${document.getElementById("mc-domain")?.value || "universal"}</strong> (${(document.getElementById("mc-jur")?.value || "GLOBAL").trim()}).`;
+      box.innerHTML = `<strong>Summary:</strong> Mints Soulbound <strong>${v}</strong> (${tag}) for <code class="font-mono">${sO}</code> as <strong>${document.getElementById("mc-role")?.value || "builder"}</strong> in <strong>${document.getElementById("mc-domain")?.value || "universal"}</strong> (${(document.getElementById("mc-jur")?.value || "GLOBAL").trim()}).`;
     };
     ct.form.addEventListener("input", draw); ct.form.addEventListener("change", draw); draw();
   }
@@ -2034,8 +2027,6 @@
     ["r/" + A + "/idox_creds", "Verified Badges"],
     ["r/" + A + "/idox_rooms", "Community Boards"],
     ["p/" + A + "/rooms", "Rooms Pure Package"],
-    ["r/" + A + "/idox_pools", "Multi-Vertical Pools"],
-    ["r/" + A + "/idox_appraisal", "Asset Appraisal Ledger"],
     ["p/" + A + "/dao", "DAO Engine (Pure)"],
     ["p/" + A + "/guard", "Treasury Firewall (Pure)"],
     ["r/" + A + "/idox_pools_router", "Pools CSV Router"],
@@ -2052,12 +2043,12 @@
     ["r/" + A + "/cov_token_v3", "$COV Token"]
   ];
   const REPOS = [
-    ["ehartman85/IDOX", "Core Realms, Escrow, RWA & Credentials"],
+    ["ehartman85/IDOX", "Core Realms, Milestone Vaults & Credentials"],
     ["ehartman85/idox-dao-station", "DAO Tooling Station, Guard & Treasury"],
     ["ehartman85/idox-agent", "Autonomous Go AI Auditor Daemon"],
     ["ehartman85/idox-mcp", "Zero-Key Go MCP Server for Gno.land"],
     ["ehartman85/idox-grants", "Grants & RFP Portal"],
-    ["ehartman85/idox-launchpad", "Tranched Credit Launchpad"],
+    ["ehartman85/idox-launchpad", "Community Milestone Launchpad"],
     ["ehartman85/idox-dao", "DAO Tooling Station UI"],
     ["ehartman85/gnoland-atone-tracker", "Gno.land & AtomOne Ecosystem Tracker"],
     ["ehartman85/chains", "Chain Registry & Network Endpoints"]
@@ -2102,89 +2093,6 @@
 })();
 </script>
 <!-- IDOX-ARCH-FIX-END -->
-<!-- IDOX-POOLS-UI-START -->
-<script id="idox-pools-ui">
-(function () {
-  const ADDR = "g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne";
-  const RPC = "https://rpc.gno.land:443";
-  const PKG = "gno.land/r/" + ADDR + "/idox_pools";
-  const clean = (s) => (s || "").replace(/[*`]/g, "").trim();
-  async function fetchPoolsMd() {
-    const r = await fetch(RPC, {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "abci_query", params: { path: "vm/qrender", data: btoa(PKG + ":") } })
-    });
-    const d = (await r.json())?.result?.response?.ResponseBase?.Data;
-    return d ? atob(d) : "";
-  }
-  function parseRows(md) {
-    return md.split("\n").filter(l => l.startsWith("| [#")).map(line => {
-      const c = line.split("|").map(x => x.trim());
-      const m = (c[1] || "").match(/\[#(\d+)\s+([^\]]+)\]/);
-      const nums = (c[7] || "").match(/(\d+)\s*\/\s*(\d+)/);
-      const seeded = nums ? Number(nums[1]) / 1e6 : 0;
-      const target = nums ? Number(nums[2]) / 1e6 : 0;
-      return {
-        id: m ? m[1] : "1", title: m ? m[2] : clean(c[1]),
-        cls: clean(c[2]), asset: clean(c[3]), status: clean(c[4]),
-        op: clean(c[5]), apr: clean(c[6]), risk: clean(c[8]),
-        seeded, target, pct: target ? Math.min(100, Math.round((seeded / target) * 100)) : 0
-      };
-    });
-  }
-  function cardHtml(p) {
-    const url = "https://gno.land/r/" + ADDR + "/idox_pools:pool/" + p.id;
-    const shortOp = p.op.length > 14 ? p.op.slice(0, 8) + "..." + p.op.slice(-4) : p.op;
-    return `<div class="rounded-2xl p-4 bg-parchment border border-sand space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="font-mono text-[11px] font-bold text-forest">#${p.id}</span>
-            <h3 class="text-sm font-bold text-charcoal">${p.title}</h3>
-          </div>
-          <p class="font-mono text-[11px] text-olive mt-0.5">${p.cls} · ${p.asset} · Operator: ${shortOp}</p>
-        </div>
-        <div class="flex items-center gap-1.5 font-mono text-[10px] font-bold">
-          <span class="px-2 py-0.5 rounded-full bg-forest-soft text-forest">${p.status}</span>
-          <span class="px-2 py-0.5 rounded-full bg-sandsoft text-charcoal">Risk ${p.risk}</span>
-        </div>
-      </div>`;
-  }
-  function cardFooter(p) {
-    const url = "https://gno.land/r/" + ADDR + "/idox_pools:pool/" + p.id;
-    return `<div class="grid grid-cols-2 gap-3 text-xs pt-1">
-        <div class="p-2.5 rounded-xl bg-ivory border border-sand"><span class="text-olive block text-[10px]">Senior / Junior APR</span><strong class="font-mono text-charcoal">${p.apr}</strong></div>
-        <div class="p-2.5 rounded-xl bg-ivory border border-sand"><span class="text-olive block text-[10px]">Seeded / Target</span><strong class="font-mono text-charcoal">${p.seeded} / ${p.target} GNOT</strong></div>
-      </div>
-      <div class="w-full h-2 rounded-full bg-sandsoft overflow-hidden"><div class="h-full bg-forest" style="width:${p.pct}%"></div></div>
-      <div class="flex justify-between items-center font-mono text-[11px]">
-        <span class="text-olive">${p.pct}% funded on gnoland-1</span>
-        <a href="${url}" target="_blank" class="text-forest font-semibold underline">Inspect Pool on Gnoweb ↗</a>
-      </div></div>`;
-  }
-  async function loadPools() {
-    const tab = document.getElementById("tab-defi");
-    if (!tab) return;
-    let wrap = document.getElementById("live-idox-pools");
-    if (!wrap) {
-      wrap = document.createElement("div");
-      wrap.id = "live-idox-pools";
-      wrap.className = "ivory-card rounded-2xl p-5 border-t-4 border-t-forest space-y-4";
-      wrap.innerHTML = `<div class="flex items-center justify-between gap-2"><div><h2 class="text-base font-bold text-charcoal">Live Mainnet Credit Facilities (idox_pools)</h2><p class="text-xs text-olive">Tranched RWA &amp; multi-vertical pools live on gnoland-1</p></div><button id="reload-pools" class="px-3 py-1 rounded-lg bg-parchment border border-sand font-mono text-xs font-semibold">↻ Refresh</button></div><div id="live-pools-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>`;
-      tab.prepend(wrap);
-      document.getElementById("reload-pools").onclick = loadPools;
-    }
-    const list = document.getElementById("live-pools-list");
-    list.innerHTML = '<div class="font-mono text-xs text-olive">Loading idox_pools from gnoland-1...</div>';
-    try {
-      const rows = parseRows(await fetchPoolsMd());
-      list.innerHTML = rows.length ? rows.map(p => cardHtml(p) + cardFooter(p)).join("") : '<div class="text-xs text-olive">No active pools found.</div>';
-    } catch { list.innerHTML = '<div class="text-xs text-amber-800">Could not reach rpc.gno.land</div>'; }
-  }
-  document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", loadPools) : loadPools();
-})();
-</script>
-<!-- IDOX-POOLS-UI-END -->
 <!-- IDOX-TICKER-FIX-START -->
 <script id="idox-ticker-fix">
 (function () {
@@ -2243,7 +2151,7 @@
   const COV_ROWS = [
     ["$GNS Stakers", "33%", "Ecosystem alignment"],
     ["IDOX Treasury", "32%", "Protocol reserves & ops"],
-    ["$IDOX Holders (O(1) accumulator)", "25%", "Pro-rata streaming yield"],
+    ["$IDOX Holders (O(1) accumulator)", "25%", "Pro-rata protocol accumulator"],
     ["$ATONE Burn Initiator", "10%", "Direct burn rebate"]
   ];
   function rowHtml(rows) {
@@ -2328,9 +2236,9 @@
       <div class="space-y-2.5 text-xs">
         <input id="uv-name" placeholder="Your Name or Team Handle" class="w-full px-3 py-2 rounded-xl bg-[#F7FAF8] border border-[#DCE5E0]" />
         <select id="uv-role" class="w-full px-3 py-2 rounded-xl bg-[#F7FAF8] border border-[#DCE5E0]">
-          <option value="Builder / Contractor">Builder / Contractor</option>
+          <option value="Builder / Contributor">Builder / Contributor</option>
           <option value="Grant Recipient">Grant Recipient</option>
-          <option value="Project Sponsor / Borrower">Project Sponsor / Borrower</option>
+          <option value="Project Sponsor / Grant Lead">Project Sponsor / Grant Lead</option>
           <option value="Reviewer / Inspector">Reviewer / Inspector</option>
         </select>
         <input id="uv-link" placeholder="License #, GitHub, or Portfolio Link" class="w-full px-3 py-2 rounded-xl bg-[#F7FAF8] border border-[#DCE5E0]" />
@@ -2900,7 +2808,7 @@
     grid.innerHTML = '<div class="text-xs text-olive">Loading live pools from Gno.land...</div>';
     try {
       const [poolsMd, defiRaw] = await Promise.all([
-        qRender(`gno.land/r/${ADDR}/idox_pools:`).catch(() => ""),
+        Promise.resolve(""),
         qRender(`gno.land/r/${ADDR}/idox:json/defi`).catch(() => "")
       ]);
       const cards = parsePoolsMarkdown(poolsMd);
@@ -2914,7 +2822,7 @@
             vertical: p.vertical || p.Vertical || "DAO_BOUNTY",
             assetId: "Open Shared Pool",
             status: p.status || p.Status || "ACTIVE",
-            apr: p.apr_bps ? `${(Number(p.apr_bps)/100).toFixed(1)}% Target` : "Pro-Rata Yield",
+            apr: p.apr_bps ? `${(Number(p.apr_bps)/100).toFixed(1)}% Split` : "Milestone Pool",
             seeded: toGnot(p.funded || p.Funded || 0),
             target: toGnot(p.target || p.Target || 0),
             risk: "Rule-Locked",
@@ -2938,7 +2846,7 @@
             <div class="text-[11px] text-olive mt-1">Category: <span class="font-mono text-charcoal">${c.vertical}</span></div>
             <div class="grid grid-cols-2 gap-2 mt-3 text-xs">
               <div class="p-2 rounded-lg bg-sandsoft/70 border border-sand">
-                <div class="text-[10px] text-olive">Priority / Growth APR</div>
+                <div class="text-[10px] text-olive">Milestone Allocation</div>
                 <div class="font-bold text-forest mt-0.5">${c.apr}</div>
               </div>
               <div class="p-2 rounded-lg bg-sandsoft/70 border border-sand">
@@ -3018,7 +2926,7 @@
           <h2 class="text-base font-bold text-charcoal">Request Verification (Soulbound Badge)</h2>
           <p class="text-xs text-olive">Only authorized issuers (<code class="font-mono text-forest">adminAddr</code> / DAO verifiers) can mint badges on-chain. Submit your details below to stage a verification dossier.</p>
         </div>
-        <span class="px-2.5 py-1 rounded-full bg-forest-soft text-forest font-mono text-[11px] font-bold">Operator / Borrower View</span>
+        <span class="px-2.5 py-1 rounded-full bg-forest-soft text-forest font-mono text-[11px] font-bold">Contributor / Member View</span>
       </div>
       <form id="idox-req-verify-form" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
         <div class="sm:col-span-2">
@@ -3029,24 +2937,20 @@
           <label class="block font-semibold text-charcoal mb-1">Vertical / Domain</label>
           <select id="rv-domain" class="w-full px-3 py-2 rounded-xl bg-parchment border border-sand font-mono text-charcoal">
             <option value="universal">universal</option>
-            <option value="construction">construction</option>
             <option value="equipment_fleet">equipment_fleet</option>
             <option value="clean_energy">clean_energy</option>
             <option value="trade_finance">trade_finance</option>
-            <option value="commercial_credit">commercial_credit</option>
           </select>
         </div>
         <div>
           <label class="block font-semibold text-charcoal mb-1">Role</label>
           <select id="rv-role" class="w-full px-3 py-2 rounded-xl bg-parchment border border-sand font-mono text-charcoal">
-            <option value="contractor">contractor</option>
             <option value="operator">operator</option>
             <option value="inspector">inspector</option>
             <option value="auditor">auditor</option>
             <option value="underwriter">underwriter</option>
             <option value="supplier">supplier</option>
             <option value="carrier">carrier</option>
-            <option value="borrower">borrower</option>
           </select>
         </div>
         <div>
@@ -3140,171 +3044,5 @@
   });
 })();
 </script>
-
-<!-- IDOX-APPRAISAL-UI-START -->
-<script id="idox-appraisal-ui">
-(function () {
-  const ADDR = "g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne";
-  const RPC = "https://rpc.gno.land:443";
-  const PKG = "gno.land/r/" + ADDR + "/idox_appraisal";
-  const esc = (s) => String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-  const shortAddr = (a) => a && a.length > 16 ? a.slice(0, 10) + "..." + a.slice(-6) : (a || "—");
-  const fmtGnot = (ug) => ((Number(ug) || 0) / 1e6).toLocaleString(undefined, { maximumFractionDigits: 4 }) + " GNOT";
-
-  async function qRender(route) {
-    const r = await fetch(RPC, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "abci_query", params: { path: "vm/qrender", data: btoa(PKG + ":" + route) } })
-    });
-    const resp = (await r.json())?.result?.response;
-    if (!resp || resp.Error || !resp.ResponseBase?.Data) return "";
-    return atob(resp.ResponseBase.Data);
-  }
-
-  function parseFeed(raw) {
-    return raw.split("\n").filter(l => l.startsWith("PROPERTY|")).map(line => {
-      const [, loc, jur, owner, count, spend] = line.split("|");
-      return { loc, jur, owner, count: Number(count) || 0, spend: Number(spend) || 0 };
-    });
-  }
-
-  function parseDetail(loc, md) {
-    const grab = (re) => (md.match(re) || [])[1] || "";
-    const jur = grab(/\*\*Jurisdiction:\*\*\s*`([^`]+)`/);
-    const owner = grab(/\*\*Owner:\*\*\s*`([^`]+)`/);
-    const digest = grab(/\*\*Parcel Digest:\*\*\s*`([^`]+)`/);
-    const spendUg = Number(grab(/\*\*Verified Capital Spend:\*\*\s*(\d+)\s*ugnot/)) || 0;
-    const x402 = grab(/\*\*Gated Appraisal Dossier \(x402\):\*\*\s*`([^`]+)`/);
-    const records = md.split("\n")
-      .filter(l => l.startsWith("| ") && !l.startsWith("| Block ") && !l.startsWith("| :---"))
-      .map(line => {
-        const c = line.split("|").map(x => x.replace(/`/g, "").trim()).filter((_, i, a) => i > 0 && i < a.length - 1);
-        return { block: c[0], kind: c[1], pool: c[2], title: c[3], contractor: c[4], badge: c[5], spend: Number(c[6]) || 0, inspector: c[7], proof: c[8] };
-      });
-    return { loc, jur, owner, digest, spendUg, x402, records };
-  }
-
-  function renderDetailHtml(d) {
-    const url = "https://gno.land/r/" + ADDR + "/idox_appraisal:property/" + encodeURIComponent(d.loc);
-    const ledger = d.records.length
-      ? `<div class="overflow-x-auto"><table class="w-full text-left text-xs border-collapse">
-          <thead><tr class="border-b border-[#DCE5E0] text-[#5B7266]">
-            <th class="py-1.5 pr-3">Block</th><th class="py-1.5 pr-3">Type</th><th class="py-1.5 pr-3">Work Completed</th>
-            <th class="py-1.5 pr-3">Verified Spend</th><th class="py-1.5 pr-3">Badge / Inspector</th><th class="py-1.5">Proof</th>
-          </tr></thead>
-          <tbody>${d.records.map(r => `<tr class="border-b border-[#DCE5E0]/60 last:border-0">
-            <td class="py-2 pr-3 font-mono text-[#5B7266]">#${esc(r.block)}</td>
-            <td class="py-2 pr-3"><span class="px-2 py-0.5 rounded-full bg-[#E7F0EB] text-[#1D3C2E] font-semibold">${esc(r.kind)}</span></td>
-            <td class="py-2 pr-3 font-semibold text-[#14261E]">${esc(r.title)} <span class="font-normal text-[#5B7266]">(${esc(r.pool)})</span></td>
-            <td class="py-2 pr-3 font-mono text-[#14261E]">${fmtGnot(r.spend)}</td>
-            <td class="py-2 pr-3 font-mono text-[#5B7266]">${esc(r.badge)}${r.inspector && r.inspector !== "-" ? " · " + esc(r.inspector) : ""}</td>
-            <td class="py-2 font-mono text-[11px] text-[#1D3C2E]">${esc(r.proof)}</td>
-          </tr>`).join("")}</tbody></table></div>`
-      : `<div class="rounded-xl p-3 bg-white border border-dashed border-[#DCE5E0] text-xs text-[#5B7266]">No verified work or inspection records logged yet for this location. Records append automatically as funded project milestones close.</div>`;
-
-    return `<div class="rounded-2xl p-4 bg-[#F7FAF8] border border-[#DCE5E0] space-y-3">
-      <div class="flex flex-wrap items-start justify-between gap-2">
-        <div>
-          <span class="text-[11px] font-semibold uppercase tracking-wide text-[#5B7266]">Location Passport · ${esc(d.jur || "Registered Asset")}</span>
-          <h3 class="text-sm font-bold text-[#14261E] font-mono mt-0.5">${esc(d.loc)}</h3>
-        </div>
-        <a href="${url}" target="_blank" class="text-xs font-semibold text-[#1D3C2E] underline">View On-Chain Record ↗</a>
-      </div>
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-        <div class="p-2.5 rounded-xl bg-white border border-[#DCE5E0]"><span class="text-[#5B7266] block text-[10px]">Verified Spend</span><strong class="text-[#14261E]">${fmtGnot(d.spendUg)}</strong></div>
-        <div class="p-2.5 rounded-xl bg-white border border-[#DCE5E0]"><span class="text-[#5B7266] block text-[10px]">Current Owner</span><strong class="font-mono text-[#14261E]" title="${esc(d.owner)}">${esc(shortAddr(d.owner))}</strong></div>
-        <div class="p-2.5 rounded-xl bg-white border border-[#DCE5E0]"><span class="text-[#5B7266] block text-[10px]">Verified Records</span><strong class="text-[#1D3C2E]">${d.records.length} logged</strong></div>
-      </div>
-      <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#5B7266] font-mono">
-        <span>Deed / Parcel Digest: <strong class="text-[#14261E]">${esc(d.digest || "—")}</strong></span>
-        ${d.x402 ? `<span class="px-2 py-0.5 rounded-full bg-[#E7F0EB] text-[#1D3C2E] font-sans font-semibold">Private Off-Chain Dossier Linked</span>` : ""}
-      </div>
-      ${ledger}
-    </div>`;
-  }
-
-  async function lookupProperty(loc) {
-    const out = document.getElementById("appraisal-detail");
-    const id = (loc || "").trim();
-    if (!out || !id) return;
-    out.innerHTML = `<div class="text-xs text-[#5B7266]">Looking up <span class="font-mono">${esc(id)}</span> on Gno.land Mainnet...</div>`;
-    try {
-      const md = await qRender("property/" + id);
-      if (!md || !md.includes("# Property Appraisal")) {
-        out.innerHTML = `<div class="rounded-xl p-3 bg-amber-50 border border-amber-200 text-xs text-amber-900">No property history found for <span class="font-mono font-semibold">${esc(id)}</span>.</div>`;
-        return;
-      }
-      out.innerHTML = renderDetailHtml(parseDetail(id, md));
-    } catch {
-      out.innerHTML = `<div class="text-xs text-amber-800">Could not reach Gno.land Mainnet right now.</div>`;
-    }
-  }
-
-  async function loadAppraisalRegistry() {
-    const tab = document.getElementById("tab-defi");
-    if (!tab) return;
-    let wrap = document.getElementById("live-idox-appraisal");
-    if (!wrap) {
-      wrap = document.createElement("section");
-      wrap.id = "live-idox-appraisal";
-      wrap.className = "bg-white rounded-2xl p-5 border border-[#DCE5E0] border-t-4 border-t-[#1D3C2E] space-y-4 mb-5";
-      wrap.innerHTML = `
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 class="text-base font-bold text-[#14261E]">Property &amp; Asset History Lookup</h2>
-            <p class="text-xs text-[#5B7266]">Permanent, location-bound work &amp; inspection records live on Gno.land Mainnet</p>
-          </div>
-          <button id="reload-appraisal" type="button" class="px-3 py-1.5 rounded-lg bg-[#F7FAF8] border border-[#DCE5E0] text-xs font-semibold text-[#14261E]">Refresh</button>
-        </div>
-        <form id="appraisal-search-form" class="flex flex-col sm:flex-row gap-2">
-          <input id="appraisal-loc-input" type="text" placeholder="Enter Location or Asset ID (e.g. US-FL-ALACHUA-01234)" class="flex-1 px-3 py-2 rounded-xl bg-[#F7FAF8] border border-[#DCE5E0] font-mono text-xs text-[#14261E] focus:outline-none focus:border-[#1D3C2E]" />
-          <button type="submit" class="px-4 py-2 rounded-xl bg-[#1D3C2E] text-white text-xs font-semibold shrink-0">Lookup History</button>
-        </form>
-        <div id="appraisal-directory" class="flex flex-wrap items-center gap-2 text-xs"></div>
-        <div id="appraisal-detail"></div>`;
-      const poolsEl = document.getElementById("live-idox-pools");
-      const tokEl = document.getElementById("idox-v2-tokenomics");
-      if (poolsEl) poolsEl.insertAdjacentElement("afterend", wrap);
-      else if (tokEl) tokEl.insertAdjacentElement("beforebegin", wrap);
-      else tab.prepend(wrap);
-
-      document.getElementById("reload-appraisal").onclick = loadAppraisalRegistry;
-      document.getElementById("appraisal-search-form").onsubmit = (e) => {
-        e.preventDefault();
-        lookupProperty(document.getElementById("appraisal-loc-input").value);
-      };
-    }
-
-    const dir = document.getElementById("appraisal-directory");
-    dir.innerHTML = '<span class="text-[#5B7266]">Loading registered assets...</span>';
-    try {
-      const items = parseFeed(await qRender("feed"));
-      if (!items.length) {
-        dir.innerHTML = '<span class="text-[#5B7266]">No properties registered yet.</span>';
-        return;
-      }
-      dir.innerHTML = '<span class="text-[#5B7266] font-semibold">Registered:</span>' + items.map(it =>
-        `<button type="button" data-loc="${esc(it.loc)}" class="appr-chip px-2.5 py-1 rounded-full bg-[#F7FAF8] hover:bg-[#E7F0EB] border border-[#DCE5E0] font-mono text-[11px] text-[#14261E]">${esc(it.loc)} · ${it.count} rec</button>`
-      ).join("");
-      dir.querySelectorAll(".appr-chip").forEach(btn => {
-        btn.onclick = () => {
-          document.getElementById("appraisal-loc-input").value = btn.dataset.loc;
-          lookupProperty(btn.dataset.loc);
-        };
-      });
-      const input = document.getElementById("appraisal-loc-input");
-      if (!input.value) input.value = items[0].loc;
-      lookupProperty(input.value);
-    } catch {
-      dir.innerHTML = '<span class="text-amber-800">Could not reach Gno.land Mainnet right now.</span>';
-    }
-  }
-
-  const boot = () => setTimeout(loadAppraisalRegistry, 0);
-  document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", boot) : boot();
-})();
-</script>
-<!-- IDOX-APPRAISAL-UI-END -->
 </body>
 </html>
