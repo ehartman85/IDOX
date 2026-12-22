@@ -255,6 +255,65 @@
 
     <!-- 5-TAB NAVIGATION BAR -->
     <!-- HERO & QUICK START BAR -->
+    <!-- IDOX-WIP-BANNER-START -->
+    <section id="idox-wip-banner" aria-label="Project Status and Contributor Callout"
+      class="rounded-2xl bg-[#FFFBF0] border border-[#E5CFA0] border-l-4 border-l-[#B45309] p-4 sm:p-5 shadow-sm space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="px-2.5 py-0.5 rounded-full bg-[#FEF3C7] text-[#92400E] border border-[#F59E0B]/40 font-mono text-[10px] font-bold tracking-wide uppercase">
+            Unfinished &amp; Evolving · Active Blueprint
+          </span>
+          <span class="text-xs font-semibold text-[#14261E]">
+            Early Open-Source Architecture — Not Yet Audited for Production
+          </span>
+        </div>
+        <button type="button" id="idox-wip-toggle"
+          onclick="(function(b){var d=document.getElementById('idox-wip-body');var h=d.classList.toggle('hidden');b.textContent=h?'Show Details':'Minimize';})(this)"
+          class="px-2.5 py-1 rounded-lg bg-white hover:bg-[#FEF3C7]/60 border border-[#E5CFA0] text-[11px] font-semibold text-[#78350F] transition-colors">
+          Minimize
+        </button>
+      </div>
+
+      <div id="idox-wip-body" class="space-y-3 text-xs text-[#3F4F46] leading-relaxed">
+        <p>
+          <strong class="text-[#14261E]">IDOX is unfinished and actively evolving.</strong>
+          Right now we are laying out the broader vision and blueprinting core hooks and concepts before tunneling into dedicated auditing and hardening. Realizing the full scope of this architecture will require a larger team of contributors.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="font-semibold text-[#14261E] mr-1">Currently seeking assistance with:</span>
+          <span class="px-2 py-0.5 rounded-full bg-white border border-[#DCE5E0] font-mono text-[11px] text-[#1D3C2E]">Docs</span>
+          <span class="px-2 py-0.5 rounded-full bg-white border border-[#DCE5E0] font-mono text-[11px] text-[#1D3C2E]">Networking</span>
+          <span class="px-2 py-0.5 rounded-full bg-white border border-[#DCE5E0] font-mono text-[11px] text-[#1D3C2E]">Auditing</span>
+          <span class="px-2 py-0.5 rounded-full bg-white border border-[#DCE5E0] font-mono text-[11px] text-[#1D3C2E]">Security</span>
+          <span class="px-2 py-0.5 rounded-full bg-white border border-[#DCE5E0] font-mono text-[11px] text-[#1D3C2E]">Regulatory Guidance</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <a href="mailto:edwin.idox@gno.email"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1D3C2E] hover:bg-[#142B21] text-white font-semibold transition-colors">
+            Email edwin.idox@gno.email
+          </a>
+          <a href="https://github.com/ehartman85/IDOX" target="_blank" rel="noopener noreferrer"
+            class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white hover:bg-[#E7F0EB] border border-[#DCE5E0] text-[#14261E] font-semibold transition-colors">
+            GitHub &#8599;
+          </a>
+          <a href="https://discord.com/invite/gnoland" target="_blank" rel="noopener noreferrer"
+            class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white hover:bg-[#E7F0EB] border border-[#DCE5E0] text-[#14261E] font-semibold transition-colors">
+            Gno.land Discord &#8599;
+          </a>
+          <a href="https://t.me/gnoland" target="_blank" rel="noopener noreferrer"
+            class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white hover:bg-[#E7F0EB] border border-[#DCE5E0] text-[#14261E] font-semibold transition-colors">
+            Gno.land Telegram &#8599;
+          </a>
+          <a href="https://x.com/_gnoland" target="_blank" rel="noopener noreferrer"
+            class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white hover:bg-[#E7F0EB] border border-[#DCE5E0] text-[#14261E] font-semibold transition-colors">
+            Gno.land X &#8599;
+          </a>
+        </div>
+      </div>
+    </section>
+<!-- IDOX-WIP-BANNER-END -->
     <section id="idox-hero-qs" class="rounded-2xl bg-ivory border border-sand p-5 sm:p-6 shadow-sm space-y-4">
       <div class="flex flex-wrap items-start justify-between gap-3">
         <div class="max-w-3xl">
