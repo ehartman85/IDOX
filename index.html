@@ -421,16 +421,16 @@
       <div class="ivory-card rounded-2xl p-5 sm:p-6 space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-sand pb-3.5">
           <div>
-            <h2 class="text-base font-bold text-charcoal">Project Vault Actions</h2>
+            <h2 class="text-base font-bold text-charcoal">Fund a Project</h2>
             <p class="text-xs text-olive mt-0.5">Dispatches live Adena <code class="font-mono text-forest">/vm.m_call</code> transactions to <code id="escrow-target-path" class="font-mono text-charcoal">gno.land/r/g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne/idox</code> (or logs in Demo Mode).</p>
           </div>
           <div class="flex flex-wrap gap-1.5 text-[11px] font-mono">
-            <button data-action="CreateVaultCSV" onclick="selectEscrowAction('CreateVaultCSV')" class="escrow-act-btn px-2.5 py-1.5 rounded-lg font-semibold bg-forest text-parchment">CreateVaultCSV</button>
-            <button data-action="SubmitProof" onclick="selectEscrowAction('SubmitProof')" class="escrow-act-btn px-2.5 py-1.5 rounded-lg font-semibold bg-sandsoft text-olive hover:text-charcoal">SubmitProof</button>
-            <button data-action="RejectMilestone" onclick="selectEscrowAction('RejectMilestone')" class="escrow-act-btn px-2.5 py-1.5 rounded-lg font-semibold bg-sandsoft text-olive hover:text-charcoal">RejectMilestone</button>
-            <button data-action="SwapContractor" onclick="selectEscrowAction('SwapContractor')" class="escrow-act-btn px-2.5 py-1.5 rounded-lg font-semibold bg-sandsoft text-olive hover:text-charcoal">Reassign Builder</button>
-            <button data-action="CancelVault" onclick="selectEscrowAction('CancelVault')" class="escrow-act-btn px-2.5 py-1.5 rounded-lg font-semibold bg-terra-soft text-terra hover:bg-terra hover:text-parchment">CancelVault</button>
-            <button data-action="SetGuardrailPolicy" onclick="selectEscrowAction('SetGuardrailPolicy')" class="escrow-act-btn px-2.5 py-1.5 rounded-lg font-semibold bg-sandsoft text-olive hover:text-charcoal">SetGuardrailPolicy</button>
+            <button data-action="CreateVaultCSV" onclick="selectEscrowAction('CreateVaultCSV')" class="escrow-act-btn px-2.5 py-1.5 rounded-lg font-semibold bg-forest text-parchment">New Project</button>
+            <button data-action="SubmitProof" onclick="selectEscrowAction('SubmitProof')" class="escrow-act-btn px-2.5 py-1.5 rounded-lg font-semibold bg-sandsoft text-olive hover:text-charcoal">Submit Work</button>
+            <button data-action="RejectMilestone" onclick="selectEscrowAction('RejectMilestone')" class="escrow-act-btn px-2.5 py-1.5 rounded-lg font-semibold bg-sandsoft text-olive hover:text-charcoal">Request Revision</button>
+            <button data-action="SwapContractor" onclick="selectEscrowAction('SwapContractor')" class="escrow-act-btn px-2.5 py-1.5 rounded-lg font-semibold bg-sandsoft text-olive hover:text-charcoal">Reassign</button>
+            <button data-action="CancelVault" onclick="selectEscrowAction('CancelVault')" class="escrow-act-btn px-2.5 py-1.5 rounded-lg font-semibold bg-terra-soft text-terra hover:bg-terra hover:text-parchment">Cancel &amp; Refund</button>
+            <button data-action="SetGuardrailPolicy" onclick="selectEscrowAction('SetGuardrailPolicy')" class="escrow-act-btn px-2.5 py-1.5 rounded-lg font-semibold bg-sandsoft text-olive hover:text-charcoal">Safety Limits</button>
           </div>
         </div>
 
@@ -2955,5 +2955,193 @@
   });
 })();
 </script>
+<!-- IDOX-VAULT-BUILDER-UX-START -->
+<script id="idox-vault-builder-ux">
+(function () {
+  const ADMIN_ADDR = "g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne";
+
+  function initVaultBuilder() {
+    const form = document.getElementById("form-CreateVaultCSV");
+    if (!form || document.getElementById("idox-steps-builder")) return;
+
+    // 1. Clean subtitle and tuck /vm.m_call + realm path into a subtle footer toggle
+    const card = form.closest("div.rounded-2xl, div.ivory-card, section");
+    if (card) {
+      const subP = Array.from(card.querySelectorAll("p")).find(
+        (el) => /\/vm\.m_call|Dispatches live Adena/i.test(el.textContent || "")
+      );
+      if (subP) {
+        const rawHtml = subP.innerHTML;
+        subP.textContent = "Lock GNOT in a step-by-step vault. Funds only release as each step is verified.";
+        const det = document.createElement("details");
+        det.className = "mt-4 pt-3 border-t border-[#DCE5E0]/70 text-[11px] text-[#5B7266]";
+        det.innerHTML = `<summary class="cursor-pointer select-none font-medium hover:text-[#14261E]">Contract details</summary><div class="mt-1.5 font-mono break-all">${rawHtml}</div>`;
+        card.appendChild(det);
+      }
+
+      // 2. Hide Safety Limits tab unless admin wallet is connected or Demo Mode is ON
+      const guardBtn = card.querySelector('button[data-action="SetGuardrailPolicy"]');
+      const syncAdminTab = () => {
+        if (!guardBtn) return;
+        const hdrText = document.querySelector("header")?.textContent || "";
+        const isDemo = /Demo Mode:\s*ON/i.test(hdrText);
+        const isAdmin = hdrText.includes(ADMIN_ADDR.slice(0, 8)) || localStorage.getItem("idox_studio_addr") === ADMIN_ADDR;
+        guardBtn.style.display = (isDemo || isAdmin) ? "" : "none";
+      };
+      syncAdminTab();
+      const hdr = document.querySelector("header");
+      if (hdr) new MutationObserver(syncAdminTab).observe(hdr, { childList: true, subtree: true, characterData: true });
+    }
+
+    // 3. Locate the 4 legacy CSV / ugnot inputs inside #form-CreateVaultCSV
+    const inputs = Array.from(form.querySelectorAll("input"));
+    const findInput = (re) => inputs.find((inp) => {
+      const box = inp.closest("div");
+      const txt = ((box?.textContent || "") + " " + (inp.placeholder || "") + " " + (inp.id || "")).toLowerCase();
+      return re.test(txt);
+    });
+
+    const titlesInp = findInput(/milestone titles|csv \/ pipe|cv-titles/);
+    const badgesInp = findInput(/required badges|cv-badges/);
+    const allocsInp = findInput(/step payouts|allocations|cv-allocs/);
+    const depositInp = findInput(/total project deposit|total ugnot|cv-deposit/);
+    if (!titlesInp || !allocsInp || !depositInp) return;
+
+    const depositUsesSuffix = /ugnot/i.test((depositInp.placeholder || "") + (depositInp.value || ""));
+    const submitBtn = form.querySelector('button[type="submit"]');
+
+    // Hide the 4 raw CSV / ugnot field wrappers while keeping their values synced for handleCreateVaultCSV
+    [titlesInp, badgesInp, allocsInp, depositInp].filter(Boolean).forEach((inp) => {
+      const wrap = inp.closest("div");
+      if (wrap) wrap.classList.add("hidden");
+    });
+
+    // Seed initial rows from existing default values
+    const seedTitles = (titlesInp.value || "Step 1: Initial Delivery,Step 2: Final Review").split(/[|,]/).map(s => s.trim()).filter(Boolean);
+    const seedBadges = (badgesInp?.value || "").split(/[|,]/).map(s => s.trim());
+    const seedAllocs = (allocsInp.value || "1000000,1000000").split(/[|,]/).map(s => {
+      const n = Number(s.replace(/[^0-9.]/g, ""));
+      return n > 0 ? +(n / 1e6).toFixed(4) : 1;
+    });
+
+    const rowCount = Math.max(seedTitles.length, seedAllocs.length, 1);
+    const rows = Array.from({ length: rowCount }, (_, i) => ({
+      title: seedTitles[i] || `Step ${i + 1}`,
+      gnot: seedAllocs[i] ?? 1,
+      badge: seedBadges[i] || "",
+    }));
+
+    const builder = document.createElement("div");
+    builder.id = "idox-steps-builder";
+    builder.className = "md:col-span-2 space-y-3 pt-1";
+    builder.innerHTML = `
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <div class="text-xs font-bold text-[#14261E]">Project Steps &amp; Payouts</div>
+          <div class="text-[11px] text-[#5B7266]">Add each milestone and its payout in GNOT. The total deposit calculates automatically.</div>
+        </div>
+        <button type="button" id="idox-add-step-btn" class="px-3 py-1.5 rounded-lg bg-[#E7F0EB] hover:bg-[#DCE5E0] text-[#14261E] text-xs font-semibold transition-colors">+ Add Step</button>
+      </div>
+      <div id="idox-steps-list" class="space-y-2"></div>
+      <div class="flex items-center justify-between rounded-xl bg-[#F7FAF8] border border-[#DCE5E0] px-4 py-2.5 text-xs">
+        <span class="text-[#5B7266] font-medium">Total Project Deposit</span>
+        <span id="idox-steps-total" class="font-mono font-bold text-[#14261E]">0 GNOT</span>
+      </div>
+    `;
+
+    // Insert builder right before the submit button container
+    const submitWrap = submitBtn?.closest("div") || submitBtn;
+    if (submitWrap && submitWrap.parentElement === form) {
+      form.insertBefore(builder, submitWrap);
+    } else {
+      form.appendChild(builder);
+    }
+
+    const listEl = builder.querySelector("#idox-steps-list");
+    const totalEl = builder.querySelector("#idox-steps-total");
+
+    function syncHiddenFields() {
+      const titles = [];
+      const badges = [];
+      const ugnotList = [];
+      let totalUgnot = 0;
+
+      rows.forEach((r, idx) => {
+        const cleanTitle = (r.title || `Step ${idx + 1}`).replace(/,/g, " ").trim();
+        const gnotVal = Math.max(0, Number(r.gnot) || 0);
+        const ugnotVal = Math.round(gnotVal * 1e6);
+        titles.push(cleanTitle);
+        badges.push((r.badge || "").replace(/,/g, "").trim());
+        ugnotList.push(String(ugnotVal));
+        totalUgnot += ugnotVal;
+      });
+
+      titlesInp.value = titles.join(",");
+      if (badgesInp) badgesInp.value = badges.some(Boolean) ? badges.join(",") : "";
+      allocsInp.value = ugnotList.join(",");
+      depositInp.value = depositUsesSuffix ? `${totalUgnot}ugnot` : String(totalUgnot);
+
+      const totalGnot = +(totalUgnot / 1e6).toFixed(4);
+      totalEl.textContent = `${totalGnot} GNOT`;
+      if (submitBtn) {
+        submitBtn.textContent = totalGnot > 0 ? `Create & Fund Project (${totalGnot} GNOT)` : "Create & Fund Project";
+      }
+    }
+
+    function renderRows() {
+      listEl.innerHTML = "";
+      rows.forEach((r, idx) => {
+        const rowEl = document.createElement("div");
+        rowEl.className = "grid grid-cols-1 sm:grid-cols-12 gap-2 items-center p-2.5 rounded-xl bg-white border border-[#DCE5E0]";
+        rowEl.innerHTML = `
+          <div class="sm:col-span-6">
+            <input type="text" data-k="title" value="${r.title.replace(/"/g, "&quot;")}" placeholder="Step ${idx + 1} description"
+              class="w-full px-3 py-1.5 rounded-lg bg-[#F7FAF8] border border-[#DCE5E0] text-xs text-[#14261E]" required />
+          </div>
+          <div class="sm:col-span-2 flex items-center gap-1">
+            <input type="number" data-k="gnot" value="${r.gnot}" min="0.01" step="0.1" placeholder="1"
+              class="w-full px-2.5 py-1.5 rounded-lg bg-[#F7FAF8] border border-[#DCE5E0] font-mono text-xs text-[#14261E]" required />
+            <span class="text-[10px] font-mono text-[#5B7266]">GNOT</span>
+          </div>
+          <div class="sm:col-span-3">
+            <input type="text" data-k="badge" value="${r.badge.replace(/"/g, "&quot;")}" placeholder="Badge (optional)"
+              class="w-full px-2.5 py-1.5 rounded-lg bg-[#F7FAF8] border border-[#DCE5E0] text-xs text-[#14261E]" />
+          </div>
+          <div class="sm:col-span-1 text-right">
+            <button type="button" data-rm="${idx}" ${rows.length === 1 ? "disabled" : ""}
+              class="px-2 py-1 rounded-lg text-xs font-bold text-[#5B7266] hover:text-red-700 hover:bg-red-50 disabled:opacity-30" title="Remove step">&times;</button>
+          </div>
+        `;
+        rowEl.querySelectorAll("input").forEach((inp) => {
+          inp.addEventListener("input", () => {
+            rows[idx][inp.dataset.k] = inp.dataset.k === "gnot" ? inp.value : inp.value;
+            syncHiddenFields();
+          });
+        });
+        rowEl.querySelector("[data-rm]").addEventListener("click", () => {
+          if (rows.length <= 1) return;
+          rows.splice(idx, 1);
+          renderRows();
+        });
+        listEl.appendChild(rowEl);
+      });
+      syncHiddenFields();
+    }
+
+    builder.querySelector("#idox-add-step-btn").addEventListener("click", () => {
+      rows.push({ title: `Step ${rows.length + 1}`, gnot: 1, badge: "" });
+      renderRows();
+    });
+
+    form.addEventListener("submit", syncHiddenFields, true);
+    renderRows();
+  }
+
+  document.readyState === "loading"
+    ? document.addEventListener("DOMContentLoaded", initVaultBuilder)
+    : initVaultBuilder();
+})();
+</script>
+<!-- IDOX-VAULT-BUILDER-UX-END -->
 </body>
 </html>
