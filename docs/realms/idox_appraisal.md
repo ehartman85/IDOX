@@ -14,7 +14,7 @@
 - **Live Seeded Entry:** `US-FL-ALACHUA-01234` (`US-FL-ALACHUA`) is live and queryable on `gnoland-1`.
 
 ## 3. Remaining Work (Strict Checklist)
-- [ ] **Add a Clean "Property History" Lookup Card on `idox.studio`:** Let users search by `LocationID` and view verified spend and records in plain English.
+- [x] **Add a Clean "Property History" Lookup Card on `idox.studio`:** Let users search by `LocationID` and view verified spend and records in plain English.
 - [ ] **Log 1 Sample Work Record on `US-FL-ALACHUA-01234`:** So visitors see a populated timeline instead of `0 ugnot / 0 records`.
 
 ## 4. Scope Lock — Do Not Build Into `idox_appraisal`

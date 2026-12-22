@@ -3141,5 +3141,170 @@
 })();
 </script>
 
+<!-- IDOX-APPRAISAL-UI-START -->
+<script id="idox-appraisal-ui">
+(function () {
+  const ADDR = "g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne";
+  const RPC = "https://rpc.gno.land:443";
+  const PKG = "gno.land/r/" + ADDR + "/idox_appraisal";
+  const esc = (s) => String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  const shortAddr = (a) => a && a.length > 16 ? a.slice(0, 10) + "..." + a.slice(-6) : (a || "—");
+  const fmtGnot = (ug) => ((Number(ug) || 0) / 1e6).toLocaleString(undefined, { maximumFractionDigits: 4 }) + " GNOT";
+
+  async function qRender(route) {
+    const r = await fetch(RPC, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "abci_query", params: { path: "vm/qrender", data: btoa(PKG + ":" + route) } })
+    });
+    const resp = (await r.json())?.result?.response;
+    if (!resp || resp.Error || !resp.ResponseBase?.Data) return "";
+    return atob(resp.ResponseBase.Data);
+  }
+
+  function parseFeed(raw) {
+    return raw.split("\n").filter(l => l.startsWith("PROPERTY|")).map(line => {
+      const [, loc, jur, owner, count, spend] = line.split("|");
+      return { loc, jur, owner, count: Number(count) || 0, spend: Number(spend) || 0 };
+    });
+  }
+
+  function parseDetail(loc, md) {
+    const grab = (re) => (md.match(re) || [])[1] || "";
+    const jur = grab(/\*\*Jurisdiction:\*\*\s*`([^`]+)`/);
+    const owner = grab(/\*\*Owner:\*\*\s*`([^`]+)`/);
+    const digest = grab(/\*\*Parcel Digest:\*\*\s*`([^`]+)`/);
+    const spendUg = Number(grab(/\*\*Verified Capital Spend:\*\*\s*(\d+)\s*ugnot/)) || 0;
+    const x402 = grab(/\*\*Gated Appraisal Dossier \(x402\):\*\*\s*`([^`]+)`/);
+    const records = md.split("\n")
+      .filter(l => l.startsWith("| ") && !l.startsWith("| Block ") && !l.startsWith("| :---"))
+      .map(line => {
+        const c = line.split("|").map(x => x.replace(/`/g, "").trim()).filter((_, i, a) => i > 0 && i < a.length - 1);
+        return { block: c[0], kind: c[1], pool: c[2], title: c[3], contractor: c[4], badge: c[5], spend: Number(c[6]) || 0, inspector: c[7], proof: c[8] };
+      });
+    return { loc, jur, owner, digest, spendUg, x402, records };
+  }
+
+  function renderDetailHtml(d) {
+    const url = "https://gno.land/r/" + ADDR + "/idox_appraisal:property/" + encodeURIComponent(d.loc);
+    const ledger = d.records.length
+      ? `<div class="overflow-x-auto"><table class="w-full text-left text-xs border-collapse">
+          <thead><tr class="border-b border-[#DCE5E0] text-[#5B7266]">
+            <th class="py-1.5 pr-3">Block</th><th class="py-1.5 pr-3">Type</th><th class="py-1.5 pr-3">Work Completed</th>
+            <th class="py-1.5 pr-3">Verified Spend</th><th class="py-1.5 pr-3">Badge / Inspector</th><th class="py-1.5">Proof</th>
+          </tr></thead>
+          <tbody>${d.records.map(r => `<tr class="border-b border-[#DCE5E0]/60 last:border-0">
+            <td class="py-2 pr-3 font-mono text-[#5B7266]">#${esc(r.block)}</td>
+            <td class="py-2 pr-3"><span class="px-2 py-0.5 rounded-full bg-[#E7F0EB] text-[#1D3C2E] font-semibold">${esc(r.kind)}</span></td>
+            <td class="py-2 pr-3 font-semibold text-[#14261E]">${esc(r.title)} <span class="font-normal text-[#5B7266]">(${esc(r.pool)})</span></td>
+            <td class="py-2 pr-3 font-mono text-[#14261E]">${fmtGnot(r.spend)}</td>
+            <td class="py-2 pr-3 font-mono text-[#5B7266]">${esc(r.badge)}${r.inspector && r.inspector !== "-" ? " · " + esc(r.inspector) : ""}</td>
+            <td class="py-2 font-mono text-[11px] text-[#1D3C2E]">${esc(r.proof)}</td>
+          </tr>`).join("")}</tbody></table></div>`
+      : `<div class="rounded-xl p-3 bg-white border border-dashed border-[#DCE5E0] text-xs text-[#5B7266]">No verified work or inspection records logged yet for this location. Records append automatically as funded project milestones close.</div>`;
+
+    return `<div class="rounded-2xl p-4 bg-[#F7FAF8] border border-[#DCE5E0] space-y-3">
+      <div class="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <span class="text-[11px] font-semibold uppercase tracking-wide text-[#5B7266]">Location Passport · ${esc(d.jur || "Registered Asset")}</span>
+          <h3 class="text-sm font-bold text-[#14261E] font-mono mt-0.5">${esc(d.loc)}</h3>
+        </div>
+        <a href="${url}" target="_blank" class="text-xs font-semibold text-[#1D3C2E] underline">View On-Chain Record ↗</a>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+        <div class="p-2.5 rounded-xl bg-white border border-[#DCE5E0]"><span class="text-[#5B7266] block text-[10px]">Verified Spend</span><strong class="text-[#14261E]">${fmtGnot(d.spendUg)}</strong></div>
+        <div class="p-2.5 rounded-xl bg-white border border-[#DCE5E0]"><span class="text-[#5B7266] block text-[10px]">Current Owner</span><strong class="font-mono text-[#14261E]" title="${esc(d.owner)}">${esc(shortAddr(d.owner))}</strong></div>
+        <div class="p-2.5 rounded-xl bg-white border border-[#DCE5E0]"><span class="text-[#5B7266] block text-[10px]">Verified Records</span><strong class="text-[#1D3C2E]">${d.records.length} logged</strong></div>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#5B7266] font-mono">
+        <span>Deed / Parcel Digest: <strong class="text-[#14261E]">${esc(d.digest || "—")}</strong></span>
+        ${d.x402 ? `<span class="px-2 py-0.5 rounded-full bg-[#E7F0EB] text-[#1D3C2E] font-sans font-semibold">Private Off-Chain Dossier Linked</span>` : ""}
+      </div>
+      ${ledger}
+    </div>`;
+  }
+
+  async function lookupProperty(loc) {
+    const out = document.getElementById("appraisal-detail");
+    const id = (loc || "").trim();
+    if (!out || !id) return;
+    out.innerHTML = `<div class="text-xs text-[#5B7266]">Looking up <span class="font-mono">${esc(id)}</span> on Gno.land Mainnet...</div>`;
+    try {
+      const md = await qRender("property/" + id);
+      if (!md || !md.includes("# Property Appraisal")) {
+        out.innerHTML = `<div class="rounded-xl p-3 bg-amber-50 border border-amber-200 text-xs text-amber-900">No property history found for <span class="font-mono font-semibold">${esc(id)}</span>.</div>`;
+        return;
+      }
+      out.innerHTML = renderDetailHtml(parseDetail(id, md));
+    } catch {
+      out.innerHTML = `<div class="text-xs text-amber-800">Could not reach Gno.land Mainnet right now.</div>`;
+    }
+  }
+
+  async function loadAppraisalRegistry() {
+    const tab = document.getElementById("tab-defi");
+    if (!tab) return;
+    let wrap = document.getElementById("live-idox-appraisal");
+    if (!wrap) {
+      wrap = document.createElement("section");
+      wrap.id = "live-idox-appraisal";
+      wrap.className = "bg-white rounded-2xl p-5 border border-[#DCE5E0] border-t-4 border-t-[#1D3C2E] space-y-4 mb-5";
+      wrap.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-[#14261E]">Property &amp; Asset History Lookup</h2>
+            <p class="text-xs text-[#5B7266]">Permanent, location-bound work &amp; inspection records live on Gno.land Mainnet</p>
+          </div>
+          <button id="reload-appraisal" type="button" class="px-3 py-1.5 rounded-lg bg-[#F7FAF8] border border-[#DCE5E0] text-xs font-semibold text-[#14261E]">Refresh</button>
+        </div>
+        <form id="appraisal-search-form" class="flex flex-col sm:flex-row gap-2">
+          <input id="appraisal-loc-input" type="text" placeholder="Enter Location or Asset ID (e.g. US-FL-ALACHUA-01234)" class="flex-1 px-3 py-2 rounded-xl bg-[#F7FAF8] border border-[#DCE5E0] font-mono text-xs text-[#14261E] focus:outline-none focus:border-[#1D3C2E]" />
+          <button type="submit" class="px-4 py-2 rounded-xl bg-[#1D3C2E] text-white text-xs font-semibold shrink-0">Lookup History</button>
+        </form>
+        <div id="appraisal-directory" class="flex flex-wrap items-center gap-2 text-xs"></div>
+        <div id="appraisal-detail"></div>`;
+      const poolsEl = document.getElementById("live-idox-pools");
+      const tokEl = document.getElementById("idox-v2-tokenomics");
+      if (poolsEl) poolsEl.insertAdjacentElement("afterend", wrap);
+      else if (tokEl) tokEl.insertAdjacentElement("beforebegin", wrap);
+      else tab.prepend(wrap);
+
+      document.getElementById("reload-appraisal").onclick = loadAppraisalRegistry;
+      document.getElementById("appraisal-search-form").onsubmit = (e) => {
+        e.preventDefault();
+        lookupProperty(document.getElementById("appraisal-loc-input").value);
+      };
+    }
+
+    const dir = document.getElementById("appraisal-directory");
+    dir.innerHTML = '<span class="text-[#5B7266]">Loading registered assets...</span>';
+    try {
+      const items = parseFeed(await qRender("feed"));
+      if (!items.length) {
+        dir.innerHTML = '<span class="text-[#5B7266]">No properties registered yet.</span>';
+        return;
+      }
+      dir.innerHTML = '<span class="text-[#5B7266] font-semibold">Registered:</span>' + items.map(it =>
+        `<button type="button" data-loc="${esc(it.loc)}" class="appr-chip px-2.5 py-1 rounded-full bg-[#F7FAF8] hover:bg-[#E7F0EB] border border-[#DCE5E0] font-mono text-[11px] text-[#14261E]">${esc(it.loc)} · ${it.count} rec</button>`
+      ).join("");
+      dir.querySelectorAll(".appr-chip").forEach(btn => {
+        btn.onclick = () => {
+          document.getElementById("appraisal-loc-input").value = btn.dataset.loc;
+          lookupProperty(btn.dataset.loc);
+        };
+      });
+      const input = document.getElementById("appraisal-loc-input");
+      if (!input.value) input.value = items[0].loc;
+      lookupProperty(input.value);
+    } catch {
+      dir.innerHTML = '<span class="text-amber-800">Could not reach Gno.land Mainnet right now.</span>';
+    }
+  }
+
+  const boot = () => setTimeout(loadAppraisalRegistry, 0);
+  document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", boot) : boot();
+})();
+</script>
+<!-- IDOX-APPRAISAL-UI-END -->
 </body>
 </html>
