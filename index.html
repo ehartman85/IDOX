@@ -2467,9 +2467,74 @@
 
   function updateWalletBar() {
     const lbl = el("rb-wallet-label");
-    if (lbl) lbl.textContent = connectedAddr ? `Wallet: ${shortAddr(connectedAddr)}` : "Not connected";
+    if (lbl) {
+      lbl.textContent = connectedAddr ? `Wallet: ${shortAddr(connectedAddr)} · Synced` : "Not connected";
+      const dupBtn = Array.from(lbl.parentElement?.querySelectorAll("button") || [])
+        .find((b) => /connect adena/i.test(b.textContent || ""));
+      if (dupBtn) dupBtn.style.display = connectedAddr ? "none" : "";
+    }
     const adm = el("rb-admin-box");
     if (adm) adm.style.display = connectedAddr === ADMIN_ADDR ? "block" : "none";
+  }
+
+  function headerShowsWallet() {
+    const hdr = document.querySelector("header");
+    return Boolean(hdr && /g1[a-z0-9]{4,}/i.test(hdr.textContent || ""));
+  }
+
+  let syncInFlight = null;
+  async function syncWalletFromAdena(force) {
+    if (!window.adena) return false;
+    if (!force && !headerShowsWallet() && !localStorage.getItem(ADDR_KEY)) return false;
+    if (syncInFlight) return syncInFlight;
+    syncInFlight = (async () => {
+      try {
+        const acct = await window.adena.GetAccount();
+        const addr = acct?.data?.address || "";
+        if (!addr) return false;
+        const changed = addr !== connectedAddr;
+        connectedAddr = addr;
+        localStorage.setItem(ADDR_KEY, addr);
+        updateWalletBar();
+        if (changed) {
+          await Promise.all([loadMember(), loadMyDoxClaim(), loadAdminQueue()]);
+        }
+        return true;
+      } catch {
+        return false;
+      } finally {
+        syncInFlight = null;
+      }
+    })();
+    return syncInFlight;
+  }
+
+  function wireHeaderWalletSync() {
+    if (window.__idoxBoardsWalletSyncWired) return;
+    window.__idoxBoardsWalletSyncWired = true;
+    const hdr = document.querySelector("header");
+    if (hdr) {
+      let timer = null;
+      const obs = new MutationObserver(() => {
+        if (!headerShowsWallet()) return;
+        clearTimeout(timer);
+        timer = setTimeout(() => { syncWalletFromAdena(true); }, 120);
+      });
+      obs.observe(hdr, { childList: true, subtree: true, characterData: true });
+    }
+    document.addEventListener("click", (ev) => {
+      const btn = ev.target?.closest?.("button");
+      if (!btn) return;
+      if (/board/i.test(btn.textContent || "") || btn.closest("header")) {
+        setTimeout(() => { syncWalletFromAdena(false); }, 250);
+      }
+    });
+    if (window.adena && typeof window.adena.On === "function") {
+      try {
+        window.adena.On("changedAccount", () => { syncWalletFromAdena(true); });
+      } catch {}
+    }
+    setTimeout(() => { syncWalletFromAdena(false); }, 400);
   }
 
   async function loadMember() {
@@ -2742,6 +2807,7 @@
       } catch (e) { setStatus("rb-status", e.message, true); }
     };
     el("rb-dox-send").onclick = async () => {
+      if (!connectedAddr) await syncWalletFromAdena(true);
       if (!connectedAddr) return setStatus("rb-dox-status", "Connect Adena first.", true);
       const email = (el("rb-dox-email").value || "").trim();
       if (!email.includes("@")) return setStatus("rb-dox-status", "Enter a valid email address.", true);
@@ -2771,6 +2837,7 @@
       finally { if (btn) { btn.disabled = false; btn.textContent = "1. Send Verification Email"; } }
     };
     el("rb-dox-verify").onclick = async () => {
+      if (!connectedAddr) await syncWalletFromAdena(true);
       if (!connectedAddr) return setStatus("rb-dox-status", "Connect Adena first.", true);
       const code = (el("rb-dox-code").value || "").trim();
       if (!code) return setStatus("rb-dox-status", "Enter your 6-digit code.", true);
@@ -2810,6 +2877,7 @@
 
     renderBoardTabs();
     updateWalletBar();
+    wireHeaderWalletSync();
     loadThreads();
     if (connectedAddr) { loadMember(); loadMyDoxClaim(); loadAdminQueue(); }
   }
