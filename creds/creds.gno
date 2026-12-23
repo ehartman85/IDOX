@@ -240,6 +240,9 @@ func Render(path string) string {
 	if path == "json/issuance" {
 		return RenderIssuanceStatus()
 	}
+	if path == "json/admin" {
+		return RenderAdminJSON()
+	}
 	out := "# Idox Soulbound Credential Registry (Multi-Vertical)\n\n"
 	if credentials.Size() == 0 {
 		return out + "_No credentials minted yet._\n"
