@@ -1,6 +1,7 @@
 package idox
 
 import (
+	"chain/runtime"
 	"chain"
 	"gno.land/p/nt/avl/v0"
 )
@@ -39,13 +40,23 @@ type BuilderProfile struct {
 	ReputationScore int
 }
 
+const (
+	MaxPauseBlocks     int64 = 302400 // ~7 days at ~2s/block
+	DefaultPauseBlocks int64 = 151200 // ~3.5 days default for admin SetPaused(true)
+)
+
 type GuardrailPolicy struct {
 	AgentAddr         address
+	GuardianAddr      address
 	MaxSinglePayout   int64
 	DailySpendLimit   int64
 	CooldownBlocks    int64
 	RequireBadgeMatch bool
-	Paused            bool
+	PausedUntilBlock  int64
+}
+
+func (p GuardrailPolicy) IsPaused() bool {
+	return runtime.ChainHeight() < p.PausedUntilBlock
 }
 
 type VaultPolicySnapshot struct {
@@ -80,7 +91,13 @@ type ProjectVault struct {
 	PolicySnap     VaultPolicySnapshot
 	Milestones     []*Milestone
 	CreatedBlock   int64
-	Cancelled      bool
+	Cancelled        bool
+	PausedUntilBlock int64
+	SelfManaged      bool
+}
+
+func (v *ProjectVault) IsVaultPaused() bool {
+	return runtime.ChainHeight() < v.PausedUntilBlock
 }
 
 type AuditLog struct {

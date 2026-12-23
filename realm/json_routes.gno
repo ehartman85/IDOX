@@ -14,8 +14,6 @@ func registerJSONRoutes(router *mux.Router) {
 	router.HandleFunc("json/vault/{id}", renderJSONVaultDetail)
 	router.HandleFunc("json/builder/{addr}", renderJSONBuilderProfile)
 	router.HandleFunc("json/audits", renderJSONAudits)
-	router.HandleFunc("json/templates", renderJSONTemplates)
-	router.HandleFunc("json/pending", renderJSONPending)
 }
 
 func jsonEscape(s string) string {
@@ -52,7 +50,7 @@ func renderJSONPolicy(res *mux.ResponseWriter, req *mux.Request) {
 		dailySpent,
 		policy.CooldownBlocks,
 		policy.RequireBadgeMatch,
-		policy.Paused,
+		policy.IsPaused(),
 		vaults.Size(),
 		profiles.Size(),
 		len(auditLogs),

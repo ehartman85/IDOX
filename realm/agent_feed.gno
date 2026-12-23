@@ -20,7 +20,7 @@ func renderAgentPending(res *mux.ResponseWriter, req *mux.Request) {
 
 	sb.WriteString(ufmt.Sprintf(
 		"POLICY|%t|%s|%d|%d|%d|%d|%t|%d\n",
-		policy.Paused,
+		policy.IsPaused(),
 		policy.AgentAddr.String(),
 		policy.MaxSinglePayout,
 		policy.DailySpendLimit,

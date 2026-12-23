@@ -95,14 +95,18 @@ func AIAuditAndRelease(cur realm, projectID uint64, milestoneID int, auditNote s
 	if caller != policy.AgentAddr {
 		panic("unauthorized: caller is not registered AI agent")
 	}
-	if policy.Paused {
-		panic("guardrail blocked: AI execution is paused")
-	}
 
 	v := getVault(projectID)
 	if v.Cancelled {
 		panic("vault is cancelled")
 	}
+	if v.IsVaultPaused() {
+		panic("guardrail blocked: vault AI execution is paused")
+	}
+	if !v.SelfManaged && policy.IsPaused() {
+		panic("guardrail blocked: AI execution is paused")
+	}
+
 	if milestoneID < 0 || milestoneID >= len(v.Milestones) {
 		panic("invalid milestone ID")
 	}
@@ -113,26 +117,37 @@ func AIAuditAndRelease(cur realm, projectID uint64, milestoneID int, auditNote s
 
 	now := runtime.ChainHeight()
 
+	maxSingle := policy.MaxSinglePayout
+	cooldown := policy.CooldownBlocks
+	requireBadge := policy.RequireBadgeMatch
+	if v.SelfManaged {
+		maxSingle = v.PolicySnap.MaxSinglePayout
+		cooldown = v.PolicySnap.CooldownBlocks
+		requireBadge = v.PolicySnap.RequireBadgeMatch
+	}
+
 	if len(auditLogs) > 0 {
 		lastLog := auditLogs[len(auditLogs)-1]
-		if lastLog.Action == "APPROVED" && (now-lastLog.BlockHeight) < policy.CooldownBlocks {
+		if lastLog.Action == "APPROVED" && (now-lastLog.BlockHeight) < cooldown {
 			recordViolation(now, projectID, milestoneID, "CooldownBlocks violation")
 			panic("guardrail blocked: cooldown period active")
 		}
 	}
 
-	if m.Allocation > policy.MaxSinglePayout {
+	if m.Allocation > maxSingle {
 		recordViolation(now, projectID, milestoneID, "Exceeds MaxSinglePayout")
 		panic("guardrail blocked: payout exceeds MaxSinglePayout")
 	}
 
-	if now-windowStartBk >= blocksPerDay {
-		windowStartBk = now
-		dailySpent = 0
-	}
-	if dailySpent+m.Allocation > policy.DailySpendLimit {
-		recordViolation(now, projectID, milestoneID, "Exceeds DailySpendLimit")
-		panic("guardrail blocked: payout exceeds DailySpendLimit")
+	if !v.SelfManaged {
+		if now-windowStartBk >= blocksPerDay {
+			windowStartBk = now
+			dailySpent = 0
+		}
+		if dailySpent+m.Allocation > policy.DailySpendLimit {
+			recordViolation(now, projectID, milestoneID, "Exceeds DailySpendLimit")
+			panic("guardrail blocked: payout exceeds DailySpendLimit")
+		}
 	}
 
 	rawProf := profiles.Get(v.Contractor.String())
@@ -141,7 +156,7 @@ func AIAuditAndRelease(cur realm, projectID uint64, milestoneID int, auditNote s
 		panic("guardrail blocked: contractor has no verified profile")
 	}
 	profile := rawProf.(*BuilderProfile)
-	if policy.RequireBadgeMatch && !hasValidCredential(v.Contractor, m.RequiredBadge) {
+	if requireBadge && !hasValidCredential(v.Contractor, m.RequiredBadge) {
 		recordViolation(now, projectID, milestoneID, "Missing required badge: "+m.RequiredBadge)
 		panic("guardrail blocked: contractor lacks required credential badge")
 	}
@@ -149,7 +164,9 @@ func AIAuditAndRelease(cur realm, projectID uint64, milestoneID int, auditNote s
 	m.Status = StatusApproved
 	m.AuditNote = auditNote
 	v.ReleasedAmount += m.Allocation
-	dailySpent += m.Allocation
+	if !v.SelfManaged {
+		dailySpent += m.Allocation
+	}
 
 	profile.CompletedTasks++
 	profile.TotalEarned += m.Allocation

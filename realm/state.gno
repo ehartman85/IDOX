@@ -34,7 +34,6 @@ func init(cur realm) {
 		DailySpendLimit:   150_000_000, // 150 GNOT rolling 24h cap
 		CooldownBlocks:    10,          // Minimum blocks between AI approvals
 		RequireBadgeMatch: true,
-		Paused:            false,
 	}
 }
 
@@ -42,18 +41,92 @@ func SetGuardrailPolicy(cur realm, agent address, maxSingle int64, dailyLimit in
 	if cur.Previous().Address() != adminAddr {
 		panic("unauthorized: admin only")
 	}
+	pausedUntil := int64(0)
+	if paused {
+		pausedUntil = runtime.ChainHeight() + DefaultPauseBlocks
+		if policy.PausedUntilBlock > pausedUntil {
+			pausedUntil = policy.PausedUntilBlock
+		}
+	}
 	policy = GuardrailPolicy{
 		AgentAddr:         agent,
+		GuardianAddr:      policy.GuardianAddr,
 		MaxSinglePayout:   maxSingle,
 		DailySpendLimit:   dailyLimit,
 		CooldownBlocks:    cooldown,
 		RequireBadgeMatch: requireBadge,
-		Paused:            paused,
+		PausedUntilBlock:  pausedUntil,
 	}
+	auditLogs = append(auditLogs, &AuditLog{BlockHeight: runtime.ChainHeight(), ProjectID: 0, MilestoneID: 0, Action: "SET_POLICY", Reason: "Admin updated guardrail policy"})
 }
+
+// SetGuardian lets adminAddr assign or clear ("") the fast-response pause guardian.
+func SetGuardian(cur realm, guardian address) {
+	if cur.Previous().Address() != adminAddr {
+		panic("unauthorized: admin only")
+	}
+	policy.GuardianAddr = guardian
+}
+
+// TriggerEmergencyPause lets GuardianAddr (or adminAddr) halt automated AI payouts
+// for up to MaxPauseBlocks without granting rights to lift pauses early or alter limits.
+func TriggerEmergencyPause(cur realm, durationBlocks int64) int64 {
+	caller := cur.Previous().Address()
+	if caller != adminAddr && (policy.GuardianAddr == "" || caller != policy.GuardianAddr) {
+		panic("unauthorized: guardian or admin only")
+	}
+	if durationBlocks <= 0 || durationBlocks > MaxPauseBlocks {
+		panic("pause duration must be between 1 and MaxPauseBlocks")
+	}
+	until := runtime.ChainHeight() + durationBlocks
+	if until > policy.PausedUntilBlock {
+		policy.PausedUntilBlock = until
+	}
+	auditLogs = append(auditLogs, &AuditLog{BlockHeight: runtime.ChainHeight(), ProjectID: 0, MilestoneID: 0, Action: "EMERGENCY_PAUSE", Reason: "Bounded circuit breaker engaged"})
+	return policy.PausedUntilBlock
+}
+
+var pendingAdmin address
 
 func Admin() address {
 	return adminAddr
+}
+
+func PendingAdmin() address {
+	return pendingAdmin
+}
+
+func ProposeAdmin(cur realm, candidate address) {
+	if cur.Previous().Address() != adminAddr {
+		panic("unauthorized: admin only")
+	}
+	if !candidate.IsValid() {
+		panic("invalid admin address")
+	}
+	pendingAdmin = candidate
+}
+
+func CancelAdminTransfer(cur realm) {
+	if cur.Previous().Address() != adminAddr {
+		panic("unauthorized: admin only")
+	}
+	pendingAdmin = ""
+}
+
+func AcceptAdmin(cur realm) {
+	caller := cur.Previous().Address()
+	if pendingAdmin == "" || caller != pendingAdmin {
+		panic("unauthorized: caller is not pending admin")
+	}
+	adminAddr = pendingAdmin
+	pendingAdmin = ""
+	auditLogs = append(auditLogs, &AuditLog{
+		BlockHeight: runtime.ChainHeight(),
+		ProjectID:   0,
+		MilestoneID: 0,
+		Action:      "ADMIN_TRANSFERRED",
+		Reason:      "2-step admin transfer accepted by " + adminAddr.String(),
+	})
 }
 
 func GetVaultReleased(projectID uint64) int64 {

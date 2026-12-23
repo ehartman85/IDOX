@@ -32,7 +32,7 @@ var (
 )
 
 func CreateDeFiPool(cur realm, title, category string, targetUgnot, yieldBps int64) uint64 {
-	if policy.Paused {
+	if policy.IsPaused() {
 		panic("protocol is paused")
 	}
 	if strings.TrimSpace(title) == "" || targetUgnot <= 0 || yieldBps < 0 || yieldBps > 5000 {
@@ -61,7 +61,7 @@ func getDeFiPool(id uint64) *DeFiPool {
 }
 
 func FundDeFiPool(cur realm, poolID uint64, amount int64) {
-	if policy.Paused {
+	if policy.IsPaused() {
 		panic("protocol is paused")
 	}
 	if !cur.Previous().IsUserCall() {
@@ -105,7 +105,7 @@ func RepayDeFiPool(cur realm, poolID uint64, amount int64) {
 }
 
 func ClaimDeFiYield(cur realm, poolID uint64) int64 {
-	if policy.Paused {
+	if policy.IsPaused() {
 		panic("protocol is paused")
 	}
 	p := getDeFiPool(poolID)

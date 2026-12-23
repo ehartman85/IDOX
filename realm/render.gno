@@ -48,7 +48,7 @@ func renderHome(res *mux.ResponseWriter, req *mux.Request) {
 	))
 
 	pauseActionLabel := "Emergency Pause"
-	if policy.Paused {
+	if policy.IsPaused() {
 		pauseActionLabel = "Resume Vaults"
 	}
 	sb.WriteString(ufmt.Sprintf(
@@ -349,7 +349,7 @@ func badgeSummary(p *BuilderProfile) string {
 }
 
 func circuitStatusLabel() string {
-	if policy.Paused {
+	if policy.IsPaused() {
 		return "🔴 **PAUSED**"
 	}
 	return "🟢 **ACTIVE**"
@@ -437,7 +437,7 @@ func helpLink(fn string, kv ...string) string {
 
 func pauseToggleLink() string {
 	nextPaused := "true"
-	if policy.Paused {
+	if policy.IsPaused() {
 		nextPaused = "false"
 	}
 	reqBadge := "false"
