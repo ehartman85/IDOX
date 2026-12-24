@@ -430,6 +430,9 @@
             <button data-action="RejectMilestone" onclick="selectEscrowAction('RejectMilestone')" class="escrow-act-btn px-2.5 py-1.5 rounded-lg font-semibold bg-sandsoft text-olive hover:text-charcoal">Request Revision</button>
             <button data-action="SwapContractor" onclick="selectEscrowAction('SwapContractor')" class="escrow-act-btn px-2.5 py-1.5 rounded-lg font-semibold bg-sandsoft text-olive hover:text-charcoal">Reassign</button>
             <button data-action="CancelVault" onclick="selectEscrowAction('CancelVault')" class="escrow-act-btn px-2.5 py-1.5 rounded-lg font-semibold bg-terra-soft text-terra hover:bg-terra hover:text-parchment">Cancel &amp; Refund</button>
+            <button data-action="SponsorApprove" data-v2-only="1" onclick="selectEscrowAction('SponsorApprove')" class="escrow-act-btn px-2.5 py-1.5 rounded-lg font-semibold bg-forest/10 text-forest hover:bg-forest hover:text-parchment hidden">Sponsor Direct Approve</button>
+            <button data-action="VaultPause" data-v2-only="1" onclick="selectEscrowAction('VaultPause')" class="escrow-act-btn px-2.5 py-1.5 rounded-lg font-semibold bg-sandsoft text-charcoal hover:bg-sand hidden">Vault Pause</button>
+            <button data-action="LockSelfManaged" data-v2-only="1" onclick="selectEscrowAction('LockSelfManaged')" class="escrow-act-btn px-2.5 py-1.5 rounded-lg font-semibold bg-terra-soft text-terra hover:bg-terra hover:text-parchment hidden">Lock Self-Managed</button>
             <button data-action="SetGuardrailPolicy" onclick="selectEscrowAction('SetGuardrailPolicy')" class="escrow-act-btn px-2.5 py-1.5 rounded-lg font-semibold bg-sandsoft text-olive hover:text-charcoal">Safety Limits</button>
           </div>
         </div>
@@ -549,6 +552,63 @@
             <button type="submit" class="px-5 py-2.5 rounded-xl bg-terra hover:bg-terra-dark text-parchment font-semibold transition-colors">
               Execute CancelVault (CEI Refund)
             </button>
+          </div>
+        </form>
+        <!-- Action v2-1: SponsorApproveAndRelease -->
+        <form id="form-SponsorApprove" onsubmit="handleSponsorApprove(event)" class="escrow-form hidden grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+          <div>
+            <label class="block font-semibold text-charcoal mb-1">Vault ID</label>
+            <input id="v2-approve-vault" type="number" min="1" required placeholder="1" class="w-full px-3 py-2 rounded-lg border border-sand bg-parchment font-mono" />
+          </div>
+          <div>
+            <label class="block font-semibold text-charcoal mb-1">Milestone Index</label>
+            <input id="v2-approve-milestone" type="number" min="0" required placeholder="0" class="w-full px-3 py-2 rounded-lg border border-sand bg-parchment font-mono" />
+          </div>
+          <div>
+            <label class="block font-semibold text-charcoal mb-1">Release Note</label>
+            <input id="v2-approve-note" type="text" required placeholder="Sponsor direct sign-off" class="w-full px-3 py-2 rounded-lg border border-sand bg-parchment" />
+          </div>
+          <div class="md:col-span-3 flex items-center justify-between gap-3">
+            <span class="text-olive">Bypasses AI/admin queue via <code class="font-mono">SponsorApproveAndRelease</code> (v2 realms only).</span>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-forest text-parchment font-semibold hover:opacity-95">Execute Direct Release</button>
+          </div>
+        </form>
+
+        <!-- Action v2-2: Bounded Per-Vault Pause -->
+        <form id="form-VaultPause" onsubmit="handleVaultPause(event)" class="escrow-form hidden grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+          <div>
+            <label class="block font-semibold text-charcoal mb-1">Vault ID</label>
+            <input id="v2-pause-vault" type="number" min="1" required placeholder="1" class="w-full px-3 py-2 rounded-lg border border-sand bg-parchment font-mono" />
+          </div>
+          <div>
+            <label class="block font-semibold text-charcoal mb-1">Duration (Blocks, max 302400)</label>
+            <input id="v2-pause-blocks" type="number" min="1" max="302400" required placeholder="7200" class="w-full px-3 py-2 rounded-lg border border-sand bg-parchment font-mono" />
+          </div>
+          <div>
+            <label class="block font-semibold text-charcoal mb-1">Reason</label>
+            <input id="v2-pause-reason" type="text" required placeholder="Scope review" class="w-full px-3 py-2 rounded-lg border border-sand bg-parchment" />
+          </div>
+          <div class="md:col-span-3 flex items-center justify-between gap-3">
+            <span class="text-olive">Auto-expires after <code class="font-mono">durationBlocks</code> (capped at ~7 days).</span>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-charcoal text-parchment font-semibold hover:opacity-95">Apply Bounded Pause</button>
+          </div>
+        </form>
+
+        <!-- Action v2-3: LockSelfManaged (Permanent) -->
+        <form id="form-LockSelfManaged" onsubmit="handleLockSelfManaged(event)" class="escrow-form hidden space-y-3 text-xs">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block font-semibold text-charcoal mb-1">Vault ID</label>
+              <input id="v2-lock-vault" type="number" min="1" required placeholder="1" class="w-full px-3 py-2 rounded-lg border border-sand bg-parchment font-mono" />
+            </div>
+            <div>
+              <label class="block font-semibold text-charcoal mb-1">Type LOCK to Confirm</label>
+              <input id="v2-lock-confirm" type="text" required pattern="LOCK" placeholder="LOCK" class="w-full px-3 py-2 rounded-lg border border-sand bg-parchment font-mono" />
+            </div>
+          </div>
+          <div class="flex items-center justify-between gap-3">
+            <span class="text-terra font-medium">Irreversible: permanently locks vault policy immutability (<code class="font-mono">LockSelfManaged</code>).</span>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-terra text-parchment font-semibold hover:opacity-95">Lock Permanently</button>
           </div>
         </form>
 
@@ -1485,6 +1545,77 @@
         ]
       });
     }
+
+    function isV2VaultRealm() {
+      const rp = (typeof getNet === 'function' && getNet().realmPath) ? getNet().realmPath : '';
+      return /(?:^|\/)(?:idox_v2)(?:$|[/:])/.test(rp);
+    }
+
+    function syncV2VaultControls() {
+      const enabled = isV2VaultRealm();
+      document.querySelectorAll('[data-v2-only="1"]').forEach((el) => {
+        el.classList.toggle('hidden', !enabled);
+      });
+    }
+
+    function requireV2RealmForAction(label) {
+      if (!isV2VaultRealm()) {
+        showStatus(label + ' requires an active idox_v2 realm path.', 'error');
+        return false;
+      }
+      return true;
+    }
+
+    async function handleSponsorApprove(e) {
+      e.preventDefault();
+      if (!requireV2RealmForAction('SponsorApproveAndRelease')) return;
+      const vaultId = String(document.getElementById('v2-approve-vault').value).trim();
+      const milestoneIdx = String(document.getElementById('v2-approve-milestone').value).trim();
+      const note = document.getElementById('v2-approve-note').value.trim();
+      await sendAdenaCall({
+        pkgPath: getNet().realmPath,
+        func: 'SponsorApproveAndRelease',
+        args: [vaultId, milestoneIdx, note],
+        gasWanted: 12000000,
+        memo: 'idox.studio: SponsorApproveAndRelease'
+      });
+    }
+
+    async function handleVaultPause(e) {
+      e.preventDefault();
+      if (!requireV2RealmForAction('SetVaultPauseDuration')) return;
+      const vaultId = String(document.getElementById('v2-pause-vault').value).trim();
+      const blocks = String(document.getElementById('v2-pause-blocks').value).trim();
+      const reason = document.getElementById('v2-pause-reason').value.trim();
+      await sendAdenaCall({
+        pkgPath: getNet().realmPath,
+        func: 'SetVaultPauseDuration',
+        args: [vaultId, blocks, reason],
+        gasWanted: 10000000,
+        memo: 'idox.studio: SetVaultPauseDuration'
+      });
+    }
+
+    async function handleLockSelfManaged(e) {
+      e.preventDefault();
+      if (!requireV2RealmForAction('LockSelfManaged')) return;
+      const vaultId = String(document.getElementById('v2-lock-vault').value).trim();
+      const confirmVal = document.getElementById('v2-lock-confirm').value.trim();
+      if (confirmVal !== 'LOCK') {
+        showStatus('Type LOCK to confirm permanent immutability.', 'error');
+        return;
+      }
+      await sendAdenaCall({
+        pkgPath: getNet().realmPath,
+        func: 'LockSelfManaged',
+        args: [vaultId],
+        gasWanted: 10000000,
+        memo: 'idox.studio: LockSelfManaged'
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', syncV2VaultControls);
+
 
     function handleSetGuardrailPolicy(e) {
       e.preventDefault();
