@@ -1583,16 +1583,16 @@
 
     async function handleVaultPause(e) {
       e.preventDefault();
-      if (!requireV2RealmForAction('SetVaultPauseDuration')) return;
+      if (!requireV2RealmForAction('SetVaultPause')) return;
       const vaultId = String(document.getElementById('v2-pause-vault').value).trim();
       const blocks = String(document.getElementById('v2-pause-blocks').value).trim();
       const reason = document.getElementById('v2-pause-reason').value.trim();
       await sendAdenaCall({
         pkgPath: getNet().realmPath,
-        func: 'SetVaultPauseDuration',
+        func: 'SetVaultPause',
         args: [vaultId, blocks, reason],
         gasWanted: 10000000,
-        memo: 'idox.studio: SetVaultPauseDuration'
+        memo: 'idox.studio: SetVaultPause'
       });
     }
 
