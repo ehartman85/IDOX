@@ -4,6 +4,7 @@ import (
 	"chain"
 	"chain/runtime"
 	"strconv"
+	"strings"
 
 	"gno.land/p/nt/avl/v0"
 	"gno.land/p/nt/ufmt/v0"
@@ -122,6 +123,7 @@ func mintInternal(
 		"cred_type", credType,
 		"jurisdiction", jurisdiction,
 	)
+	recordCommitment("MINT", c)
 	return c.TokenID
 }
 
@@ -151,6 +153,7 @@ func RenewCredential(cur realm, tokenID uint64, extraBlocks int64, newDossierHas
 		"token_id", strconv.FormatUint(tokenID, 10),
 		"expires_block", strconv.FormatInt(c.ExpiresBlock, 10),
 	)
+	recordCommitment("RENEW", c)
 }
 
 func RevokeCredential(cur realm, tokenID uint64, reason string) {
@@ -166,6 +169,7 @@ func RevokeCredential(cur realm, tokenID uint64, reason string) {
 		"token_id", strconv.FormatUint(tokenID, 10),
 		"reason", reason,
 	)
+	recordCommitment("REVOKE", c)
 }
 
 func TransferFrom(cur realm, from, to address, tokenID uint64) {
@@ -234,6 +238,16 @@ func hasActiveRoleCredential(owner address, requiredDomain string, requiredRole 
 }
 
 func Render(path string) string {
+	if path == "json/commitment" {
+		return RenderCommitmentJSON()
+	}
+	if strings.HasPrefix(path, "json/proof/") {
+		idStr := strings.TrimPrefix(path, "json/proof/")
+		if id, err := strconv.ParseUint(idStr, 10, 64); err == nil {
+			return GetActiveProofJSON(id)
+		}
+		return `{"found":false,"error":"invalid token_id"}`
+	}
 	if path == "json/directory" {
 		return RenderDirectoryJSON()
 	}
